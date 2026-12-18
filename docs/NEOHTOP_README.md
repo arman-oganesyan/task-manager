@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="../app-icon.png" alt="NeoHtop ghost" width="96" />
+  <img src="../app-icon.png" alt="Task Manager" width="96" />
   <h1>NeoHtop</h1>
   <p><strong>Your system. In plain sight.</strong></p>
   <p>A modern, open-source system monitor for macOS, Linux and Windows.<br />Explore processes, understand your graphics card, and keep your whole machine in view.</p>

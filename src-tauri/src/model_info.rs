@@ -73,20 +73,32 @@ pub struct ModelCache {
 }
 
 const WEIGHT_EXTENSIONS: &[&str] = &[
-    "safetensors", "gguf", "ggml", "bin", "npz", "mlmodel", "mlpackage", "onnx", "pt", "pth", "ckpt", "tflite",
+    "safetensors",
+    "gguf",
+    "ggml",
+    "bin",
+    "npz",
+    "mlmodel",
+    "mlpackage",
+    "onnx",
+    "pt",
+    "pth",
+    "ckpt",
+    "tflite",
 ];
 
 /// Models behind the open weight files, then those the process opened
 /// before, names in its command line or environment, or uses in its code.
 pub fn describe(open_models: &[String], hints: &Hints, cache: &ModelCache) -> Vec<LoadedModel> {
     let mut found: Vec<(PathBuf, Vec<String>, &'static str, Option<String>)> = Vec::new();
-    let mut add = |root: PathBuf, open: Option<String>, source: &'static str, detail: Option<String>| {
-        if let Some(entry) = found.iter_mut().find(|(r, ..)| *r == root) {
-            entry.1.extend(open);
-        } else {
-            found.push((root, open.into_iter().collect(), source, detail));
-        }
-    };
+    let mut add =
+        |root: PathBuf, open: Option<String>, source: &'static str, detail: Option<String>| {
+            if let Some(entry) = found.iter_mut().find(|(r, ..)| *r == root) {
+                entry.1.extend(open);
+            } else {
+                found.push((root, open.into_iter().collect(), source, detail));
+            }
+        };
     for path in open_models {
         add(root_of(Path::new(path)), Some(path.clone()), "open", None);
     }
@@ -110,7 +122,9 @@ pub fn describe(open_models: &[String], hints: &Hints, cache: &ModelCache) -> Ve
         add(root, None, "command", None);
     }
     for pair in hints.environ {
-        let Some((name, value)) = pair.split_once('=') else { continue };
+        let Some((name, value)) = pair.split_once('=') else {
+            continue;
+        };
         for root in command_models(&format!("env {value}")) {
             add(root, None, "env", Some(name.to_string()));
         }
@@ -143,7 +157,11 @@ pub fn describe(open_models: &[String], hints: &Hints, cache: &ModelCache) -> Ve
         })
         .collect();
     // Weights open now first, then the biggest.
-    out.sort_by(|a, b| (b.files_open > 0).cmp(&(a.files_open > 0)).then(b.disk_size.cmp(&a.disk_size)));
+    out.sort_by(|a, b| {
+        (b.files_open > 0)
+            .cmp(&(a.files_open > 0))
+            .then(b.disk_size.cmp(&a.disk_size))
+    });
     out.truncate(4);
     out
 }
@@ -162,7 +180,9 @@ fn code_models(command: &str, cwd: Option<&str>) -> Vec<(PathBuf, String)> {
     else {
         return Vec::new();
     };
-    let Some(dir) = script.parent() else { return Vec::new() };
+    let Some(dir) = script.parent() else {
+        return Vec::new();
+    };
     // The project: the nearest folder up with .git or pyproject.toml.
     let root = dir
         .ancestors()
@@ -182,8 +202,13 @@ fn code_models(command: &str, cwd: Option<&str>) -> Vec<(PathBuf, String)> {
     let home = std::env::var("HOME").unwrap_or_default();
     let mut out: Vec<(PathBuf, String)> = Vec::new();
     for file in files.iter().take(10) {
-        let Some(text) = read_small(file) else { continue };
-        let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+        let Some(text) = read_small(file) else {
+            continue;
+        };
+        let name = file
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
         for literal in string_literals(&text) {
             let candidates = if literal.starts_with('/') || literal.starts_with("~/") {
                 command_models(&format!("x {literal}"))
@@ -233,7 +258,17 @@ fn imported_modules(source: &str) -> Vec<String> {
 
 /// A module of the project itself (not an installed package).
 fn find_module(root: &Path, module: &str) -> Option<PathBuf> {
-    const SKIP: &[&str] = &[".venv", "venv", ".git", "node_modules", "site-packages", "__pycache__", ".tox", "build", "dist"];
+    const SKIP: &[&str] = &[
+        ".venv",
+        "venv",
+        ".git",
+        "node_modules",
+        "site-packages",
+        "__pycache__",
+        ".tox",
+        "build",
+        "dist",
+    ];
     let mut stack = vec![(root.to_path_buf(), 0)];
     let mut visited = 0;
     while let Some((dir, depth)) = stack.pop() {
@@ -241,7 +276,10 @@ fn find_module(root: &Path, module: &str) -> Option<PathBuf> {
         if visited > 400 {
             return None;
         }
-        for candidate in [dir.join(format!("{module}.py")), dir.join(module).join("__init__.py")] {
+        for candidate in [
+            dir.join(format!("{module}.py")),
+            dir.join(module).join("__init__.py"),
+        ] {
             if candidate.is_file() {
                 return Some(candidate);
             }
@@ -314,7 +352,9 @@ fn root_of(path: &Path) -> PathBuf {
         }
         return path.to_path_buf();
     }
-    let Some(dir) = path.parent() else { return path.to_path_buf() };
+    let Some(dir) = path.parent() else {
+        return path.to_path_buf();
+    };
     // Diffusers keep each component (unet, vae, text_encoder) in a subfolder.
     if let Some(parent) = dir.parent() {
         if parent.join("model_index.json").is_file() {
@@ -328,12 +368,20 @@ fn split_stem(name: &str) -> Option<&str> {
     let base = name.strip_suffix(".gguf")?;
     let (stem, tail) = base.rsplit_once("-of-")?;
     let (stem, index) = stem.rsplit_once('-')?;
-    (tail.len() == 5 && index.len() == 5 && tail.bytes().chain(index.bytes()).all(|b| b.is_ascii_digit()))
-        .then_some(stem)
+    (tail.len() == 5
+        && index.len() == 5
+        && tail
+            .bytes()
+            .chain(index.bytes())
+            .all(|b| b.is_ascii_digit()))
+    .then_some(stem)
 }
 
 fn extension(path: &Path) -> String {
-    path.extension().and_then(|e| e.to_str()).unwrap_or("").to_ascii_lowercase()
+    path.extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or("")
+        .to_ascii_lowercase()
 }
 
 fn is_ollama_blob(path: &Path) -> bool {
@@ -352,7 +400,10 @@ fn command_models(command: &str) -> Vec<PathBuf> {
         if arg.len() < 3 || arg.starts_with('-') {
             continue;
         }
-        let expanded = arg.strip_prefix("~/").map(|r| format!("{home}/{r}")).unwrap_or(arg.to_string());
+        let expanded = arg
+            .strip_prefix("~/")
+            .map(|r| format!("{home}/{r}"))
+            .unwrap_or(arg.to_string());
         let path = Path::new(&expanded);
         if path.is_absolute() {
             if path.is_file() && (extension(path) == "gguf") {
@@ -364,7 +415,13 @@ fn command_models(command: &str) -> Vec<PathBuf> {
         }
         // "org/name": a Hugging Face repository already in the local cache.
         let parts: Vec<&str> = arg.split('/').collect();
-        if parts.len() == 2 && parts.iter().all(|p| !p.is_empty() && p.chars().all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))) {
+        if parts.len() == 2
+            && parts.iter().all(|p| {
+                !p.is_empty()
+                    && p.chars()
+                        .all(|c| c.is_ascii_alphanumeric() || "-_.".contains(c))
+            })
+        {
             if let Some(dir) = hf_snapshot(&home, parts[0], parts[1]) {
                 out.push(dir);
             }
@@ -379,7 +436,9 @@ fn is_model_dir(dir: &Path) -> bool {
         return true;
     }
     let has_config = dir.join("config.json").is_file();
-    let Ok(entries) = std::fs::read_dir(dir) else { return false };
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return false;
+    };
     has_config
         && entries
             .flatten()
@@ -392,7 +451,9 @@ fn hf_snapshot(home: &str, org: &str, name: &str) -> Option<PathBuf> {
         .ok()
         .or_else(|| std::env::var("HF_HOME").ok().map(|h| format!("{h}/hub")))
         .unwrap_or_else(|| format!("{home}/.cache/huggingface/hub"));
-    let snapshots = Path::new(&hub).join(format!("models--{org}--{name}")).join("snapshots");
+    let snapshots = Path::new(&hub)
+        .join(format!("models--{org}--{name}"))
+        .join("snapshots");
     std::fs::read_dir(snapshots)
         .ok()?
         .flatten()
@@ -422,13 +483,20 @@ fn read_model(root: &Path) -> LoadedModel {
             .unwrap_or_default();
     }
     if model.task.is_none() {
-        model.task = model.architecture.as_deref().and_then(task_from_architecture);
+        model.task = model
+            .architecture
+            .as_deref()
+            .and_then(task_from_architecture);
     }
     if model.size_label.is_none() {
-        model.size_label = [Some(model.name.as_str()), model.repo.as_deref(), model.base_model.as_deref()]
-            .into_iter()
-            .flatten()
-            .find_map(size_label_in);
+        model.size_label = [
+            Some(model.name.as_str()),
+            model.repo.as_deref(),
+            model.base_model.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        .find_map(size_label_in);
     }
     model
 }
@@ -442,7 +510,11 @@ fn repo_from_path(root: &Path) -> Option<String> {
         let (org, name) = repo.split_once("--")?;
         return Some(format!("{org}/{name}"));
     }
-    for marker in ["/.lmstudio/models/", "/.cache/lm-studio/models/", "/.omlx/models/"] {
+    for marker in [
+        "/.lmstudio/models/",
+        "/.cache/lm-studio/models/",
+        "/.omlx/models/",
+    ] {
         if let Some(start) = text.find(marker) {
             let mut parts = text[start + marker.len()..].split('/');
             if let (Some(org), Some(name)) = (parts.next(), parts.next()) {
@@ -511,7 +583,10 @@ fn read_folder(root: &Path, model: &mut LoadedModel) {
     if let Some(config) = config.as_ref() {
         read_config(config, model);
     } else if let Some(index) = read_json(&root.join("model_index.json")) {
-        model.architecture = index.get("_class_name").and_then(Value::as_str).map(str::to_string);
+        model.architecture = index
+            .get("_class_name")
+            .and_then(Value::as_str)
+            .map(str::to_string);
     }
     // A single GGUF inside a folder: its header knows more than the folder.
     if model.format == "GGUF" && model.architecture.is_none() {
@@ -521,8 +596,12 @@ fn read_folder(root: &Path, model: &mut LoadedModel) {
             }
         }
     }
-    if config.as_ref().is_some_and(|c| c.get("quantization").is_some())
-        || card.as_deref().is_some_and(|c| c.contains("library_name: mlx"))
+    if config
+        .as_ref()
+        .is_some_and(|c| c.get("quantization").is_some())
+        || card
+            .as_deref()
+            .is_some_and(|c| c.contains("library_name: mlx"))
     {
         model.format = "MLX".into();
     }
@@ -541,7 +620,11 @@ fn read_single_file(path: &Path, model: &mut LoadedModel) {
     model.files_total = 1;
     model.disk_size = std::fs::metadata(path).map(|m| m.len()).unwrap_or(0);
     // Split GGUF: count the parts next to it.
-    if let Some(stem) = path.file_name().and_then(|n| n.to_str()).and_then(|n| n.strip_suffix(".gguf")) {
+    if let Some(stem) = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .and_then(|n| n.strip_suffix(".gguf"))
+    {
         if let Some(dir) = path.parent() {
             let parts: Vec<(PathBuf, u64)> = std::fs::read_dir(dir)
                 .into_iter()
@@ -549,7 +632,8 @@ fn read_single_file(path: &Path, model: &mut LoadedModel) {
                 .flatten()
                 .filter_map(|e| {
                     let name = e.file_name().to_string_lossy().into_owned();
-                    (split_stem(&name) == Some(stem)).then(|| (e.path(), e.metadata().map(|m| m.len()).unwrap_or(0)))
+                    (split_stem(&name) == Some(stem))
+                        .then(|| (e.path(), e.metadata().map(|m| m.len()).unwrap_or(0)))
                 })
                 .collect();
             if !parts.is_empty() {
@@ -565,7 +649,11 @@ fn read_single_file(path: &Path, model: &mut LoadedModel) {
             }
         }
     }
-    model.format = if is_ollama_blob(path) { "GGUF (Ollama)".into() } else { extension(path).to_uppercase() };
+    model.format = if is_ollama_blob(path) {
+        "GGUF (Ollama)".into()
+    } else {
+        extension(path).to_uppercase()
+    };
     if let Some(header) = read_gguf(path) {
         if model.format != "GGUF (Ollama)" {
             model.format = "GGUF".into();
@@ -601,7 +689,9 @@ fn read_card(card: &str, model: &mut LoadedModel) {
                     }
                     continue;
                 }
-                let Some((k, v)) = line.split_once(':') else { continue };
+                let Some((k, v)) = line.split_once(':') else {
+                    continue;
+                };
                 if line.starts_with(' ') {
                     continue;
                 }
@@ -635,7 +725,8 @@ fn read_card(card: &str, model: &mut LoadedModel) {
         if line.starts_with("## ") {
             break;
         }
-        let prose = !line.is_empty() && !line.starts_with(['#', '-', '*', '!', '[', '<', '|', '>', '`']);
+        let prose =
+            !line.is_empty() && !line.starts_with(['#', '-', '*', '!', '[', '<', '|', '>', '`']);
         if prose {
             if !current.is_empty() {
                 current.push(' ');
@@ -654,7 +745,11 @@ fn read_card(card: &str, model: &mut LoadedModel) {
         if lower.contains("model") || lower.contains("модел") {
             score += 1;
         }
-        if lower.contains(" is a ") || lower.contains(" is an ") || p.starts_with("A ") || p.starts_with("An ") {
+        if lower.contains(" is a ")
+            || lower.contains(" is an ")
+            || p.starts_with("A ")
+            || p.starts_with("An ")
+        {
             score += 3;
         }
         if lower.contains("quantiz") {
@@ -683,7 +778,10 @@ fn strip_markdown(text: &str) -> String {
     while let Some(open) = rest.find('[') {
         out.push_str(&rest[..open]);
         let after = &rest[open + 1..];
-        match after.find("](").and_then(|mid| after[mid..].find(')').map(|close| (mid, mid + close))) {
+        match after
+            .find("](")
+            .and_then(|mid| after[mid..].find(')').map(|close| (mid, mid + close)))
+        {
             Some((mid, close)) => {
                 out.push_str(&after[..mid]);
                 rest = &after[close + 1..];
@@ -730,17 +828,34 @@ fn task_name(tag: &str) -> String {
 
 fn task_from_architecture(arch: &str) -> Option<String> {
     let lower = arch.to_lowercase();
-    let task = if lower.contains("asr") || lower.contains("whisper") || lower.contains("speechrecognition") || lower.contains("ctc") {
+    let task = if lower.contains("asr")
+        || lower.contains("whisper")
+        || lower.contains("speechrecognition")
+        || lower.contains("ctc")
+    {
         "распознавание речи"
     } else if lower.contains("tts") || lower.contains("texttospeech") || lower.contains("kokoro") {
         "синтез речи"
-    } else if lower.contains("unet") || lower.contains("diffusion") || lower.contains("transformer2d") || lower.contains("flux") {
+    } else if lower.contains("unet")
+        || lower.contains("diffusion")
+        || lower.contains("transformer2d")
+        || lower.contains("flux")
+    {
         "генерация картинок"
-    } else if lower.contains("embedding") || lower.ends_with("model") && (lower.contains("bert") || lower.contains("e5")) {
+    } else if lower.contains("embedding")
+        || lower.ends_with("model") && (lower.contains("bert") || lower.contains("e5"))
+    {
         "эмбеддинги: поиск по смыслу"
-    } else if lower.contains("conditionalgeneration") && (lower.contains("vl") || lower.contains("omni") || lower.contains("vision")) {
+    } else if lower.contains("conditionalgeneration")
+        && (lower.contains("vl") || lower.contains("omni") || lower.contains("vision"))
+    {
         "понимает текст и картинки, отвечает текстом"
-    } else if lower.contains("causallm") || lower.contains("conditionalgeneration") || ["llama", "qwen", "gemma", "mistral", "phi", "gpt"].iter().any(|f| lower.starts_with(f)) {
+    } else if lower.contains("causallm")
+        || lower.contains("conditionalgeneration")
+        || ["llama", "qwen", "gemma", "mistral", "phi", "gpt"]
+            .iter()
+            .any(|f| lower.starts_with(f))
+    {
         "генерация текста"
     } else {
         return None;
@@ -759,7 +874,11 @@ fn pick(config: &Value, key: &str) -> Option<Value> {
         "/language_model",
     ];
     NESTED.iter().find_map(|prefix| {
-        let node = if prefix.is_empty() { Some(config) } else { config.pointer(prefix) }?;
+        let node = if prefix.is_empty() {
+            Some(config)
+        } else {
+            config.pointer(prefix)
+        }?;
         node.get(key).filter(|v| !v.is_null()).cloned()
     })
 }
@@ -770,10 +889,23 @@ fn read_config(config: &Value, model: &mut LoadedModel) {
         .and_then(|a| a.get(0))
         .and_then(Value::as_str)
         .map(str::to_string)
-        .or_else(|| config.get("model_type").and_then(Value::as_str).map(str::to_string));
-    let num = |keys: &[&str]| keys.iter().find_map(|k| pick(config, k).and_then(|v| v.as_u64()));
+        .or_else(|| {
+            config
+                .get("model_type")
+                .and_then(Value::as_str)
+                .map(str::to_string)
+        });
+    let num = |keys: &[&str]| {
+        keys.iter()
+            .find_map(|k| pick(config, k).and_then(|v| v.as_u64()))
+    };
     model.layers = num(&["num_hidden_layers", "n_layer", "num_layers"]);
-    model.context = num(&["max_position_embeddings", "n_positions", "max_seq_len", "seq_length"]);
+    model.context = num(&[
+        "max_position_embeddings",
+        "n_positions",
+        "max_seq_len",
+        "seq_length",
+    ]);
     model.experts = num(&["num_experts", "num_local_experts", "n_routed_experts"]);
     model.experts_active = num(&["num_experts_per_tok", "num_experts_per_token", "moe_topk"]);
 
@@ -781,17 +913,31 @@ fn read_config(config: &Value, model: &mut LoadedModel) {
         .iter()
         .find_map(|k| config.get(*k).and_then(Value::as_str))
         .map(str::to_string);
-    if let Some(q) = config.get("quantization").or_else(|| config.get("quantization_config")) {
+    if let Some(q) = config
+        .get("quantization")
+        .or_else(|| config.get("quantization_config"))
+    {
         model.quantized = true;
         let method = q.get("quant_method").and_then(Value::as_str);
         let bits = ["bits", "w_bit", "weight_bits", "num_bits"]
             .iter()
             .find_map(|k| q.get(*k).and_then(Value::as_u64))
-            .or_else(|| q.pointer("/config_groups/group_0/weights/num_bits").and_then(Value::as_u64))
             .or_else(|| {
-                q.get("load_in_4bit").and_then(Value::as_bool).filter(|b| *b).map(|_| 4)
+                q.pointer("/config_groups/group_0/weights/num_bits")
+                    .and_then(Value::as_u64)
             })
-            .or_else(|| q.get("load_in_8bit").and_then(Value::as_bool).filter(|b| *b).map(|_| 8));
+            .or_else(|| {
+                q.get("load_in_4bit")
+                    .and_then(Value::as_bool)
+                    .filter(|b| *b)
+                    .map(|_| 4)
+            })
+            .or_else(|| {
+                q.get("load_in_8bit")
+                    .and_then(Value::as_bool)
+                    .filter(|b| *b)
+                    .map(|_| 8)
+            });
         let group = q
             .get("group_size")
             .or_else(|| q.get("q_group_size"))
@@ -825,15 +971,24 @@ fn read_config(config: &Value, model: &mut LoadedModel) {
 /// Bits per parameter as stored, for estimating the parameter count.
 fn model_bits(config: Option<&Value>) -> Option<f64> {
     let config = config?;
-    if let Some(q) = config.get("quantization").or_else(|| config.get("quantization_config")) {
+    if let Some(q) = config
+        .get("quantization")
+        .or_else(|| config.get("quantization_config"))
+    {
         let bits = ["bits", "w_bit", "weight_bits", "num_bits"]
             .iter()
             .find_map(|k| q.get(*k).and_then(Value::as_u64))? as f64;
-        let group = q.get("group_size").and_then(Value::as_u64).unwrap_or(64).max(1) as f64;
+        let group = q
+            .get("group_size")
+            .and_then(Value::as_u64)
+            .unwrap_or(64)
+            .max(1) as f64;
         // Scale and bias per group, 16 bits each.
         return Some(bits + 32.0 / group);
     }
-    let dtype = ["torch_dtype", "dtype"].iter().find_map(|k| config.get(*k).and_then(Value::as_str))?;
+    let dtype = ["torch_dtype", "dtype"]
+        .iter()
+        .find_map(|k| config.get(*k).and_then(Value::as_str))?;
     match dtype {
         "bfloat16" | "float16" => Some(16.0),
         "float32" => Some(32.0),
@@ -859,9 +1014,14 @@ fn size_label_in(text: &str) -> Option<String> {
                     let mut label = text[start..end].to_uppercase();
                     // Mixture of experts: "-A3B" active parameters.
                     let rest = &text[end..];
-                    let active = ["-A", "-a", " A", "_A", "-a"].iter().find_map(|p| rest.strip_prefix(p));
+                    let active = ["-A", "-a", " A", "_A", "-a"]
+                        .iter()
+                        .find_map(|p| rest.strip_prefix(p));
                     if let Some(active) = active {
-                        let n: String = active.chars().take_while(|c| c.is_ascii_digit() || *c == '.').collect();
+                        let n: String = active
+                            .chars()
+                            .take_while(|c| c.is_ascii_digit() || *c == '.')
+                            .collect();
                         if !n.is_empty() && active[n.len()..].starts_with(['B', 'b']) {
                             label.push_str(&format!("-A{n}B"));
                         }
@@ -884,7 +1044,10 @@ fn quant_in_name(text: &str) -> Option<String> {
         let is_q = part
             .strip_prefix("IQ")
             .or_else(|| part.strip_prefix('Q'))
-            .is_some_and(|rest| rest.starts_with(|c: char| c.is_ascii_digit()) && (rest.len() == 1 || rest[1..].starts_with('_')))
+            .is_some_and(|rest| {
+                rest.starts_with(|c: char| c.is_ascii_digit())
+                    && (rest.len() == 1 || rest[1..].starts_with('_'))
+            })
             && part.len() <= 8;
         if is_q || matches!(part, "F16" | "BF16" | "F32" | "FP16" | "FP8" | "MXFP4") {
             return Some(part.to_string());
@@ -921,14 +1084,21 @@ fn ollama_name(blob: &Path) -> Option<String> {
                 }
             } else if std::fs::read_to_string(&p).is_ok_and(|t| t.contains(&digest)) {
                 let rel = p.strip_prefix(&manifests).ok()?;
-                let parts: Vec<String> = rel.iter().map(|s| s.to_string_lossy().into_owned()).collect();
+                let parts: Vec<String> = rel
+                    .iter()
+                    .map(|s| s.to_string_lossy().into_owned())
+                    .collect();
                 // registry/namespace/model/tag
                 if parts.len() >= 3 {
                     let n = parts.len();
                     let ns = &parts[n - 3];
                     let model = &parts[n - 2];
                     let tag = &parts[n - 1];
-                    return Some(if ns == "library" { format!("{model}:{tag}") } else { format!("{ns}/{model}:{tag}") });
+                    return Some(if ns == "library" {
+                        format!("{model}:{tag}")
+                    } else {
+                        format!("{ns}/{model}:{tag}")
+                    });
                 }
             }
         }
@@ -1052,7 +1222,10 @@ fn apply_gguf(h: &HashMap<String, GgufValue>, model: &mut LoadedModel, path: &Pa
     model.size_label = text("general.size_label").or(model.size_label.take());
     model.license = text("general.license").or(model.license.take());
     if model.base_model.is_none() {
-        model.base_model = match (text("general.base_model.0.organization"), text("general.base_model.0.name")) {
+        model.base_model = match (
+            text("general.base_model.0.organization"),
+            text("general.base_model.0.name"),
+        ) {
             (Some(org), Some(name)) => Some(format!("{org}/{name}")),
             (None, Some(name)) => Some(name),
             _ => None,
@@ -1064,8 +1237,12 @@ fn apply_gguf(h: &HashMap<String, GgufValue>, model: &mut LoadedModel, path: &Pa
     if let Some(arch) = arch.as_deref() {
         model.context = int(&format!("{arch}.context_length")).or(model.context);
         model.layers = int(&format!("{arch}.block_count")).or(model.layers);
-        model.experts = int(&format!("{arch}.expert_count")).filter(|n| *n > 0).or(model.experts);
-        model.experts_active = int(&format!("{arch}.expert_used_count")).filter(|n| *n > 0).or(model.experts_active);
+        model.experts = int(&format!("{arch}.expert_count"))
+            .filter(|n| *n > 0)
+            .or(model.experts);
+        model.experts_active = int(&format!("{arch}.expert_used_count"))
+            .filter(|n| *n > 0)
+            .or(model.experts_active);
     }
     let file_type = int("general.file_type").and_then(|t| gguf_file_type(t).map(str::to_string));
     model.precision = quant_in_name(&path.to_string_lossy())
@@ -1144,18 +1321,37 @@ mod tests {
         )
         .unwrap();
         for i in 1..=3 {
-            std::fs::write(dir.join(format!("model-0000{i}-of-00003.safetensors")), vec![0u8; 100]).unwrap();
+            std::fs::write(
+                dir.join(format!("model-0000{i}-of-00003.safetensors")),
+                vec![0u8; 100],
+            )
+            .unwrap();
         }
-        let open = vec![dir.join("model-00001-of-00003.safetensors").to_string_lossy().into_owned()];
-        let hints = Hints { pid: 1, start: 1, command: "python serve.py", environ: &[], cwd: None };
+        let open = vec![dir
+            .join("model-00001-of-00003.safetensors")
+            .to_string_lossy()
+            .into_owned()];
+        let hints = Hints {
+            pid: 1,
+            start: 1,
+            command: "python serve.py",
+            environ: &[],
+            cwd: None,
+        };
         let cache = ModelCache::default();
         let models = describe(&open, &hints, &cache);
         assert_eq!(models.len(), 1);
         let m = &models[0];
         assert_eq!(m.name, "Example-Omni");
-        assert_eq!(m.base_model.as_deref(), Some("Qwen/Qwen3-Omni-30B-A3B-Instruct"));
+        assert_eq!(
+            m.base_model.as_deref(),
+            Some("Qwen/Qwen3-Omni-30B-A3B-Instruct")
+        );
         assert_eq!(m.size_label.as_deref(), Some("30B-A3B"));
-        assert_eq!(m.task.as_deref(), Some("понимает текст и картинки, отвечает текстом"));
+        assert_eq!(
+            m.task.as_deref(),
+            Some("понимает текст и картинки, отвечает текстом")
+        );
         assert_eq!(m.precision.as_deref(), Some("BF16, без сжатия"));
         assert!(!m.quantized);
         assert_eq!(m.layers, Some(48));
@@ -1163,34 +1359,65 @@ mod tests {
         assert_eq!((m.experts, m.experts_active), (Some(128), Some(8)));
         assert_eq!((m.files_open, m.files_total), (1, 3));
         assert_eq!(m.format, "safetensors");
-        assert_eq!(m.description.as_deref(), Some("Example-Omni is a 30B-A3B mixture-of-experts model. It reads text."));
+        assert_eq!(
+            m.description.as_deref(),
+            Some("Example-Omni is a 30B-A3B mixture-of-experts model. It reads text.")
+        );
         assert_eq!(m.source, "open");
         // Weights read and closed: the process still has the model.
         let later = describe(&[], &hints, &cache);
-        assert_eq!((later.len(), later[0].source.as_str(), later[0].files_open), (1, "earlier", 0));
+        assert_eq!(
+            (later.len(), later[0].source.as_str(), later[0].files_open),
+            (1, "earlier", 0)
+        );
 
         // A service that names the folder in an imported module of its project.
         let project = scratch("code");
         std::fs::create_dir_all(project.join("service")).unwrap();
         std::fs::create_dir_all(project.join("filter")).unwrap();
         std::fs::write(project.join("pyproject.toml"), "").unwrap();
-        std::fs::write(project.join("service/main.py"), "import os\nfrom text_filter import TextFilter\n").unwrap();
+        std::fs::write(
+            project.join("service/main.py"),
+            "import os\nfrom text_filter import TextFilter\n",
+        )
+        .unwrap();
         std::fs::write(
             project.join("filter/text_filter.py"),
-            format!("MODEL_DIR = Path(os.environ.get(\n    \"MODEL_DIR_OVERRIDE\", \"{}\"))\n", dir.display()),
+            format!(
+                "MODEL_DIR = Path(os.environ.get(\n    \"MODEL_DIR_OVERRIDE\", \"{}\"))\n",
+                dir.display()
+            ),
         )
         .unwrap();
         let script = project.join("service/main.py");
         let command = format!("/usr/bin/python {}", script.display());
-        let hints = Hints { pid: 2, start: 2, command: &command, environ: &[], cwd: Some("/") };
+        let hints = Hints {
+            pid: 2,
+            start: 2,
+            command: &command,
+            environ: &[],
+            cwd: Some("/"),
+        };
         let models = describe(&[], &hints, &cache);
         assert_eq!(models.len(), 1);
         assert_eq!(models[0].source, "code");
         assert_eq!(models[0].source_detail.as_deref(), Some("text_filter.py"));
         let env = vec![format!("MODEL_DIR_OVERRIDE={}", dir.display())];
-        let hints = Hints { pid: 3, start: 3, command: "python -m x", environ: &env, cwd: None };
+        let hints = Hints {
+            pid: 3,
+            start: 3,
+            command: "python -m x",
+            environ: &env,
+            cwd: None,
+        };
         let models = describe(&[], &hints, &cache);
-        assert_eq!((models[0].source.as_str(), models[0].source_detail.as_deref()), ("env", Some("MODEL_DIR_OVERRIDE")));
+        assert_eq!(
+            (
+                models[0].source.as_str(),
+                models[0].source_detail.as_deref()
+            ),
+            ("env", Some("MODEL_DIR_OVERRIDE"))
+        );
         std::fs::remove_dir_all(project).ok();
         std::fs::remove_dir_all(dir).ok();
     }
@@ -1250,8 +1477,18 @@ mod tests {
         f.write_all(&8u32.to_le_bytes()).unwrap();
         s(&mut f, "gpt2");
         drop(f);
-        let hints = Hints { pid: 1, start: 1, command: "llama-server", environ: &[], cwd: None };
-        let models = describe(&[path.to_string_lossy().into_owned()], &hints, &ModelCache::default());
+        let hints = Hints {
+            pid: 1,
+            start: 1,
+            command: "llama-server",
+            environ: &[],
+            cwd: None,
+        };
+        let models = describe(
+            &[path.to_string_lossy().into_owned()],
+            &hints,
+            &ModelCache::default(),
+        );
         let m = &models[0];
         assert_eq!(m.name, "Example 35B A3B Instruct");
         assert_eq!(m.architecture.as_deref(), Some("qwen3moe"));
@@ -1265,17 +1502,26 @@ mod tests {
 
     #[test]
     fn names_sizes_and_quantization() {
-        assert_eq!(size_label_in("Qwen/Qwen3-Omni-30B-A3B-Instruct").as_deref(), Some("30B-A3B"));
+        assert_eq!(
+            size_label_in("Qwen/Qwen3-Omni-30B-A3B-Instruct").as_deref(),
+            Some("30B-A3B")
+        );
         assert_eq!(size_label_in("gemma-3-270m-it").as_deref(), Some("270M"));
         assert_eq!(size_label_in("Llama-3.1-8B").as_deref(), Some("8B"));
         assert_eq!(size_label_in("Qwen3-8B-4bit").as_deref(), Some("8B"));
         assert_eq!(size_label_in("example-omni"), None);
-        assert_eq!(quant_in_name("x/Model-Q4_K_M.gguf").as_deref(), Some("Q4_K_M"));
+        assert_eq!(
+            quant_in_name("x/Model-Q4_K_M.gguf").as_deref(),
+            Some("Q4_K_M")
+        );
         assert_eq!(quant_in_name("Qwen3-8B-4bit").as_deref(), Some("4 бит"));
         assert_eq!(split_stem("m-00002-of-00003.gguf"), Some("m"));
         assert_eq!(split_stem("m.gguf"), None);
         assert_eq!(
-            repo_from_path(Path::new("/Users/a/.lmstudio/models/lmstudio-community/Qwen3-8B-GGUF")).as_deref(),
+            repo_from_path(Path::new(
+                "/Users/a/.lmstudio/models/lmstudio-community/Qwen3-8B-GGUF"
+            ))
+            .as_deref(),
             Some("lmstudio-community/Qwen3-8B-GGUF")
         );
     }

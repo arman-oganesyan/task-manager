@@ -64,15 +64,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        # Task Manager is macOS-only: the admin helper, SMC sensors and
+        # browser tabs use macOS APIs.
         include:
-          - platform: linux-x86_64
-            runner: ubuntu-22.04
-            target: x86_64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
-          - platform: linux-aarch64
-            runner: ubuntu-22.04-arm
-            target: aarch64-unknown-linux-gnu
-            bundles: deb,rpm,appimage
           - platform: macos-x86_64
             runner: macos-15
             target: x86_64-apple-darwin
@@ -81,10 +75,6 @@ jobs:
             runner: macos-15
             target: aarch64-apple-darwin
             bundles: app,dmg
-          - platform: windows-x86_64
-            runner: windows-2022
-            target: x86_64-pc-windows-msvc
-            bundles: nsis
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -99,15 +89,6 @@ jobs:
           workspaces: src-tauri -> target
           key: ${{ matrix.target }}-${{ inputs.release && 'release' || 'check' }}
           cache-on-failure: true
-
-      - name: Install Linux packaging dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install --no-install-recommends -y \
-            build-essential pkg-config libwebkit2gtk-4.1-dev \
-            libayatana-appindicator3-dev librsvg2-dev patchelf \
-            libfuse2 file rpm xdg-utils
 
       - run: npm ci
 
@@ -146,7 +127,6 @@ jobs:
         if: runner.os != 'macOS' || !inputs.release
         uses: tauri-apps/tauri-action@v1
         env:
-          APPIMAGE_EXTRACT_AND_RUN: 1
           # Empty APPLE_CERTIFICATE still triggers Tauri's certificate import;
           # preview builds must omit that variable entirely.
           APPLE_SIGNING_IDENTITY: "-"
@@ -168,18 +148,14 @@ jobs:
           # Build only: release assets upload after every platform passes.
           args: --ci --target ${{ matrix.target }} --bundles ${{ matrix.bundles }} -- --locked
 
-      - name: Check AppImage display libraries
-        if: runner.os == 'Linux'
-        run: node scripts/release.mjs check-appimage src-tauri/target/${{ matrix.target }}/release/bundle/appimage
-
       - name: Verify macOS release signature and notarization
         if: runner.os == 'macOS' && inputs.release
         shell: bash
         env:
           BUNDLE_ROOT: src-tauri/target/${{ matrix.target }}/release/bundle
         run: |
-          codesign --verify --deep --strict --verbose=2 "$BUNDLE_ROOT/macos/NeoHtop.app"
-          xcrun stapler validate "$BUNDLE_ROOT/macos/NeoHtop.app"
+          codesign --verify --deep --strict --verbose=2 "$BUNDLE_ROOT/macos/Task Manager.app"
+          xcrun stapler validate "$BUNDLE_ROOT/macos/Task Manager.app"
 
       - name: Stage and validate platform packages
         run: node scripts/release.mjs stage ${{ matrix.platform }} src-tauri/target/${{ matrix.target }}/release/bundle artifacts

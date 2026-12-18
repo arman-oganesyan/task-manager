@@ -63,7 +63,9 @@
         {ready ? formatMemorySize(memoryUsed) : "—"}
       </div>
       <p class="text-xs leading-4 text-muted-foreground">
-        занято из {ready ? formatMemorySize(memoryTotal) : "неизвестного объёма"}
+        занято из {ready
+          ? formatMemorySize(memoryTotal)
+          : "неизвестного объёма"}
       </p>
     </div>
     <StatItem

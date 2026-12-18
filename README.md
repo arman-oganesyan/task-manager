@@ -1,48 +1,52 @@
 <div align="center">
   <img src="app-icon.png" alt="Task Manager" width="96" />
   <h1>Task Manager</h1>
-  <p><strong>Системный монитор для macOS на русском языке</strong></p>
-  <p>Форк <a href="https://github.com/Abdenasser/neohtop">NeoHtop</a> (MIT), переработанный под macOS и Apple Silicon.</p>
+  <p><strong>A system monitor for macOS with a Russian interface</strong></p>
+  <p>A fork of <a href="https://github.com/Abdenasser/neohtop">NeoHtop</a> (MIT), reworked for macOS and Apple Silicon.</p>
 </div>
 
-## Что умеет
+<p align="center"><b>English</b> · <a href="README.ru.md">Русский</a> · <a href="README.zh-CN.md">简体中文</a></p>
 
-- **Кто занимает ресурсы.** Процессор, память, видеокарта и сеть по программам, агентам и скриптам, с графиком за последние минуты.
-- **Карточка процесса.** Открытые файлы и загрузки, сетевые соединения, локальные серверы моделей (Ollama, LM Studio, oMLX), пауза и завершение.
-- **Какая модель загружена.** Название, размер, квантизация, архитектура и контекст по `config.json`, карточке модели, индексу safetensors и заголовку GGUF.
-- **Вкладки браузера.** Список вкладок Chrome и других Chromium-браузеров, замер каждой вкладки, кнопка диспетчера задач браузера.
-- **Сеть без двойного счёта.** Трафик VPN и прокси (Happ, Clash, WireGuard и др.) показан отдельно от программ, чей трафик они передают.
-- **Температуры.** Все датчики контроллера SMC без прав администратора: процессор, видеокарта, память, SSD, аккумулятор, питание.
-- **Очистка диска.** Что занимает место, с сохранением результатов анализа между запусками.
-- **Обзор в строке меню.** Показания под рукой, переход к подробностям по клику на плитку.
+## Features
 
-## Помощник с правами администратора (по желанию)
+- **Who uses your resources.** CPU, memory, GPU and network broken down by app, agent and script, with a chart of the last few minutes.
+- **Process card.** Open files and downloads, network connections, local model servers (Ollama, LM Studio, oMLX), pause and terminate.
+- **Which model is loaded.** Name, size, quantization, architecture and context length, read from `config.json`, the model card, the safetensors index and the GGUF header.
+- **Browser tabs.** Tabs of Chrome and other Chromium browsers, a per-tab measurement, and a button that opens the browser's own task manager.
+- **Network without double counting.** Traffic of VPN and proxy apps (Happ, Clash, WireGuard and others) is shown apart from the apps whose traffic they carry.
+- **Temperatures.** Every SMC sensor without admin rights: CPU, GPU, memory, SSD, battery, power.
+- **Disk cleanup.** What takes up space, with the analysis kept between launches.
+- **Menu bar overview.** Live readings at a glance; click a tile to open its details.
 
-macOS не даёт обычной программе видеть файлы, процессор и память процессов других пользователей (WindowServer, службы root). По желанию в настройках можно установить маленького помощника `tm-helper`, который работает как служба launchd от root и **только читает**:
+The interface is in Russian.
 
-- открытые файлы одного процесса (`lsof`), соединения внутри компьютера и счётчики процессов (`proc_pidinfo`);
-- отвечает только установившему его пользователю (`getpeereid`), принимает три фиксированных запроса без shell;
-- ничего не завершает, не приостанавливает и не меняет.
+## Optional admin helper
 
-Установка и удаление идут через системное окно пароля macOS, программа пароль не видит. Код: [`src-tauri/src/bin/tm-helper.rs`](src-tauri/src/bin/tm-helper.rs), [`src-tauri/src/helper.rs`](src-tauri/src/helper.rs).
+macOS does not let a normal app see the files, CPU and memory of other users' processes (WindowServer, root services). In the settings you can install a small helper, `tm-helper`, that runs as a launchd service as root and **only reads**:
 
-## Сборка
+- the open files of one process (`lsof`), loopback connections and per-process counters (`proc_pidinfo`);
+- it answers only the user who installed it (`getpeereid`) and accepts three fixed requests, with no shell;
+- it never terminates, pauses or changes anything.
 
-Нужны Node.js 22, Rust 1.88+ и [зависимости Tauri](https://v2.tauri.app/start/prerequisites/).
+Installing and removing it goes through the macOS password dialog; the app never sees the password. Code: [`src-tauri/src/bin/tm-helper.rs`](src-tauri/src/bin/tm-helper.rs), [`src-tauri/src/helper.rs`](src-tauri/src/helper.rs).
+
+## Build
+
+You need Node.js 22, Rust 1.88+ and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
 
 ```bash
 npm ci
 npm run tauri build -- --bundles app
 ```
 
-Готовое приложение: `src-tauri/target/release/bundle/macos/Task Manager.app`. Сборка не подписана сертификатом Apple Developer ID.
+The app is written to `src-tauri/target/release/bundle/macos/Task Manager.app`. The build is not signed with an Apple Developer ID.
 
-Для разработки: `npm run tauri dev`, тесты: `cargo test --manifest-path src-tauri/Cargo.toml`.
+For development: `npm run tauri dev`; tests: `cargo test --manifest-path src-tauri/Cargo.toml`.
 
-## Приватность
+## Privacy
 
-Данные о системе остаются на компьютере. Анонимная статистика из NeoHtop включается, только если при сборке задан `NEOHTOP_ANALYTICS_ENDPOINT`; без него программа ничего не отправляет.
+Data about your system stays on your computer. NeoHtop's anonymous usage statistics are compiled in only when `NEOHTOP_ANALYTICS_ENDPOINT` is set at build time; without it the app sends nothing.
 
-## Лицензия и благодарности
+## License and credits
 
-MIT, см. [LICENSE](LICENSE). Основа: [NeoHtop](https://github.com/Abdenasser/neohtop) (Abdenasser Elidrissi и участники проекта); исходное описание NeoHtop: [docs/NEOHTOP_README.md](docs/NEOHTOP_README.md).
+MIT, see [LICENSE](LICENSE). Based on [NeoHtop](https://github.com/Abdenasser/neohtop) by Abdenasser Elidrissi and contributors; the original NeoHtop description is in [docs/NEOHTOP_README.md](docs/NEOHTOP_README.md).

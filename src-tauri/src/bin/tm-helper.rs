@@ -128,7 +128,15 @@ fn serve(mut stream: UnixStream, uid: u32) {
         ),
         Some(Request::Loopback) => run(
             "/usr/sbin/lsof",
-            &["-nP", "-w", "-iTCP@127.0.0.1", "-iTCP@[::1]", "-sTCP:ESTABLISHED", "-F", "pn"],
+            &[
+                "-nP",
+                "-w",
+                "-iTCP@127.0.0.1",
+                "-iTCP@[::1]",
+                "-sTCP:ESTABLISHED",
+                "-F",
+                "pn",
+            ],
         ),
         None => Err("unknown request"),
     };
@@ -174,7 +182,9 @@ fn parse(line: &str) -> Option<Request> {
 fn send(stream: &mut UnixStream, mut data: &[u8], deadline: Instant) -> Option<Instant> {
     while !data.is_empty() {
         let left = deadline.checked_duration_since(Instant::now())?;
-        stream.set_write_timeout(Some(left.max(Duration::from_millis(1)))).ok()?;
+        stream
+            .set_write_timeout(Some(left.max(Duration::from_millis(1))))
+            .ok()?;
         let n = stream.write(&data[..data.len().min(64 * 1024)]).ok()?;
         if n == 0 {
             return None;
@@ -190,7 +200,9 @@ fn read_line(stream: &mut UnixStream, deadline: Instant) -> Option<String> {
     let mut byte = [0u8; 1];
     while buf.len() <= 64 {
         let left = deadline.checked_duration_since(Instant::now())?;
-        stream.set_read_timeout(Some(left.max(Duration::from_millis(1)))).ok()?;
+        stream
+            .set_read_timeout(Some(left.max(Duration::from_millis(1))))
+            .ok()?;
         match stream.read(&mut byte) {
             Ok(1) if byte[0] == b'\n' => return String::from_utf8(buf).ok(),
             Ok(1) => buf.push(byte[0]),
@@ -223,14 +235,24 @@ fn usage() -> Vec<u8> {
         let mut info: libc::proc_taskallinfo = unsafe { std::mem::zeroed() };
         let size = std::mem::size_of::<libc::proc_taskallinfo>() as libc::c_int;
         let got = unsafe {
-            libc::proc_pidinfo(pid, libc::PROC_PIDTASKALLINFO, 0, (&mut info as *mut libc::proc_taskallinfo).cast(), size)
+            libc::proc_pidinfo(
+                pid,
+                libc::PROC_PIDTASKALLINFO,
+                0,
+                (&mut info as *mut libc::proc_taskallinfo).cast(),
+                size,
+            )
         };
         if got != size {
             continue;
         }
         let mut io: libc::rusage_info_v2 = unsafe { std::mem::zeroed() };
         let (read, written) = if unsafe {
-            libc::proc_pid_rusage(pid, libc::RUSAGE_INFO_V2, (&mut io as *mut libc::rusage_info_v2).cast())
+            libc::proc_pid_rusage(
+                pid,
+                libc::RUSAGE_INFO_V2,
+                (&mut io as *mut libc::rusage_info_v2).cast(),
+            )
         } == 0
         {
             (io.ri_diskio_bytesread, io.ri_diskio_byteswritten)
@@ -271,7 +293,9 @@ fn run(program: &str, args: &[&str]) -> Result<Vec<u8>, &'static str> {
     let mut stdout = child.stdout.take().ok_or("no output")?;
     let reader = std::thread::spawn(move || {
         let mut buf = Vec::new();
-        let _ = (&mut stdout).take(OUTPUT_CAP as u64 + 1).read_to_end(&mut buf);
+        let _ = (&mut stdout)
+            .take(OUTPUT_CAP as u64 + 1)
+            .read_to_end(&mut buf);
         buf
     });
     let deadline = Instant::now() + TOOL_LIMIT;
@@ -304,8 +328,20 @@ mod tests {
         assert_eq!(parse("fds 407"), Some(Request::Fds(407)));
         assert_eq!(parse("usage"), Some(Request::Usage));
         for bad in [
-            "fds", "fds 0", "fds -1", "fds +5", "fds 4 5", "fds 1;rm", "fds 99999999999", "fds  4",
-            "kill 4", "version x", "usage 1", "", "FDS 4", "fds 4\0",
+            "fds",
+            "fds 0",
+            "fds -1",
+            "fds +5",
+            "fds 4 5",
+            "fds 1;rm",
+            "fds 99999999999",
+            "fds  4",
+            "kill 4",
+            "version x",
+            "usage 1",
+            "",
+            "FDS 4",
+            "fds 4\0",
         ] {
             assert_eq!(parse(bad), None, "{bad:?}");
         }
@@ -333,7 +369,10 @@ mod tests {
         assert_eq!(ask("version\n", me), "OK\n2");
         let usage = ask("usage\n", me);
         let mine = format!("\n{} {} ", std::process::id(), me);
-        assert!(usage.starts_with("OK\n") && usage.contains(&mine), "{usage:.300}");
+        assert!(
+            usage.starts_with("OK\n") && usage.contains(&mine),
+            "{usage:.300}"
+        );
         let fds = ask(&format!("fds {}\n", std::process::id()), me);
         assert!(fds.starts_with("OK\n") && fds.contains("\nfcwd"), "{fds}");
         assert_eq!(ask("version\n", me + 1), "ERR denied\n");

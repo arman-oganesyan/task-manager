@@ -33,7 +33,9 @@ pub struct Temperatures {
 fn kind_of(key: &str) -> (&'static str, &'static str) {
     let k = key.as_bytes();
     match (k.get(1).copied(), k.get(2).copied()) {
-        (Some(b'p'), _) | (Some(b'e'), _) | (Some(b'C'), _) | (Some(b'c'), _) => ("cpu", "Процессор"),
+        (Some(b'p'), _) | (Some(b'e'), _) | (Some(b'C'), _) | (Some(b'c'), _) => {
+            ("cpu", "Процессор")
+        }
         (Some(b'g'), _) => ("gpu", "Видеокарта"),
         (Some(b'm'), _) | (Some(b'M'), _) => ("memory", "Память"),
         (Some(b'H'), _) | (Some(b'N'), _) => ("ssd", "Накопитель (SSD)"),
@@ -44,11 +46,16 @@ fn kind_of(key: &str) -> (&'static str, &'static str) {
         (Some(b'a'), _) | (Some(b'A'), _) | (Some(b's'), _) | (Some(b'S'), _) | (Some(b'h'), _) => {
             ("case", "Корпус и воздух")
         }
-        _ => ("other", "Прочие датчики (Apple не раскрывает, что они меряют)"),
+        _ => (
+            "other",
+            "Прочие датчики (Apple не раскрывает, что они меряют)",
+        ),
     }
 }
 
-const ORDER: &[&str] = &["cpu", "gpu", "memory", "ssd", "battery", "power", "wireless", "case", "other"];
+const ORDER: &[&str] = &[
+    "cpu", "gpu", "memory", "ssd", "battery", "power", "wireless", "case", "other",
+];
 
 /// Plausible readings only: unplugged sensors report 0, -127 or garbage.
 fn plausible(c: f64) -> bool {
@@ -74,7 +81,12 @@ pub fn group(sensors: Vec<Sensor>) -> Vec<SensorGroup> {
         g.max = g.sensors.iter().map(|s| s.celsius).fold(f64::MIN, f64::max);
         g.average = g.sensors.iter().map(|s| s.celsius).sum::<f64>() / g.sensors.len() as f64;
     }
-    groups.sort_by_key(|g| ORDER.iter().position(|k| *k == g.kind).unwrap_or(ORDER.len()));
+    groups.sort_by_key(|g| {
+        ORDER
+            .iter()
+            .position(|k| *k == g.kind)
+            .unwrap_or(ORDER.len())
+    });
     groups
 }
 
@@ -87,7 +99,10 @@ mod smc {
     #[link(name = "IOKit", kind = "framework")]
     extern "C" {
         fn IOServiceMatching(name: *const c_char) -> core_foundation::dictionary::CFDictionaryRef;
-        fn IOServiceGetMatchingService(main_port: u32, matching: core_foundation::dictionary::CFDictionaryRef) -> u32;
+        fn IOServiceGetMatchingService(
+            main_port: u32,
+            matching: core_foundation::dictionary::CFDictionaryRef,
+        ) -> u32;
         fn IOServiceOpen(service: u32, owning_task: u32, kind: u32, connect: *mut u32) -> i32;
         fn IOServiceClose(connect: u32) -> i32;
         fn IOObjectRelease(object: u32) -> i32;
@@ -175,7 +190,8 @@ mod smc {
     impl Smc {
         pub fn open() -> Option<Smc> {
             unsafe {
-                let service = IOServiceGetMatchingService(0, IOServiceMatching(c"AppleSMC".as_ptr()));
+                let service =
+                    IOServiceGetMatchingService(0, IOServiceMatching(c"AppleSMC".as_ptr()));
                 if service == 0 {
                     return None;
                 }
@@ -203,7 +219,11 @@ mod smc {
         }
 
         fn info(&self, key: u32) -> Option<KeyInfo> {
-            let input = Param { key, command: READ_INFO, ..Default::default() };
+            let input = Param {
+                key,
+                command: READ_INFO,
+                ..Default::default()
+            };
             self.call(&input).map(|o| o.info)
         }
 
@@ -229,8 +249,14 @@ mod smc {
             if self.keys.is_none() {
                 let mut keys = Vec::new();
                 for index in 0..self.key_count().min(10_000) {
-                    let input = Param { command: KEY_AT_INDEX, index, ..Default::default() };
-                    let Some(out) = self.call(&input) else { continue };
+                    let input = Param {
+                        command: KEY_AT_INDEX,
+                        index,
+                        ..Default::default()
+                    };
+                    let Some(out) = self.call(&input) else {
+                        continue;
+                    };
                     if out.key.to_be_bytes()[0] != b'T' {
                         continue;
                     }
@@ -255,15 +281,26 @@ mod smc {
                 .collect();
             keys.into_iter()
                 .filter_map(|(key, kind, size)| {
-                    let info = KeyInfo { size, kind, attributes: 0 };
+                    let info = KeyInfo {
+                        size,
+                        kind,
+                        attributes: 0,
+                    };
                     let b = self.read(key, info)?;
                     let celsius = match &kind.to_be_bytes() {
                         b"flt " => f32::from_le_bytes([b[0], b[1], b[2], b[3]]) as f64,
                         b"sp78" => i16::from_be_bytes([b[0], b[1]]) as f64 / 256.0,
-                        b"ioft" => u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]]) as f64 / 65536.0,
+                        b"ioft" => {
+                            u64::from_le_bytes([b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]])
+                                as f64
+                                / 65536.0
+                        }
                         _ => return None,
                     };
-                    Some(Sensor { key: text(key), celsius })
+                    Some(Sensor {
+                        key: text(key),
+                        celsius,
+                    })
                 })
                 .collect()
         }
@@ -289,7 +326,9 @@ pub fn read() -> Temperatures {
             };
         };
         let groups = group(smc.temperatures(None));
-        let note = groups.is_empty().then(|| "Этот Mac не отдаёт температуры через SMC.".to_string());
+        let note = groups
+            .is_empty()
+            .then(|| "Этот Mac не отдаёт температуры через SMC.".to_string());
         Temperatures { groups, note }
     }
     #[cfg(not(target_os = "macos"))]
@@ -310,7 +349,10 @@ pub fn hottest(kind: &str) -> Option<f64> {
             *guard = smc::Smc::open();
         }
         let readings = guard.as_mut()?.temperatures(Some(kind));
-        group(readings).into_iter().find(|g| g.kind == kind).map(|g| g.max)
+        group(readings)
+            .into_iter()
+            .find(|g| g.kind == kind)
+            .map(|g| g.max)
     }
     #[cfg(not(target_os = "macos"))]
     {
@@ -321,7 +363,9 @@ pub fn hottest(kind: &str) -> Option<f64> {
 
 #[tauri::command]
 pub async fn temperatures() -> Result<Temperatures, String> {
-    tauri::async_runtime::spawn_blocking(read).await.map_err(|e| e.to_string())
+    tauri::async_runtime::spawn_blocking(read)
+        .await
+        .map_err(|e| e.to_string())
 }
 
 #[cfg(test)]
@@ -330,8 +374,19 @@ mod tests {
 
     #[test]
     fn groups_keys_and_drops_impossible_readings() {
-        let s = |key: &str, celsius: f64| Sensor { key: key.into(), celsius };
-        let groups = group(vec![s("Tp01", 50.0), s("Tp05", 60.0), s("Tg0f", 40.0), s("TB0T", 30.0), s("TG0B", 31.0), s("Tp09", 0.0), s("TH0x", -127.0)]);
+        let s = |key: &str, celsius: f64| Sensor {
+            key: key.into(),
+            celsius,
+        };
+        let groups = group(vec![
+            s("Tp01", 50.0),
+            s("Tp05", 60.0),
+            s("Tg0f", 40.0),
+            s("TB0T", 30.0),
+            s("TG0B", 31.0),
+            s("Tp09", 0.0),
+            s("TH0x", -127.0),
+        ]);
         let kinds: Vec<&str> = groups.iter().map(|g| g.kind.as_str()).collect();
         assert_eq!(kinds, ["cpu", "gpu", "battery"]);
         assert_eq!(groups[0].max, 60.0);
@@ -353,7 +408,13 @@ mod tests {
         let t = read();
         println!("note {:?} gpu hottest {:?}", t.note, hottest("gpu"));
         for g in &t.groups {
-            println!("{} ({}): max {:.1} avg {:.1}", g.label, g.sensors.len(), g.max, g.average);
+            println!(
+                "{} ({}): max {:.1} avg {:.1}",
+                g.label,
+                g.sensors.len(),
+                g.max,
+                g.average
+            );
             for s in &g.sensors {
                 print!("{}={:.1} ", s.key, s.celsius);
             }

@@ -206,7 +206,9 @@ fn ensure_loaded(app: &AppHandle) -> bool {
     let (Ok(root), Some(file)) = (home(), cache_file(app, TREE_FILE)) else {
         return false;
     };
-    let Ok(tree) = Tree::load(&file) else { return false };
+    let Ok(tree) = Tree::load(&file) else {
+        return false;
+    };
     if tree.root != root {
         return false;
     }
@@ -214,7 +216,9 @@ fn ensure_loaded(app: &AppHandle) -> bool {
         describe(&mut p, &tree);
         p.last = Some("loaded".into());
     }
-    let Ok(mut guard) = state.tree.write() else { return false };
+    let Ok(mut guard) = state.tree.write() else {
+        return false;
+    };
     if guard.is_none() {
         *guard = Some(tree);
     }
@@ -431,7 +435,10 @@ fn with_tree<T>(app: &AppHandle, f: impl FnOnce(&Tree) -> T) -> Result<T, String
     ensure_loaded(app);
     let state = app.state::<CleanupState>();
     let guard = state.tree.read().map_err(|e| e.to_string())?;
-    guard.as_ref().map(f).ok_or_else(|| "Диск ещё не просканирован".into())
+    guard
+        .as_ref()
+        .map(f)
+        .ok_or_else(|| "Диск ещё не просканирован".into())
 }
 
 fn file_item(path: PathBuf, file: &tree::BigFile) -> FileItem {
@@ -503,8 +510,8 @@ pub async fn disk_folder(app: AppHandle, path: Option<String>) -> Result<FolderV
             .map(|f| file_item(dir.join(&*f.name), f))
             .collect();
         files.sort_unstable_by(|a, b| b.size.cmp(&a.size));
-        let listed: u64 = folders.iter().map(|f| f.size).sum::<u64>()
-            + files.iter().map(|f| f.size).sum::<u64>();
+        let listed: u64 =
+            folders.iter().map(|f| f.size).sum::<u64>() + files.iter().map(|f| f.size).sum::<u64>();
         Ok(FolderView {
             path: dir.to_string_lossy().into_owned(),
             name: if index == 0 {
@@ -568,16 +575,37 @@ fn junk(tree: &Tree) -> Vec<JunkItem> {
         push("Журналы", "Старые журналы работы программ.", &child);
     }
     const DEV: [(&str, &str); 12] = [
-        ("Library/Developer/Xcode/DerivedData", "Промежуточные файлы сборки Xcode, пересоздаются при сборке."),
-        ("Library/Developer/Xcode/Archives", "Архивы сборок Xcode для публикации. Удаляйте, если они не нужны."),
-        ("Library/Developer/Xcode/iOS DeviceSupport", "Символы отладки для подключавшихся iPhone, загрузятся снова."),
-        ("Library/Developer/Xcode/watchOS DeviceSupport", "Символы отладки для часов, загрузятся снова."),
-        ("Library/Developer/CoreSimulator/Caches", "Кэш симуляторов Xcode."),
+        (
+            "Library/Developer/Xcode/DerivedData",
+            "Промежуточные файлы сборки Xcode, пересоздаются при сборке.",
+        ),
+        (
+            "Library/Developer/Xcode/Archives",
+            "Архивы сборок Xcode для публикации. Удаляйте, если они не нужны.",
+        ),
+        (
+            "Library/Developer/Xcode/iOS DeviceSupport",
+            "Символы отладки для подключавшихся iPhone, загрузятся снова.",
+        ),
+        (
+            "Library/Developer/Xcode/watchOS DeviceSupport",
+            "Символы отладки для часов, загрузятся снова.",
+        ),
+        (
+            "Library/Developer/CoreSimulator/Caches",
+            "Кэш симуляторов Xcode.",
+        ),
         (".npm/_cacache", "Кэш пакетов npm, загрузится снова."),
-        ("Library/pnpm/store", "Хранилище пакетов pnpm, загрузится снова."),
+        (
+            "Library/pnpm/store",
+            "Хранилище пакетов pnpm, загрузится снова.",
+        ),
         (".bun/install/cache", "Кэш пакетов Bun."),
         (".gradle/caches", "Кэш Gradle."),
-        (".cargo/registry", "Исходники пакетов Rust, загрузятся снова."),
+        (
+            ".cargo/registry",
+            "Исходники пакетов Rust, загрузятся снова.",
+        ),
         ("go/pkg/mod", "Модули Go, загрузятся снова."),
         (".m2/repository", "Пакеты Maven, загрузятся снова."),
     ];
@@ -652,7 +680,9 @@ fn quick_size(path: &Path) -> Option<u64> {
     }
     let mut total = 0;
     for entry in fs::read_dir(path).ok()?.flatten() {
-        let Ok(kind) = entry.file_type() else { continue };
+        let Ok(kind) = entry.file_type() else {
+            continue;
+        };
         if kind.is_symlink() {
             continue;
         }
@@ -712,10 +742,14 @@ fn app_dirs() -> Vec<PathBuf> {
 fn find_apps() -> Vec<PathBuf> {
     let mut apps = Vec::new();
     for dir in app_dirs() {
-        let Ok(entries) = fs::read_dir(&dir) else { continue };
+        let Ok(entries) = fs::read_dir(&dir) else {
+            continue;
+        };
         for entry in entries.flatten() {
             let path = entry.path();
-            let Ok(kind) = entry.file_type() else { continue };
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
             if !kind.is_dir() {
                 continue;
             }
@@ -797,7 +831,10 @@ fn leftovers(bundle_id: Option<&str>, name: &str, tree: Option<&Tree>) -> Vec<Le
                 .join(format!("{id}.savedState")),
             true,
         ));
-        candidates.push((lib.join("Cookies").join(format!("{id}.binarycookies")), true));
+        candidates.push((
+            lib.join("Cookies").join(format!("{id}.binarycookies")),
+            true,
+        ));
         candidates.push((lib.join("Containers").join(id), true));
     }
     for rel in ["Application Support", "Caches", "Logs"] {
@@ -889,7 +926,9 @@ pub async fn list_applications(app: AppHandle) -> Result<Vec<AppItem>, String> {
                     let bundle_id = ids[i].clone();
                     let item = AppItem {
                         path: key.clone(),
-                        system: bundle_id.as_deref().is_some_and(|id| id.starts_with("com.apple.")),
+                        system: bundle_id
+                            .as_deref()
+                            .is_some_and(|id| id.starts_with("com.apple.")),
                         leftovers: leftovers(bundle_id.as_deref(), &name, tree),
                         bundle_id,
                         version: versions[i].clone(),
@@ -1099,7 +1138,9 @@ fn delete_forever(path: &Path) -> Result<(), String> {
 /// true without rescanning.
 fn forget(app: &AppHandle, removed: &[(PathBuf, u64)]) {
     let state = app.state::<CleanupState>();
-    let Ok(mut guard) = state.tree.write() else { return };
+    let Ok(mut guard) = state.tree.write() else {
+        return;
+    };
     let Some(tree) = guard.as_mut() else { return };
     for (path, size) in removed {
         if path.starts_with(&tree.root) {
@@ -1224,7 +1265,9 @@ mod tests {
 
     #[test]
     fn user_files_and_inner_library_items_are_deletable() {
-        let dir = home().unwrap().join(format!(".task-manager-test-{}", std::process::id()));
+        let dir = home()
+            .unwrap()
+            .join(format!(".task-manager-test-{}", std::process::id()));
         fs::create_dir_all(dir.join("inner")).unwrap();
         assert!(check_deletable(&dir).is_ok());
         assert!(check_deletable(&dir.join("inner")).is_ok());

@@ -248,7 +248,11 @@ impl Hub {
             // waits on it.
             let wants_gpu = state.limiter.lock().map_err(|e| e.to_string())?.wants_gpu();
             let gpu_by_pid = if wants_gpu {
-                state.gpu_clients.lock().map_err(|e| e.to_string())?.sample()
+                state
+                    .gpu_clients
+                    .lock()
+                    .map_err(|e| e.to_string())?
+                    .sample()
             } else {
                 Default::default()
             };

@@ -4,9 +4,7 @@ use std::{
     sync::Mutex,
     time::{Duration, Instant},
 };
-use tauri::{
-    tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
-};
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, Rect, WindowEvent};
 
 const TRAY_ID: &str = "neohtop-overview";

@@ -243,7 +243,16 @@ mod tests {
         for name in ["lo0", "utun8", "ipsec0", "gif0", "stf0"] {
             assert!(!counts_toward_total(name), "{name}");
         }
-        for name in ["en0", "en5", "bridge100", "awdl0", "ppp0", "eth0", "wlan0", "local"] {
+        for name in [
+            "en0",
+            "en5",
+            "bridge100",
+            "awdl0",
+            "ppp0",
+            "eth0",
+            "wlan0",
+            "local",
+        ] {
             assert!(counts_toward_total(name), "{name}");
         }
     }
@@ -283,4 +292,3 @@ mod tests {
         assert!(stats.memory_total > 0);
     }
 }
-

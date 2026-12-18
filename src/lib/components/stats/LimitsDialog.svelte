@@ -49,12 +49,13 @@
     if (!config) return [];
     const live = groups.filter((g) => g.kind !== "system");
     const known = new Set(live.map((g) => g.key));
-    const saved = [
-      ...Object.keys(config.groups),
-      ...config.exceptions,
-    ].filter((k) => !known.has(k));
+    const saved = [...Object.keys(config.groups), ...config.exceptions].filter(
+      (k) => !known.has(k),
+    );
     return [
-      ...live.slice(0, 30).map((g) => ({ key: g.key, label: g.label, live: g })),
+      ...live
+        .slice(0, 30)
+        .map((g) => ({ key: g.key, label: g.label, live: g })),
       ...[...new Set(saved)].map((k) => ({
         key: k,
         label: k.replace(/^(app|claude|codex|script):/, ""),
@@ -123,8 +124,8 @@
         Проценты считаются от всего Mac. Процессор сверх лимита притормаживается
         короткими паузами. Память и видеокарту macOS ограничить не даёт: при
         превышении приходит предупреждение. Никогда не тормозятся: процессы
-        macOS, процессы в окне терминала, сам Task Manager и процессы, запущенные с
-        переменной NEOHTOP_NO_THROTTLE=1.
+        macOS, процессы в окне терминала, сам Task Manager и процессы,
+        запущенные с переменной NEOHTOP_NO_THROTTLE=1.
       </Dialog.Description>
     </Dialog.Header>
 
@@ -149,9 +150,11 @@
                   placeholder="нет"
                   value={config.default[f.key] ?? ""}
                   oninput={(e) =>
-                    config && (config.default[f.key] = parse(e.currentTarget.value))}
+                    config &&
+                    (config.default[f.key] = parse(e.currentTarget.value))}
                 />%
-                <span class="ml-auto text-[11px] text-muted-foreground tabular-nums"
+                <span
+                  class="ml-auto text-[11px] text-muted-foreground tabular-nums"
                   >{hint(f.key, config.default[f.key])}</span
                 >
               </div>
@@ -194,7 +197,9 @@
               {@const excepted = config.exceptions.includes(row.key)}
               <tr class="border-t">
                 <td class="max-w-0 py-1.5 pr-2">
-                  <div class="truncate font-medium" title={row.label}>{row.label}</div>
+                  <div class="truncate font-medium" title={row.label}>
+                    {row.label}
+                  </div>
                   <div class="text-[10px] text-muted-foreground tabular-nums">
                     {row.live
                       ? `сейчас ${cores(row.live.cpu_cores)}, ${formatBytes(row.live.memory)}`

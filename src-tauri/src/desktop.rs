@@ -47,7 +47,13 @@ pub fn open_about(app: AppHandle, check: bool) -> Result<(), String> {
 }
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     let about = MenuItem::with_id(app, "app-about", "О Task Manager", true, None::<&str>)?;
-    let updates = MenuItem::with_id(app, "app-updates", "Проверить обновления…", true, None::<&str>)?;
+    let updates = MenuItem::with_id(
+        app,
+        "app-updates",
+        "Проверить обновления…",
+        true,
+        None::<&str>,
+    )?;
     let settings = MenuItem::with_id(app, "app-settings", "Настройки…", true, Some("CmdOrCtrl+,"))?;
     let quit = Stock::quit(app, Some("Выйти из Task Manager"))?;
     let application = Submenu::with_items(

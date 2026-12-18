@@ -20,8 +20,16 @@ fn os_string_vec_to_string_vec(v: &[OsString]) -> Vec<String> {
 /// rewrites its title (Python's setproctitle) blanks argv, and the reader then
 /// runs on into these: they are loader internals, not the command line.
 const LOADER_KEYS: &[&str] = &[
-    "ptr_munge", "main_stack", "executable_file", "dyld_file", "executable_cdhash",
-    "executable_boothash", "th_port", "arm64e_abi", "stack_guard", "malloc_entropy",
+    "ptr_munge",
+    "main_stack",
+    "executable_file",
+    "dyld_file",
+    "executable_cdhash",
+    "executable_boothash",
+    "th_port",
+    "arm64e_abi",
+    "stack_guard",
+    "malloc_entropy",
     "executable_path",
 ];
 
@@ -62,7 +70,10 @@ pub(crate) struct HelperUsage {
 pub(crate) fn parse_helper_usage(text: &str) -> HashMap<u32, HelperUsage> {
     text.lines()
         .filter_map(|line| {
-            let v: Vec<u64> = line.split(' ').map(|f| f.parse().ok()).collect::<Option<_>>()?;
+            let v: Vec<u64> = line
+                .split(' ')
+                .map(|f| f.parse().ok())
+                .collect::<Option<_>>()?;
             let [pid, uid, status, start, cpu_ns, resident, virtual_size, threads, read, written] =
                 v[..]
             else {
@@ -129,7 +140,9 @@ impl ProcessMonitor {
     ) {
         let mut seen = HashMap::new();
         for process in processes.iter_mut().filter(|p| p.memory_usage == 0) {
-            let Some(u) = usage.get(&process.pid) else { continue };
+            let Some(u) = usage.get(&process.pid) else {
+                continue;
+            };
             // A reused pid is another program.
             if process.start_time != 0 && u.start != process.start_time {
                 continue;
@@ -286,9 +299,16 @@ mod tests {
 
     #[test]
     fn loader_strings_are_not_part_of_the_command() {
-        let raw = ["omlx-server", "", "ptr_munge=", "main_stack=", "executable_file=0x1a0,0x2", "--port=8000"]
-            .map(String::from)
-            .to_vec();
+        let raw = [
+            "omlx-server",
+            "",
+            "ptr_munge=",
+            "main_stack=",
+            "executable_file=0x1a0,0x2",
+            "--port=8000",
+        ]
+        .map(String::from)
+        .to_vec();
         assert_eq!(clean_command(raw), vec!["omlx-server", "--port=8000"]);
     }
 
@@ -334,7 +354,11 @@ mod tests {
         later.get_mut(&407).unwrap().cpu_ns += 500_000_000;
         let mut list = vec![blank(407, 1000)];
         monitor.fill_from_helper(&mut list, &later, t0 + std::time::Duration::from_secs(1));
-        assert!((list[0].cpu_usage - 50.0).abs() < 0.01, "{}", list[0].cpu_usage);
+        assert!(
+            (list[0].cpu_usage - 50.0).abs() < 0.01,
+            "{}",
+            list[0].cpu_usage
+        );
     }
 
     /// Tests creation of a new process monitor

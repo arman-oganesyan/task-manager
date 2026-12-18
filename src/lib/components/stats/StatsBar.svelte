@@ -53,60 +53,61 @@
         open={$layoutStore.resources}
         label="ресурсы"
         onToggle={() => layoutStore.toggle("resources")}
-      /><span class="text-sm font-semibold">Ресурсы</span>{#if !$layoutStore.resources}<span
+      /><span class="text-sm font-semibold">Ресурсы</span
+      >{#if !$layoutStore.resources}<span
           class="truncate text-xs text-muted-foreground tabular-nums"
           >{summary}</span
         >{/if}
     </div>
     {#if $layoutStore.resources}<section
-      class="resource-grid shrink-0"
-      aria-label="Ресурсы системы"
-    >
-      <CpuPanel
-        stats={systemStats}
-        {capturedAt}
-        cpuUsage={systemStats.cpu_usage}
-        limits={cpuLimits}
-        {history}
-        {isFrozen}
-        {unavailable}
-      /><MemoryPanel
-        stats={systemStats}
-        {capturedAt}
-        {history}
-        {isFrozen}
-        {unavailable}
-        memoryTotal={systemStats.memory_total}
-        memoryUsed={systemStats.memory_used}
-        memoryFree={systemStats.memory_free}
-      /><GpuPanel
-        stats={systemStats}
-        {capturedAt}
-        {gpus}
-        {history}
-        {isFrozen}
-        {unavailable}
-      /><StoragePanel
-        diskTotalBytes={systemStats.disk_total_bytes}
-        diskUsedBytes={systemStats.disk_used_bytes}
-        diskFreeBytes={systemStats.disk_free_bytes}
-      /><SystemPanel
-        stats={systemStats}
-        {capturedAt}
-        {isFrozen}
-        {unavailable}
-        uptime={systemStats.uptime}
-        loadAvg={systemStats.load_avg}
-      /><NetworkPanel
-        stats={systemStats}
-        {capturedAt}
-        {history}
-        {isFrozen}
-        {unavailable}
-        networkRxBytes={systemStats.network_rx_bytes}
-        networkTxBytes={systemStats.network_tx_bytes}
-      />
-    </section>{/if}{#if cpuLimits}<section
+        class="resource-grid shrink-0"
+        aria-label="Ресурсы системы"
+      >
+        <CpuPanel
+          stats={systemStats}
+          {capturedAt}
+          cpuUsage={systemStats.cpu_usage}
+          limits={cpuLimits}
+          {history}
+          {isFrozen}
+          {unavailable}
+        /><MemoryPanel
+          stats={systemStats}
+          {capturedAt}
+          {history}
+          {isFrozen}
+          {unavailable}
+          memoryTotal={systemStats.memory_total}
+          memoryUsed={systemStats.memory_used}
+          memoryFree={systemStats.memory_free}
+        /><GpuPanel
+          stats={systemStats}
+          {capturedAt}
+          {gpus}
+          {history}
+          {isFrozen}
+          {unavailable}
+        /><StoragePanel
+          diskTotalBytes={systemStats.disk_total_bytes}
+          diskUsedBytes={systemStats.disk_used_bytes}
+          diskFreeBytes={systemStats.disk_free_bytes}
+        /><SystemPanel
+          stats={systemStats}
+          {capturedAt}
+          {isFrozen}
+          {unavailable}
+          uptime={systemStats.uptime}
+          loadAvg={systemStats.load_avg}
+        /><NetworkPanel
+          stats={systemStats}
+          {capturedAt}
+          {history}
+          {isFrozen}
+          {unavailable}
+          networkRxBytes={systemStats.network_rx_bytes}
+          networkTxBytes={systemStats.network_tx_bytes}
+        />
+      </section>{/if}{#if cpuLimits}<section
         class="groups-row shrink-0"
         aria-label="Кто занимает процессор"
       >

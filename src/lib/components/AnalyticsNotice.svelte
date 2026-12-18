@@ -32,10 +32,12 @@
   <Card.Root size="sm" role="status" class="mx-4 mt-4 shrink-0"
     ><Card.Content class="flex-row items-start gap-3">
       <div class="min-w-0 flex-1">
-        <p class="text-sm font-medium">Небольшое изменение приватности в v1.3</p>
+        <p class="text-sm font-medium">
+          Небольшое изменение приватности в v1.3
+        </p>
         <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-          Task Manager отправляет при каждом запуске только факт открытия и версию
-          приложения, без постоянного идентификатора. Отправка статистики
+          Task Manager отправляет при каждом запуске только факт открытия и
+          версию приложения, без постоянного идентификатора. Отправка статистики
           использования функций по умолчанию выключена. Данные о процессах и
           системе остаются на вашем компьютере.
         </p>

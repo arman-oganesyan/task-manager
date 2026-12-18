@@ -23,7 +23,9 @@
       ? cpuUsage.reduce((a, b) => a + b, 0) / cpuUsage.length
       : null;
   $: busyCores =
-    average === null ? null : (average / 100) * (limits?.total_cores ?? cpuUsage.length);
+    average === null
+      ? null
+      : (average / 100) * (limits?.total_cores ?? cpuUsage.length);
   $: tone = busyCores === null ? "ok" : coreLoadTone(busyCores, limits);
   // Limits are in cores; the chart is in percent of the whole machine.
   $: marks = limits

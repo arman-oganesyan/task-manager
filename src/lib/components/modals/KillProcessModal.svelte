@@ -22,7 +22,8 @@
       ><AlertDialog.Title
         >Завершить {process?.name || "этот процесс"}?</AlertDialog.Title
       ><AlertDialog.Description
-        >Выбранный процесс будет остановлен. Несохранённые данные могут быть потеряны.</AlertDialog.Description
+        >Выбранный процесс будет остановлен. Несохранённые данные могут быть
+        потеряны.</AlertDialog.Description
       ></AlertDialog.Header
     >{#if process}<div
         class="rounded-md border border-border bg-muted/50 px-4 py-3"
@@ -37,8 +38,9 @@
         variant="destructive"
         disabled={isKilling || !process}
         onclick={onConfirm}
-        >{#if isKilling}<LoaderCircle class="animate-spin" />Завершение…{:else}Завершить
-          процесс{/if}</Button
+        >{#if isKilling}<LoaderCircle
+            class="animate-spin"
+          />Завершение…{:else}Завершить процесс{/if}</Button
       ></AlertDialog.Footer
     ></AlertDialog.Content
   ></AlertDialog.Root

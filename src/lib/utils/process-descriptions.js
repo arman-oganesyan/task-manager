@@ -18,7 +18,8 @@ const KNOWN = {
   "backupd-helper": "Time Machine: готовит резервную копию",
   bird: "iCloud Drive: синхронизирует файлы с облаком",
   cloudd: "iCloud: синхронизирует данные программ с облаком",
-  fileproviderd: "Синхронизирует облачные папки (iCloud, Dropbox, Google Drive)",
+  fileproviderd:
+    "Синхронизирует облачные папки (iCloud, Dropbox, Google Drive)",
   nsurlsessiond:
     "Фоновые загрузки macOS: обновления, iCloud, App Store, файлы программ",
   softwareupdated: "Проверяет и скачивает обновления macOS",
@@ -33,7 +34,8 @@ const KNOWN = {
   xprotect: "XProtect: антивирусная проверка macOS",
   mobileassetd: "Скачивает голоса, словари и модели Apple",
   siriknowledged: "Siri: обновляет базу знаний",
-  "com.apple.webkit.webcontent": "Вкладка или веб-страница внутри Safari или другой программы",
+  "com.apple.webkit.webcontent":
+    "Вкладка или веб-страница внутри Safari или другой программы",
   "com.apple.webkit.networking": "Сетевые запросы веб-страниц Safari и WebKit",
   "com.apple.webkit.gpu": "Отрисовка веб-страниц Safari и WebKit на видеокарте",
   mdnsresponder: "Определяет адреса сайтов (DNS) и устройства в локальной сети",
@@ -63,7 +65,8 @@ const KNOWN = {
   zoom: "Видеозвонки Zoom",
   "zoom.us": "Видеозвонки Zoom",
   claude: "Claude: агент или приложение Claude",
-  "claude helper": "Claude: вспомогательный процесс приложения (окна, сеть, расширения)",
+  "claude helper":
+    "Claude: вспомогательный процесс приложения (окна, сеть, расширения)",
   codex: "Codex: агент OpenAI",
   node: "Node.js: JavaScript-программа или сервер разработки",
   bun: "Bun: JavaScript-программа или сервер разработки",
@@ -90,7 +93,8 @@ const KNOWN = {
   "com.docker.backend": "Docker: виртуальная машина с контейнерами",
   qemu: "Виртуальная машина",
   "qemu-system-aarch64": "Виртуальная машина",
-  "com.apple.virtualization.virtualmachine": "Виртуальная машина (Apple Virtualization)",
+  "com.apple.virtualization.virtualmachine":
+    "Виртуальная машина (Apple Virtualization)",
   ffmpeg: "Перекодирует видео или звук",
   "task manager": "Этот Task Manager",
 };
@@ -102,7 +106,10 @@ const PATTERNS = [
   [/helper \(gpu\)/, "отрисовка браузера на видеокарте"],
   [/helper \(plugin\)/, "расширение или плагин браузера"],
   [/mlx_lm|mlx-lm|mlx_vlm|mlx-serve/, "запускает локальную модель на MLX"],
-  [/huggingface|hf_transfer|snapshot_download|hf-hub|mlx-community\//, "работает с моделями Hugging Face (скачивание или загрузка)"],
+  [
+    /huggingface|hf_transfer|snapshot_download|hf-hub|mlx-community\//,
+    "работает с моделями Hugging Face (скачивание или загрузка)",
+  ],
   [/llama-server|llama\.cpp|llama-cli/, "запускает локальную модель llama.cpp"],
   [/pytest|vitest|jest|cargo test|npm test/, "прогоняет тесты"],
   [/vite|webpack|next dev|npm run dev/, "сервер разработки сайта"],
@@ -127,7 +134,7 @@ function scriptFile(command) {
   const script = args.find(
     (a) => !a.startsWith("-") && /\.(py|sh|js|mjs|ts|rb|pl)$/.test(a),
   );
-  return script ? script.split("/").pop() ?? null : null;
+  return script ? (script.split("/").pop() ?? null) : null;
 }
 
 /**
@@ -164,7 +171,9 @@ export function describeProcess(p) {
 
   const script = scriptFile(command);
   if (script) parts.push(`скрипт ${script}`);
-  const pattern = PATTERNS.find(([re]) => re.test(lowerCommand) || re.test(lower));
+  const pattern = PATTERNS.find(
+    ([re]) => re.test(lowerCommand) || re.test(lower),
+  );
   if (pattern) parts.push(pattern[1]);
 
   if (!parts.length) {
@@ -178,11 +187,14 @@ export function describeProcess(p) {
 }
 
 /** Who started it, when that adds something to the description. */
-export function ownerLine(/** @type {{ name: string, command?: string, owner?: string, owner_kind?: string }} */ p) {
+export function ownerLine(
+  /** @type {{ name: string, command?: string, owner?: string, owner_kind?: string }} */ p,
+) {
   if (!p.owner) return "";
   // Another user's process (a macOS daemon) hides its command line, which
   // makes it look like a detached script: say nothing rather than mislabel it.
-  if (p.owner_kind === "script" && !p.command) return "Служба другого пользователя";
+  if (p.owner_kind === "script" && !p.command)
+    return "Служба другого пользователя";
   if (p.owner_kind === "system") return "Часть macOS";
   if (p.owner_kind === "agent") return `Запущено сессией ${p.owner}`;
   if (p.owner_kind === "script") return `Запущено отдельно: ${p.owner}`;

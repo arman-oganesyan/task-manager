@@ -82,7 +82,9 @@ pub async fn resource_consumers(
                 let mut consumers = state.consumers.lock().map_err(|e| e.to_string())?;
                 let usage = consumers.gpu_usage();
                 if usage.is_none() {
-                    note = Some("Видеокарта не сообщает время по процессам на этом компьютере.".into());
+                    note = Some(
+                        "Видеокарта не сообщает время по процессам на этом компьютере.".into(),
+                    );
                 }
                 usage
                     .unwrap_or_default()
@@ -145,7 +147,9 @@ pub async fn resource_consumers(
                 Consumer {
                     pid,
                     start_time: process.map(|p| p.start_time).unwrap_or(0),
-                    name: process.map(|p| p.name.clone()).unwrap_or_else(|| format!("PID {pid}")),
+                    name: process
+                        .map(|p| p.name.clone())
+                        .unwrap_or_else(|| format!("PID {pid}")),
                     command: process.map(|p| p.command.clone()).unwrap_or_default(),
                     user: process.map(|p| p.user.clone()).unwrap_or_default(),
                     owner,
@@ -209,7 +213,10 @@ impl Consumers {
 /// proxy cores.
 fn is_relay_program(name: &str, command: &str) -> bool {
     let lower = command.to_lowercase();
-    if let Some(end) = lower.find(".appex/").or_else(|| lower.find(".systemextension/")) {
+    if let Some(end) = lower
+        .find(".appex/")
+        .or_else(|| lower.find(".systemextension/"))
+    {
         let bundle = &lower[..end];
         let bundle = bundle.rsplit('/').next().unwrap_or(bundle);
         return ["tunnel", "vpn", "proxy", "wireguard", "packet"]
@@ -219,13 +226,38 @@ fn is_relay_program(name: &str, command: &str) -> bool {
     let program = name.to_lowercase();
     let program = program.as_str();
     [
-        "clash", "mihomo", "v2ray", "xray", "sing-box", "hysteria", "tuic",
-        "ss-local", "sslocal", "shadowsocks", "trojan", "naive", "tor",
-        "privoxy", "proxychains", "gost", "brook", "openvpn", "wireguard-go",
-        "tun2socks", "hiddify", "nekoray", "nekobox", "surge", "shadowrocket",
+        "clash",
+        "mihomo",
+        "v2ray",
+        "xray",
+        "sing-box",
+        "hysteria",
+        "tuic",
+        "ss-local",
+        "sslocal",
+        "shadowsocks",
+        "trojan",
+        "naive",
+        "tor",
+        "privoxy",
+        "proxychains",
+        "gost",
+        "brook",
+        "openvpn",
+        "wireguard-go",
+        "tun2socks",
+        "hiddify",
+        "nekoray",
+        "nekobox",
+        "surge",
+        "shadowrocket",
     ]
     .iter()
-    .any(|name| program == *name || program.starts_with(&format!("{name}-")) || program.starts_with(&format!("{name}_")))
+    .any(|name| {
+        program == *name
+            || program.starts_with(&format!("{name}-"))
+            || program.starts_with(&format!("{name}_"))
+    })
 }
 
 /// One `nettop` reading: lifetime totals per process plus the sockets open now.
@@ -306,7 +338,10 @@ fn network_deltas(
             continue;
         }
         // A socket opened since the last reading moved all of its bytes in between.
-        let (rx0, tx0) = before.get(&(c.pid, c.key.as_str())).copied().unwrap_or((0, 0));
+        let (rx0, tx0) = before
+            .get(&(c.pid, c.key.as_str()))
+            .copied()
+            .unwrap_or((0, 0));
         let entry = local.entry(c.pid).or_default();
         entry.0 += c.rx.saturating_sub(rx0);
         entry.1 += c.tx.saturating_sub(tx0);
@@ -358,14 +393,17 @@ fn parse_nettop(raw: &str) -> NetSample {
         let Some(head) = fields.next() else { continue };
         let rx = fields.next().and_then(|v| v.trim().parse::<u64>().ok());
         let tx = fields.next().and_then(|v| v.trim().parse::<u64>().ok());
-        if let Some((proto, pair)) = head.split_once(' ').filter(|(p, _)| {
-            matches!(*p, "tcp4" | "tcp6" | "udp4" | "udp6")
-        }) {
+        if let Some((proto, pair)) = head
+            .split_once(' ')
+            .filter(|(p, _)| matches!(*p, "tcp4" | "tcp6" | "udp4" | "udp6"))
+        {
             let (Some(owner), Some((local, remote))) = (pid, pair.split_once("<->")) else {
                 continue;
             };
             let v6 = proto.ends_with('6');
-            let Some(local) = endpoint(local, v6) else { continue };
+            let Some(local) = endpoint(local, v6) else {
+                continue;
+            };
             sample.connections.push(NetConnection {
                 pid: owner,
                 key: head.to_string(),
@@ -377,7 +415,9 @@ fn parse_nettop(raw: &str) -> NetSample {
             continue;
         }
         // "Google Chrome H.1234": the name may itself contain dots.
-        pid = head.rsplit_once('.').and_then(|(_, pid)| pid.parse::<u32>().ok());
+        pid = head
+            .rsplit_once('.')
+            .and_then(|(_, pid)| pid.parse::<u32>().ok());
         if let (Some(pid), Some(rx), Some(tx)) = (pid, rx, tx) {
             let entry = sample.totals.entry(pid).or_default();
             entry.0 = entry.0.saturating_add(rx);
@@ -388,10 +428,18 @@ fn parse_nettop(raw: &str) -> NetSample {
 }
 
 fn endpoint(raw: &str, v6: bool) -> Option<(IpAddr, u16)> {
-    let (host, port) = if v6 { raw.rsplit_once('.')? } else { raw.rsplit_once(':')? };
+    let (host, port) = if v6 {
+        raw.rsplit_once('.')?
+    } else {
+        raw.rsplit_once(':')?
+    };
     let host = host.split('%').next()?;
     let host = if host == "*" {
-        if v6 { "::" } else { "0.0.0.0" }
+        if v6 {
+            "::"
+        } else {
+            "0.0.0.0"
+        }
     } else {
         host
     };
@@ -435,7 +483,11 @@ mod tests {
         let s = parse_nettop(AFTER);
         assert_eq!(s.totals[&87], (2000, 2000));
         assert_eq!(s.totals.len(), 4);
-        let listener = s.connections.iter().find(|c| c.pid == 87 && c.remote.is_none()).unwrap();
+        let listener = s
+            .connections
+            .iter()
+            .find(|c| c.pid == 87 && c.remote.is_none())
+            .unwrap();
         assert_eq!(listener.local.1, 10809);
         assert_eq!(s.connections.iter().filter(|c| c.pid == 9).count(), 2);
         assert_eq!(endpoint("fe80::1%en0.51105", true).unwrap().1, 51105);
@@ -454,12 +506,19 @@ mod tests {
         assert_eq!(rates.rates[&9], (0.0, 0.0));
         assert_eq!(rates.rates[&7], (0.0, 0.0));
         assert!(!rates.transit.contains(&9));
-        assert!(network_deltas(&parse_nettop(BEFORE), &parse_nettop(AFTER), 0.0, &relays)
-            .rates
-            .is_empty());
+        assert!(
+            network_deltas(&parse_nettop(BEFORE), &parse_nettop(AFTER), 0.0, &relays)
+                .rates
+                .is_empty()
+        );
         // A local server with internet access that is not a known relay
         // keeps its own row, and its clients' loopback bytes are not network.
-        let rates = network_deltas(&parse_nettop(BEFORE), &parse_nettop(AFTER), 1.0, &HashSet::new());
+        let rates = network_deltas(
+            &parse_nettop(BEFORE),
+            &parse_nettop(AFTER),
+            1.0,
+            &HashSet::new(),
+        );
         assert!(rates.transit.is_empty());
         assert_eq!(rates.rates[&5], (0.0, 0.0));
     }
@@ -467,17 +526,32 @@ mod tests {
     #[test]
     fn relay_programs_are_recognised() {
         assert!(is_relay_program("Tunnel", "/Applications/Happ.app/Contents/PlugIns/Tunnel.appex/Contents/MacOS/Tunnel -AppleLanguages"));
-        assert!(is_relay_program("sing-box", "/opt/homebrew/bin/sing-box run -c config.json"));
+        assert!(is_relay_program(
+            "sing-box",
+            "/opt/homebrew/bin/sing-box run -c config.json"
+        ));
         assert!(is_relay_program("mihomo", "/usr/local/bin/mihomo -d ."));
         assert!(is_relay_program(
             "com.interceptsuite.ProxyBridge.extension",
             "/Library/SystemExtensions/F35D/com.interceptsuite.ProxyBridge.extension.systemextension/Contents/MacOS/com.interceptsuite.ProxyBridge.extension"
         ));
         // An app's own extension that is not a network one.
-        assert!(!is_relay_program("Share", "/Applications/Mail.app/Contents/PlugIns/Share.appex/Contents/MacOS/Share"));
-        assert!(!is_relay_program("Telegram", "/Applications/Telegram.app/Contents/MacOS/Telegram"));
-        assert!(!is_relay_program("language_server", "/Applications/Antigravity.app/Contents/Resources/bin/language_server --port 1"));
-        assert!(!is_relay_program("torrent-client", "/usr/bin/torrent-client"));
+        assert!(!is_relay_program(
+            "Share",
+            "/Applications/Mail.app/Contents/PlugIns/Share.appex/Contents/MacOS/Share"
+        ));
+        assert!(!is_relay_program(
+            "Telegram",
+            "/Applications/Telegram.app/Contents/MacOS/Telegram"
+        ));
+        assert!(!is_relay_program(
+            "language_server",
+            "/Applications/Antigravity.app/Contents/Resources/bin/language_server --port 1"
+        ));
+        assert!(!is_relay_program(
+            "torrent-client",
+            "/usr/bin/torrent-client"
+        ));
     }
 
     /// Prints live per-process network and GPU rates on this machine:
@@ -496,7 +570,11 @@ mod tests {
             .processes()
             .iter()
             .filter(|(_, p)| {
-                let cmd: Vec<String> = p.cmd().iter().map(|a| a.to_string_lossy().into_owned()).collect();
+                let cmd: Vec<String> = p
+                    .cmd()
+                    .iter()
+                    .map(|a| a.to_string_lossy().into_owned())
+                    .collect();
                 is_relay_program(&p.name().to_string_lossy(), &cmd.join(" "))
             })
             .map(|(pid, _)| pid.as_u32())
@@ -506,9 +584,17 @@ mod tests {
         let mut net: Vec<_> = rates.rates.into_iter().collect();
         net.sort_by(|a, b| (b.1 .0 + b.1 .1).total_cmp(&(a.1 .0 + a.1 .1)));
         for (pid, (rx, tx)) in net.iter().take(6) {
-            println!("net pid {pid:>6}  in {:>8.1} KB/s  out {:>8.1} KB/s", rx / 1024.0, tx / 1024.0);
+            println!(
+                "net pid {pid:>6}  in {:>8.1} KB/s  out {:>8.1} KB/s",
+                rx / 1024.0,
+                tx / 1024.0
+            );
         }
-        let mut gpu: Vec<_> = consumers.gpu_usage().unwrap_or_default().into_iter().collect();
+        let mut gpu: Vec<_> = consumers
+            .gpu_usage()
+            .unwrap_or_default()
+            .into_iter()
+            .collect();
         gpu.sort_by(|a, b| b.1.total_cmp(&a.1));
         for (pid, busy) in gpu.iter().take(6) {
             println!("gpu pid {pid:>6}  {busy:.1}%");

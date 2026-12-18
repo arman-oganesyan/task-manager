@@ -92,16 +92,46 @@ pub struct Browser {
 /// Browsers whose tabs can be read over Apple events: (bundle folder, name,
 /// bundle id, Safari-style dictionary).
 const BROWSERS: &[(&str, &str, &str, bool)] = &[
-    ("Google Chrome.app", "Google Chrome", "com.google.Chrome", false),
-    ("Google Chrome Beta.app", "Google Chrome Beta", "com.google.Chrome.beta", false),
-    ("Google Chrome Canary.app", "Google Chrome Canary", "com.google.Chrome.canary", false),
+    (
+        "Google Chrome.app",
+        "Google Chrome",
+        "com.google.Chrome",
+        false,
+    ),
+    (
+        "Google Chrome Beta.app",
+        "Google Chrome Beta",
+        "com.google.Chrome.beta",
+        false,
+    ),
+    (
+        "Google Chrome Canary.app",
+        "Google Chrome Canary",
+        "com.google.Chrome.canary",
+        false,
+    ),
     ("Chromium.app", "Chromium", "org.chromium.Chromium", false),
     ("Brave Browser.app", "Brave", "com.brave.Browser", false),
-    ("Microsoft Edge.app", "Microsoft Edge", "com.microsoft.edgemac", false),
+    (
+        "Microsoft Edge.app",
+        "Microsoft Edge",
+        "com.microsoft.edgemac",
+        false,
+    ),
     ("Vivaldi.app", "Vivaldi", "com.vivaldi.Vivaldi", false),
-    ("Yandex.app", "Яндекс Браузер", "ru.yandex.desktop.yandex-browser", false),
+    (
+        "Yandex.app",
+        "Яндекс Браузер",
+        "ru.yandex.desktop.yandex-browser",
+        false,
+    ),
     ("Safari.app", "Safari", "com.apple.Safari", true),
-    ("Safari Technology Preview.app", "Safari Technology Preview", "com.apple.SafariTechnologyPreview", true),
+    (
+        "Safari Technology Preview.app",
+        "Safari Technology Preview",
+        "com.apple.SafariTechnologyPreview",
+        true,
+    ),
 ];
 
 #[cfg(target_os = "macos")]
@@ -295,7 +325,9 @@ fn run_jxa(script: &str, args: &[&str], limit: Duration) -> Result<String, JxaEr
     if output.status.success() {
         Ok(String::from_utf8_lossy(&output.stdout).trim().to_string())
     } else {
-        Err(JxaError::Failed(String::from_utf8_lossy(&output.stderr).trim().to_string()))
+        Err(JxaError::Failed(
+            String::from_utf8_lossy(&output.stderr).trim().to_string(),
+        ))
     }
 }
 
@@ -343,32 +375,42 @@ fn parse_tabs(raw: &str) -> Result<Vec<Tab>, String> {
 /// Opens where per-tab load is exact: the browser's own task manager, or
 /// Activity Monitor for Safari (it names Safari's tab processes by site).
 #[tauri::command]
-pub async fn browser_task_manager(bundle_id: String, app: tauri::AppHandle) -> Result<String, String> {
+pub async fn browser_task_manager(
+    bundle_id: String,
+    app: tauri::AppHandle,
+) -> Result<String, String> {
     let (name, bundle_id, safari) = browser_entry(&bundle_id)?;
     if safari {
         Command::new("/usr/bin/open")
             .args(["-b", "com.apple.ActivityMonitor"])
             .status()
             .map_err(|e| e.to_string())?;
-        return Ok("Открыт «Мониторинг системы»: процессы вкладок Safari подписаны адресами сайтов.".into());
+        return Ok(
+            "Открыт «Мониторинг системы»: процессы вкладок Safari подписаны адресами сайтов."
+                .into(),
+        );
     }
     ensure_running(&app, bundle_id, name)?;
     tauri::async_runtime::spawn_blocking(move || {
         match run_jxa(TASK_MANAGER_SCRIPT, &[bundle_id], Duration::from_secs(90)) {
             Ok(item) => Ok(format!("Открыт «{item}» в {name}.")),
             Err(JxaError::Timeout) => Err("macOS не ответил на запрос разрешения.".into()),
-            Err(JxaError::Failed(err)) if err.contains("-1719") || err.contains("assistive") || err.contains("-25211") => Err(format!(
+            Err(JxaError::Failed(err))
+                if err.contains("-1719") || err.contains("assistive") || err.contains("-25211") =>
+            {
+                Err(format!(
                 "Чтобы открыть диспетчер задач {name}, Task Manager нужен «Универсальный доступ»: \
                  Системные настройки → Конфиденциальность и безопасность → Универсальный доступ → \
                  включите Task Manager и нажмите кнопку ещё раз."
-            )),
+            ))
+            }
             Err(JxaError::Failed(err)) if automation_denied(&err) => Err(format!(
                 "Нет разрешения управлять «System Events» или {name}: Системные настройки → \
                  Конфиденциальность и безопасность → Автоматизация → Task Manager."
             )),
-            Err(JxaError::Failed(err)) if err.contains("NO_MENU_ITEM") => Err(format!(
-                "В меню {name} не нашёлся пункт «Диспетчер задач»."
-            )),
+            Err(JxaError::Failed(err)) if err.contains("NO_MENU_ITEM") => {
+                Err(format!("В меню {name} не нашёлся пункт «Диспетчер задач»."))
+            }
             Err(JxaError::Failed(err)) => Err(format!("Не удалось открыть диспетчер задач: {err}")),
         }
     })
@@ -475,9 +517,18 @@ fn parse_tab_metrics(id: i64, raw: &str) -> TabMetrics {
     TabMetrics {
         id,
         heap: value.get("heap").and_then(|v| v.as_u64()),
-        video: value.get("video").and_then(|v| v.as_bool()).unwrap_or(false),
-        audio: value.get("audio").and_then(|v| v.as_bool()).unwrap_or(false),
-        hidden: value.get("hidden").and_then(|v| v.as_bool()).unwrap_or(false),
+        video: value
+            .get("video")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        audio: value
+            .get("audio")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
+        hidden: value
+            .get("hidden")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false),
         silent: false,
     }
 }
@@ -577,11 +628,13 @@ pub async fn process_activity(
         let process = sys.process(sysinfo::Pid::from(pid as usize));
         // proc_pidinfo refuses other users' processes (WindowServer, root
         // services), so whether it still runs comes from the shared snapshot.
-        let seen = process.filter(|p| p.start_time() == start_time).map(|p| Seen {
-            own: p
-                .user_id()
-                .is_some_and(|uid| **uid == unsafe { libc::getuid() }),
-        });
+        let seen = process
+            .filter(|p| p.start_time() == start_time)
+            .map(|p| Seen {
+                own: p
+                    .user_id()
+                    .is_some_and(|uid| **uid == unsafe { libc::getuid() }),
+            });
         let browser = seen.as_ref().and_then(|_| browser_of(&sys, pid));
         let name = process
             .map(|p| p.name().to_string_lossy().into_owned())
@@ -598,7 +651,12 @@ pub async fn process_activity(
         // Only the user's own processes reveal their environment.
         let environ: Vec<String> = process
             .filter(|_| seen.is_some_and(|s| s.own))
-            .map(|p| p.environ().iter().map(|e| e.to_string_lossy().into_owned()).collect())
+            .map(|p| {
+                p.environ()
+                    .iter()
+                    .map(|e| e.to_string_lossy().into_owned())
+                    .collect()
+            })
             .unwrap_or_default();
         let names: HashMap<u32, String> = sys
             .processes()
@@ -677,7 +735,9 @@ impl Inspector {
         let state = crate::limiter::process_state(pid).filter(|s| s.start == start);
         let mut activity = Activity {
             alive: seen.is_some() || state.is_some(),
-            own: seen.map(|s| s.own).unwrap_or_else(|| state.as_ref().is_some_and(|s| s.own)),
+            own: seen
+                .map(|s| s.own)
+                .unwrap_or_else(|| state.as_ref().is_some_and(|s| s.own)),
             stopped: state.as_ref().is_some_and(|s| s.stopped),
             has_tty: state.as_ref().is_some_and(|s| s.has_tty),
             protected: is_protected(pid, name),
@@ -839,7 +899,10 @@ impl Inspector {
                 let key = format!("{}->{}", lsof_endpoint(c.remote), lsof_endpoint(c.local));
                 peers.get(&key).map(|pid| Peer {
                     pid: *pid,
-                    name: names.get(pid).cloned().unwrap_or_else(|| format!("PID {pid}")),
+                    name: names
+                        .get(pid)
+                        .cloned()
+                        .unwrap_or_else(|| format!("PID {pid}")),
                 })
             });
             let peer = peer.flatten();
@@ -945,7 +1008,10 @@ impl Inspector {
             Some(ServerKind::Omlx)
         } else if hint.contains("ollama") && !hint.contains("runner") {
             Some(ServerKind::Ollama)
-        } else if hint.contains("lm studio") || hint.contains("lmstudio") || hint.contains("llmster") {
+        } else if hint.contains("lm studio")
+            || hint.contains("lmstudio")
+            || hint.contains("llmster")
+        {
             Some(ServerKind::LmStudio)
         } else {
             None
@@ -1059,10 +1125,16 @@ impl Inspector {
         let loaded: HashSet<String> = status
             .get("loaded_models")
             .and_then(|v| v.as_array())
-            .map(|a| a.iter().filter_map(|m| m.as_str().map(String::from)).collect())
+            .map(|a| {
+                a.iter()
+                    .filter_map(|m| m.as_str().map(String::from))
+                    .collect()
+            })
             .unwrap_or_default();
         let total_requests = status.get("total_requests").and_then(|v| v.as_u64());
-        let completion = status.get("total_completion_tokens").and_then(|v| v.as_u64());
+        let completion = status
+            .get("total_completion_tokens")
+            .and_then(|v| v.as_u64());
         let (requests_per_min, tokens_per_sec) = match (total_requests, completion) {
             (Some(requests), Some(tokens)) => self.rates(pid, requests, tokens),
             _ => (None, None),
@@ -1083,7 +1155,10 @@ impl Inspector {
         Some(ModelServer {
             kind: ServerKind::Omlx,
             address: base.to_string(),
-            version: status.get("version").and_then(|v| v.as_str()).map(String::from),
+            version: status
+                .get("version")
+                .and_then(|v| v.as_str())
+                .map(String::from),
             models,
             memory_used: status.get("model_memory_used").and_then(|v| v.as_u64()),
             memory_limit: status.get("model_memory_max").and_then(|v| v.as_u64()),
@@ -1118,7 +1193,10 @@ impl Inspector {
     }
 }
 
-fn catalog_entries(catalog: &[serde_json::Value], loaded: Option<&HashSet<String>>) -> Vec<ModelEntry> {
+fn catalog_entries(
+    catalog: &[serde_json::Value],
+    loaded: Option<&HashSet<String>>,
+) -> Vec<ModelEntry> {
     catalog
         .iter()
         .filter_map(|m| {
@@ -1171,8 +1249,12 @@ async fn ollama(client: &reqwest::Client, base: &str) -> Option<ModelServer> {
                 .filter_map(|m| {
                     let details = m.get("details");
                     let detail = [
-                        details.and_then(|d| d.get("parameter_size")).and_then(|v| v.as_str()),
-                        details.and_then(|d| d.get("quantization_level")).and_then(|v| v.as_str()),
+                        details
+                            .and_then(|d| d.get("parameter_size"))
+                            .and_then(|v| v.as_str()),
+                        details
+                            .and_then(|d| d.get("quantization_level"))
+                            .and_then(|v| v.as_str()),
                     ]
                     .into_iter()
                     .flatten()
@@ -1190,9 +1272,15 @@ async fn ollama(client: &reqwest::Client, base: &str) -> Option<ModelServer> {
         })
         .unwrap_or_default();
     let memory_used = models.iter().filter_map(|m| m.size).sum::<u64>();
-    if let Some(list) = installed.as_ref().and_then(|v| v.get("models")).and_then(|m| m.as_array()) {
+    if let Some(list) = installed
+        .as_ref()
+        .and_then(|v| v.get("models"))
+        .and_then(|m| m.as_array())
+    {
         for m in list {
-            let Some(id) = m.get("name").and_then(|v| v.as_str()) else { continue };
+            let Some(id) = m.get("name").and_then(|v| v.as_str()) else {
+                continue;
+            };
             if !models.iter().any(|x| x.id == id) {
                 models.push(ModelEntry {
                     id: id.to_string(),
@@ -1317,7 +1405,8 @@ fn client() -> Option<reqwest::Client> {
 /// oMLX keeps its API key in its own settings file in the user's home.
 fn omlx_key() -> Option<String> {
     let path = std::path::Path::new(&std::env::var("HOME").ok()?).join(".omlx/settings.json");
-    let settings: serde_json::Value = serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
+    let settings: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()?;
     settings
         .get("auth")?
         .get("api_key")?
@@ -1367,19 +1456,26 @@ pub async fn model_unload(
     .map_err(|e| format!("Сервер не ответил: {e}"))?;
     let status = response.status();
     if status.as_u16() == 202 {
-        return Ok(format!("{model} выгрузится, как только закончатся текущие запросы."));
+        return Ok(format!(
+            "{model} выгрузится, как только закончатся текущие запросы."
+        ));
     }
     if status.is_success() {
         return Ok(format!("{model} выгружена из памяти."));
     }
     let body = response.text().await.unwrap_or_default();
-    Err(format!("Сервер ответил {status}: {}", body.chars().take(200).collect::<String>()))
+    Err(format!(
+        "Сервер ответил {status}: {}",
+        body.chars().take(200).collect::<String>()
+    ))
 }
 
 fn path_segment(raw: &str) -> String {
     raw.bytes()
         .map(|b| match b {
-            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => (b as char).to_string(),
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (b as char).to_string()
+            }
             other => format!("%{other:02X}"),
         })
         .collect()
@@ -1430,7 +1526,10 @@ pub async fn process_control(
         return Err("Процесс уже завершился.".into());
     }
     if is_protected(pid, &name) {
-        return Err("Этот процесс нужен macOS или самому Task Manager: его нельзя останавливать отсюда.".into());
+        return Err(
+            "Этот процесс нужен macOS или самому Task Manager: его нельзя останавливать отсюда."
+                .into(),
+        );
     }
     // Unreadable means another user's process: proc_pidinfo refuses those.
     let current = crate::limiter::process_state(pid)
@@ -1463,7 +1562,10 @@ pub async fn process_control(
         }
     }
     if done == 0 {
-        return Err(format!("macOS не дал отправить сигнал: {}", std::io::Error::last_os_error()));
+        return Err(format!(
+            "macOS не дал отправить сигнал: {}",
+            std::io::Error::last_os_error()
+        ));
     }
     let extra = if targets.len() > 1 {
         format!(" вместе с дочерними процессами ({})", done - 1)
@@ -1519,7 +1621,11 @@ struct Fd {
 /// (lsof can stall on a process the kernel is busy tearing down or paging).
 fn run_tool(mut command: Command, limit: Duration) -> Option<Vec<u8>> {
     use std::io::Read;
-    let mut child = command.stdout(Stdio::piped()).stderr(Stdio::null()).spawn().ok()?;
+    let mut child = command
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
     let mut stdout = child.stdout.take()?;
     // Read on a thread: a full pipe would otherwise keep the tool from exiting.
     let reader = std::thread::spawn(move || {
@@ -1567,7 +1673,9 @@ fn parse_lsof(raw: &str) -> Vec<Fd> {
     let mut out = Vec::new();
     let mut current: Option<Fd> = None;
     for line in raw.lines() {
-        let Some(tag) = line.chars().next() else { continue };
+        let Some(tag) = line.chars().next() else {
+            continue;
+        };
         let value = &line[tag.len_utf8()..];
         if tag == 'f' {
             out.extend(current.take());
@@ -1613,12 +1721,31 @@ fn merge_access(a: char, b: char) -> char {
 }
 
 const MODEL_EXTENSIONS: &[&str] = &[
-    "safetensors", "gguf", "ggml", "npz", "mlmodel", "mlpackage", "onnx", "pt", "pth", "ckpt", "tflite",
+    "safetensors",
+    "gguf",
+    "ggml",
+    "npz",
+    "mlmodel",
+    "mlpackage",
+    "onnx",
+    "pt",
+    "pth",
+    "ckpt",
+    "tflite",
 ];
 const PARTIAL_EXTENSIONS: &[&str] = &["crdownload", "download", "part", "partial", "opdownload"];
 const SYSTEM_PREFIXES: &[&str] = &[
-    "/System/", "/usr/", "/bin/", "/sbin/", "/Library/Apple/", "/private/var/db/", "/dev/",
-    "/Library/Preferences/", "/private/var/run/", "/Library/Fonts/", "/Library/Caches/com.apple.",
+    "/System/",
+    "/usr/",
+    "/bin/",
+    "/sbin/",
+    "/Library/Apple/",
+    "/private/var/db/",
+    "/dev/",
+    "/Library/Preferences/",
+    "/private/var/run/",
+    "/Library/Fonts/",
+    "/Library/Caches/com.apple.",
 ];
 
 /// What kind of open file this is, or None for system and program files.
@@ -1633,9 +1760,14 @@ fn classify(path: &str, home: &str) -> Option<&'static str> {
         return None;
     }
     let name = path.rsplit('/').next().unwrap_or(path);
-    let ext = name.rsplit_once('.').map(|(_, e)| e.to_ascii_lowercase()).unwrap_or_default();
-    if matches!(ext.as_str(), "dylib" | "so" | "car" | "nib" | "ttf" | "otf" | "ttc" | "dat" | "pyc")
-        && !path.starts_with(&format!("{home}/Downloads/"))
+    let ext = name
+        .rsplit_once('.')
+        .map(|(_, e)| e.to_ascii_lowercase())
+        .unwrap_or_default();
+    if matches!(
+        ext.as_str(),
+        "dylib" | "so" | "car" | "nib" | "ttf" | "otf" | "ttc" | "dat" | "pyc"
+    ) && !path.starts_with(&format!("{home}/Downloads/"))
     {
         return None;
     }
@@ -1647,7 +1779,11 @@ fn classify(path: &str, home: &str) -> Option<&'static str> {
         return Some("download");
     }
     if MODEL_EXTENSIONS.contains(&ext.as_str()) {
-        return Some(if is_model_cache(path, name) { "data" } else { "model" });
+        return Some(if is_model_cache(path, name) {
+            "data"
+        } else {
+            "model"
+        });
     }
     if path.starts_with("/private/var/folders/")
         || path.starts_with("/private/tmp/")
@@ -1656,7 +1792,10 @@ fn classify(path: &str, home: &str) -> Option<&'static str> {
         return Some("temp");
     }
     if let Some(rest) = path.strip_prefix(home).and_then(|r| r.strip_prefix('/')) {
-        let hidden = rest.split('/').next().is_some_and(|first| first.starts_with('.'));
+        let hidden = rest
+            .split('/')
+            .next()
+            .is_some_and(|first| first.starts_with('.'));
         if !rest.starts_with("Library/") && !hidden {
             return Some("document");
         }
@@ -1693,7 +1832,16 @@ struct Connection {
 
 fn read_traffic(pid: u32) -> Vec<Connection> {
     let mut command = Command::new("/usr/bin/nettop");
-    command.args(["-p", &pid.to_string(), "-n", "-x", "-L", "1", "-J", "bytes_in,bytes_out"]);
+    command.args([
+        "-p",
+        &pid.to_string(),
+        "-n",
+        "-x",
+        "-L",
+        "1",
+        "-J",
+        "bytes_in,bytes_out",
+    ]);
     let Some(stdout) = run_tool(command, TOOL_LIMIT) else {
         return Vec::new();
     };
@@ -1707,8 +1855,14 @@ fn parse_connections(raw: &str) -> Vec<Connection> {
         .filter_map(|line| {
             let mut fields = line.split(',');
             let head = fields.next()?;
-            let rx = fields.next().and_then(|v| v.trim().parse().ok()).unwrap_or(0);
-            let tx = fields.next().and_then(|v| v.trim().parse().ok()).unwrap_or(0);
+            let rx = fields
+                .next()
+                .and_then(|v| v.trim().parse().ok())
+                .unwrap_or(0);
+            let tx = fields
+                .next()
+                .and_then(|v| v.trim().parse().ok())
+                .unwrap_or(0);
             let (proto, pair) = head.split_once(' ')?;
             let (local, remote) = pair.split_once("<->")?;
             let v6 = proto.ends_with('6');
@@ -1724,7 +1878,11 @@ fn parse_connections(raw: &str) -> Vec<Connection> {
 }
 
 fn endpoint(raw: &str, v6: bool) -> Option<(IpAddr, u16)> {
-    let (host, port) = if v6 { raw.rsplit_once('.')? } else { raw.rsplit_once(':')? };
+    let (host, port) = if v6 {
+        raw.rsplit_once('.')?
+    } else {
+        raw.rsplit_once(':')?
+    };
     let host = host.split('%').next()?;
     Some((host.parse().ok()?, port.parse().ok()?))
 }
@@ -1742,7 +1900,15 @@ fn loopback_owners() -> HashMap<String, u32> {
     // The helper sees every user's sockets (root services' too).
     let stdout = crate::helper::ask("loopback").or_else(|| {
         let mut command = Command::new("/usr/sbin/lsof");
-        command.args(["-nP", "-w", "-iTCP@127.0.0.1", "-iTCP@[::1]", "-sTCP:ESTABLISHED", "-F", "pn"]);
+        command.args([
+            "-nP",
+            "-w",
+            "-iTCP@127.0.0.1",
+            "-iTCP@[::1]",
+            "-sTCP:ESTABLISHED",
+            "-F",
+            "pn",
+        ]);
         run_tool(command, TOOL_LIMIT)
     });
     let Some(stdout) = stdout else {
@@ -1798,7 +1964,9 @@ fn wants_lookup(ip: IpAddr) -> bool {
                 || v4.is_unspecified()
                 || (v4.octets()[0] == 198 && (v4.octets()[1] & 0xfe) == 18))
         }
-        IpAddr::V6(v6) => !(v6.is_loopback() || v6.is_unspecified() || (v6.segments()[0] & 0xffc0) == 0xfe80),
+        IpAddr::V6(v6) => {
+            !(v6.is_loopback() || v6.is_unspecified() || (v6.segments()[0] & 0xffc0) == 0xfe80)
+        }
     }
 }
 
@@ -1828,7 +1996,9 @@ fn reverse_dns(ip: IpAddr) -> Option<String> {
                 let mut sa: libc::sockaddr_in6 = std::mem::zeroed();
                 sa.sin6_len = std::mem::size_of::<libc::sockaddr_in6>() as u8;
                 sa.sin6_family = libc::AF_INET6 as u8;
-                sa.sin6_addr = libc::in6_addr { s6_addr: v6.octets() };
+                sa.sin6_addr = libc::in6_addr {
+                    s6_addr: v6.octets(),
+                };
                 libc::getnameinfo(
                     &sa as *const _ as *const libc::sockaddr,
                     std::mem::size_of::<libc::sockaddr_in6>() as libc::socklen_t,
@@ -1891,10 +2061,19 @@ mod tests {
     fn classifies_open_files() {
         let home = "/Users/me";
         assert_eq!(classify("/usr/lib/dyld", home), None);
-        assert_eq!(classify("/Applications/X.app/Contents/Resources/a.json", home), None);
+        assert_eq!(
+            classify("/Applications/X.app/Contents/Resources/a.json", home),
+            None
+        );
         assert_eq!(classify("/Users/me/Library/Fonts/a.ttf", home), None);
-        assert_eq!(classify("/Users/me/Downloads/x.dmg.crdownload", home), Some("download"));
-        assert_eq!(classify("/Users/me/.omlx/models/q/model.safetensors", home), Some("model"));
+        assert_eq!(
+            classify("/Users/me/Downloads/x.dmg.crdownload", home),
+            Some("download")
+        );
+        assert_eq!(
+            classify("/Users/me/.omlx/models/q/model.safetensors", home),
+            Some("model")
+        );
         // oMLX's on-disk context cache is not a model.
         assert_eq!(
             classify("/Users/me/.omlx/cache/0/004768c0c76e226eb2a418366c726f5f9cf6736ac9faf701a51eb74a537ca81b.safetensors", home),
@@ -1904,13 +2083,34 @@ mod tests {
             classify("/Users/me/.omlx/cache/_boundary_snapshots/88954-bcc4/8d586d046d5b24a0edff9762f43cc33d263e5be3c96cae6037134c97b5b9300f.safetensors", home),
             Some("data")
         );
-        assert_eq!(classify("/x/kv/0123456789abcdef0123456789abcdef.safetensors", home), Some("data"));
-        assert_eq!(classify("/x/q/model-00001-of-00003.safetensors", home), Some("model"));
-        assert_eq!(classify("/Users/me/Documents/report.pdf", home), Some("document"));
-        assert_eq!(classify("/Users/me/Library/Application Support/x/db.sqlite", home), Some("data"));
+        assert_eq!(
+            classify("/x/kv/0123456789abcdef0123456789abcdef.safetensors", home),
+            Some("data")
+        );
+        assert_eq!(
+            classify("/x/q/model-00001-of-00003.safetensors", home),
+            Some("model")
+        );
+        assert_eq!(
+            classify("/Users/me/Documents/report.pdf", home),
+            Some("document")
+        );
+        assert_eq!(
+            classify("/Users/me/Library/Application Support/x/db.sqlite", home),
+            Some("data")
+        );
         assert_eq!(classify("/Users/me/.cache/pip/x", home), Some("data"));
-        assert_eq!(classify("/private/var/folders/ab/T/upload.tmp", home), Some("temp"));
-        assert_eq!(classify("/private/var/folders/ab/C/com.apple.metal/1/libraries.data", home), None);
+        assert_eq!(
+            classify("/private/var/folders/ab/T/upload.tmp", home),
+            Some("temp")
+        );
+        assert_eq!(
+            classify(
+                "/private/var/folders/ab/C/com.apple.metal/1/libraries.data",
+                home
+            ),
+            None
+        );
     }
 
     #[test]
@@ -1920,13 +2120,28 @@ mod tests {
         )
         .expect("chrome");
         assert_eq!(chrome.bundle_id, "com.google.Chrome");
-        assert_eq!(browser_for_path("/Applications/Safari.app/Contents/MacOS/Safari").unwrap().name, "Safari");
+        assert_eq!(
+            browser_for_path("/Applications/Safari.app/Contents/MacOS/Safari")
+                .unwrap()
+                .name,
+            "Safari"
+        );
         assert!(browser_for_path("/Applications/Telegram.app/Contents/MacOS/Telegram").is_none());
-        let tabs = parse_tabs(r#"[[7,1,true,"Почта","https://mail.example/"],[null,2,false,"",""]]"#).unwrap();
+        let tabs =
+            parse_tabs(r#"[[7,1,true,"Почта","https://mail.example/"],[null,2,false,"",""]]"#)
+                .unwrap();
         assert_eq!(tabs[0].id, Some(7));
         assert_eq!(
-            parse_tab_metrics(7, r#"{"heap":1048576,"video":true,"audio":false,"hidden":false,"frames":2}"#),
-            TabMetrics { id: 7, heap: Some(1048576), video: true, ..Default::default() }
+            parse_tab_metrics(
+                7,
+                r#"{"heap":1048576,"video":true,"audio":false,"hidden":false,"frames":2}"#
+            ),
+            TabMetrics {
+                id: 7,
+                heap: Some(1048576),
+                video: true,
+                ..Default::default()
+            }
         );
         assert!(parse_tab_metrics(7, "").silent);
         assert_eq!(tabs.len(), 2);
@@ -1955,8 +2170,12 @@ mod tests {
         // as in the app.
         let mut snapshot = sysinfo::System::new();
         snapshot.refresh_processes(sysinfo::ProcessesToUpdate::All, true);
-        let found = snapshot.process(sysinfo::Pid::from(pid as usize)).expect("alive");
-        let own = found.user_id().is_some_and(|uid| **uid == unsafe { libc::getuid() });
+        let found = snapshot
+            .process(sysinfo::Pid::from(pid as usize))
+            .expect("alive");
+        let own = found
+            .user_id()
+            .is_some_and(|uid| **uid == unsafe { libc::getuid() });
         let start = found.start_time();
         let inspector = Inspector::default();
         let local = inspector
@@ -1969,17 +2188,30 @@ mod tests {
             local.activity.needs_helper
         );
         let a = &local.activity;
-        println!("cwd {:?} hidden {} listening {:?}", a.cwd, a.hidden_files, a.listening);
+        println!(
+            "cwd {:?} hidden {} listening {:?}",
+            a.cwd, a.hidden_files, a.listening
+        );
         let mut sys = sysinfo::System::new();
         sys.refresh_processes_specifics(
             sysinfo::ProcessesToUpdate::Some(&[sysinfo::Pid::from(pid as usize)]),
             true,
             sysinfo::ProcessRefreshKind::everything(),
         );
-        let p = sys.process(sysinfo::Pid::from(pid as usize)).expect("process");
-        let command: Vec<String> = p.cmd().iter().map(|a| a.to_string_lossy().into_owned()).collect();
+        let p = sys
+            .process(sysinfo::Pid::from(pid as usize))
+            .expect("process");
+        let command: Vec<String> = p
+            .cmd()
+            .iter()
+            .map(|a| a.to_string_lossy().into_owned())
+            .collect();
         let command = command.join(" ");
-        let environ: Vec<String> = p.environ().iter().map(|e| e.to_string_lossy().into_owned()).collect();
+        let environ: Vec<String> = p
+            .environ()
+            .iter()
+            .map(|e| e.to_string_lossy().into_owned())
+            .collect();
         let hints = crate::model_info::Hints {
             pid,
             start,
@@ -1991,11 +2223,22 @@ mod tests {
         for m in &models {
             println!(
                 "model {} | {:?} | {:?} | {:?} | open {}/{} | {} {:?} | {}",
-                m.name, m.size_label, m.precision, m.task, m.files_open, m.files_total, m.source, m.source_detail, m.path
+                m.name,
+                m.size_label,
+                m.precision,
+                m.task,
+                m.files_open,
+                m.files_total,
+                m.source,
+                m.source_detail,
+                m.path
             );
         }
         for f in a.files.iter().take(15) {
-            println!("file {:8} {:5} {:>12?} {:?} {}", f.kind, f.access, f.size, f.growth, f.path);
+            println!(
+                "file {:8} {:5} {:>12?} {:?} {}",
+                f.kind, f.access, f.size, f.growth, f.path
+            );
         }
         for r in a.remotes.iter().take(15) {
             println!(
@@ -2010,12 +2253,16 @@ mod tests {
         }
         let rt = tokio_free_block_on(inspector.model_server(pid, "omlx", "", &local.listen_ports));
         if let Some(s) = rt {
-            println!("server {:?} {} loaded {:?}", s.kind, s.address, s
-                .models
-                .iter()
-                .filter(|m| m.loaded == Some(true))
-                .map(|m| &m.id)
-                .collect::<Vec<_>>());
+            println!(
+                "server {:?} {} loaded {:?}",
+                s.kind,
+                s.address,
+                s.models
+                    .iter()
+                    .filter(|m| m.loaded == Some(true))
+                    .map(|m| &m.id)
+                    .collect::<Vec<_>>()
+            );
         }
     }
 

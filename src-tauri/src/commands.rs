@@ -24,7 +24,8 @@ pub async fn get_processes(
         drop(hub);
         if include_ports.unwrap_or(false) {
             if snapshot.paused {
-                snapshot.port_error = Some("Возобновите обновление, чтобы искать по локальным портам.".into());
+                snapshot.port_error =
+                    Some("Возобновите обновление, чтобы искать по локальным портам.".into());
             } else {
                 match crate::monitoring::collect_ports_by_pid() {
                     Ok(ports) => {

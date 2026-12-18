@@ -46,7 +46,9 @@
       ? [`Память ${filters.ram.operator} ${filters.ram.value} МБ`]
       : []),
     ...(filters.runtime.enabled
-      ? [`Время работы ${filters.runtime.operator} ${filters.runtime.value} мин`]
+      ? [
+          `Время работы ${filters.runtime.operator} ${filters.runtime.value} мин`,
+        ]
       : []),
     ...(filters.status.enabled
       ? [`Статус: ${filters.status.values.map(statusLabel).join(", ")}`]
@@ -56,9 +58,8 @@
 
 <div class="toolbar shrink-0 border-y border-border bg-card px-4 py-3">
   <div class="flex items-center gap-3">
-    <CollapseToggle {open} label="процессы" {onToggle} /><h2
-      class="mr-1 shrink-0 text-sm font-semibold"
-    >
+    <CollapseToggle {open} label="процессы" {onToggle} />
+    <h2 class="mr-1 shrink-0 text-sm font-semibold">
       Процессы <span class="ml-1 font-normal text-muted-foreground"
         >{totalProcesses.toLocaleString()}</span
       >

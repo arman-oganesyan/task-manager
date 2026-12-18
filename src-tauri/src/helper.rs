@@ -18,7 +18,9 @@ const VERSION: &str = "2";
 pub fn ask(request: &str) -> Option<Vec<u8>> {
     let mut stream = UnixStream::connect(SOCKET).ok()?;
     stream.set_read_timeout(Some(Duration::from_secs(7))).ok()?;
-    stream.set_write_timeout(Some(Duration::from_secs(2))).ok()?;
+    stream
+        .set_write_timeout(Some(Duration::from_secs(2)))
+        .ok()?;
     stream.write_all(format!("{request}\n").as_bytes()).ok()?;
     let mut out = Vec::new();
     stream.take(33 * 1024 * 1024).read_to_end(&mut out).ok()?;
@@ -115,7 +117,12 @@ fn install_script(source: &str, sha256: &str, uid: u32) -> String {
 fn uninstall_script() -> String {
     [
         format!("launchctl bootout system/{LABEL} 2>/dev/null || true"),
-        format!("rm -f {} {} {}", sh_quote(PLIST), sh_quote(INSTALLED_BINARY), sh_quote(SOCKET)),
+        format!(
+            "rm -f {} {} {}",
+            sh_quote(PLIST),
+            sh_quote(INSTALLED_BINARY),
+            sh_quote(SOCKET)
+        ),
     ]
     .join("\n")
 }
@@ -148,7 +155,10 @@ fn sha256_of(path: &std::path::Path) -> Option<String> {
         .arg(path)
         .output()
         .ok()?;
-    let hash = String::from_utf8_lossy(&out.stdout).split(' ').next()?.to_string();
+    let hash = String::from_utf8_lossy(&out.stdout)
+        .split(' ')
+        .next()?
+        .to_string();
     (out.status.success() && hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()))
         .then_some(hash)
 }
@@ -184,7 +194,10 @@ pub async fn install_helper() -> Result<(), String> {
 #[tauri::command]
 pub async fn uninstall_helper() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
-        run_as_admin(&uninstall_script(), "Task Manager удаляет своего помощника.")
+        run_as_admin(
+            &uninstall_script(),
+            "Task Manager удаляет своего помощника.",
+        )
     })
     .await
     .map_err(|e| e.to_string())?
@@ -207,7 +220,10 @@ mod tests {
             let start = full.find("tmp=$(").unwrap();
             let end = full.find("mv -f").unwrap();
             let steps = full[start..end]
-                .replace("/Library/PrivilegedHelperTools/", &format!("{}/", dir.display()))
+                .replace(
+                    "/Library/PrivilegedHelperTools/",
+                    &format!("{}/", dir.display()),
+                )
                 .replace("install -o root -g wheel -m 755", "install -m 755");
             std::process::Command::new("/bin/sh")
                 .args(["-e", "-c", &steps])
@@ -223,11 +239,18 @@ mod tests {
 
     #[test]
     fn scripts_quote_paths_and_write_a_fixed_job() {
-        let script = install_script("/Applications/Task Manager.app/Contents/MacOS/tm-helper", "ab12", 501);
+        let script = install_script(
+            "/Applications/Task Manager.app/Contents/MacOS/tm-helper",
+            "ab12",
+            501,
+        );
         assert!(script.contains("install -o root -g wheel -m 755 '/Applications/Task Manager.app/Contents/MacOS/tm-helper' \"$tmp\""));
-        assert!(script.contains("mv -f \"$tmp\" '/Library/PrivilegedHelperTools/com.neohtop.dev.helper'"));
+        assert!(script
+            .contains("mv -f \"$tmp\" '/Library/PrivilegedHelperTools/com.neohtop.dev.helper'"));
         assert!(script.contains("<string>--uid</string><string>501</string>"));
-        assert!(script.contains("launchctl bootstrap system '/Library/LaunchDaemons/com.neohtop.dev.helper.plist'"));
+        assert!(script.contains(
+            "launchctl bootstrap system '/Library/LaunchDaemons/com.neohtop.dev.helper.plist'"
+        ));
         assert_eq!(sh_quote("a'b"), r"'a'\''b'");
         assert_eq!(applescript_quote(r#"x"y\z"#), r#""x\"y\\z""#);
         // The plist has no single quote that could end the shell string early.

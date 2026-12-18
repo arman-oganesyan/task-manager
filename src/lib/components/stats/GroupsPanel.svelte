@@ -51,7 +51,8 @@
     "#f5c2e7",
   ];
   const OTHER = "__other";
-  const OTHER_COLOR = "color-mix(in oklab, var(--muted-foreground) 45%, transparent)";
+  const OTHER_COLOR =
+    "color-mix(in oklab, var(--muted-foreground) 45%, transparent)";
 
   const KIND: Record<ProcessGroupKind, string> = {
     agent: "агент",
@@ -95,7 +96,8 @@
       }),
   );
 
-  const x = (t: number) => ((t - (end - RESOURCE_WINDOW_MS)) / RESOURCE_WINDOW_MS) * W;
+  const x = (t: number) =>
+    ((t - (end - RESOURCE_WINDOW_MS)) / RESOURCE_WINDOW_MS) * W;
   const y = (v: number) => H - (Math.min(v, total) / (total || 1)) * H;
 
   /** Consecutive readings only: pauses and missed reads stay disconnected. */
@@ -121,9 +123,7 @@
         const lower = [...base];
         run.forEach((p, i) => (base[i] += p.layers[layer]));
         const upper = run.map((p, i) => `${x(p.t)},${y(base[i])}`);
-        const back = run
-          .map((p, i) => `${x(p.t)},${y(lower[i])}`)
-          .reverse();
+        const back = run.map((p, i) => `${x(p.t)},${y(lower[i])}`).reverse();
         return {
           layer,
           d: `M${upper.join("L")}L${back.join("L")}Z`,
@@ -160,12 +160,16 @@
     const el = event.currentTarget as HTMLElement;
     const rect = el.getBoundingClientRect();
     const t =
-      end - RESOURCE_WINDOW_MS +
+      end -
+      RESOURCE_WINDOW_MS +
       ((event.clientX - rect.left) / rect.width) * RESOURCE_WINDOW_MS;
     let best: number | null = null;
     points.forEach((p, i) => {
       if (!p) return;
-      if (best === null || Math.abs(p.t - t) < Math.abs((points[best] as { t: number }).t - t))
+      if (
+        best === null ||
+        Math.abs(p.t - t) < Math.abs((points[best] as { t: number }).t - t)
+      )
         best = i;
     });
     hover = best;
@@ -222,125 +226,133 @@
         >
       </div>{/if}
   </Card.Header>
-  {#if open}<Card.Content class="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-5">
-    <div class="min-w-0">
-      <div
-        class="relative h-40 w-full"
-        role="img"
-        aria-label="Загрузка процессора по группам за последние 2 минуты"
-        onpointermove={move}
-        onpointerleave={() => (hover = null)}
-      >
-        <svg
-          viewBox={`0 0 ${W} ${H}`}
-          preserveAspectRatio="none"
-          class="absolute inset-0 h-full w-full overflow-visible"
+  {#if open}<Card.Content
+      class="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-5"
+    >
+      <div class="min-w-0">
+        <div
+          class="relative h-40 w-full"
+          role="img"
+          aria-label="Загрузка процессора по группам за последние 2 минуты"
+          onpointermove={move}
+          onpointerleave={() => (hover = null)}
         >
-          {#each areas as a}<path
-              d={a.d}
-              fill={a.color}
-              fill-opacity={a.layer < series.length ? 0.55 : 0.35}
-              stroke={a.color}
-              stroke-width="1"
-              vector-effect="non-scaling-stroke"
-            />{/each}
-          {#if hovered}<line
-              x1={x(hovered.t)}
-              x2={x(hovered.t)}
-              y1="0"
-              y2={H}
-              stroke="var(--foreground)"
-              stroke-opacity=".5"
-              vector-effect="non-scaling-stroke"
-            />{/if}
-        </svg>
-        {#each marks as m}<div
-            class={`pointer-events-none absolute inset-x-0 border-t border-dashed ${m.cls}`}
-            style={`top:${(1 - m.value / (total || 1)) * 100}%`}
+          <svg
+            viewBox={`0 0 ${W} ${H}`}
+            preserveAspectRatio="none"
+            class="absolute inset-0 h-full w-full overflow-visible"
+          >
+            {#each areas as a}<path
+                d={a.d}
+                fill={a.color}
+                fill-opacity={a.layer < series.length ? 0.55 : 0.35}
+                stroke={a.color}
+                stroke-width="1"
+                vector-effect="non-scaling-stroke"
+              />{/each}
+            {#if hovered}<line
+                x1={x(hovered.t)}
+                x2={x(hovered.t)}
+                y1="0"
+                y2={H}
+                stroke="var(--foreground)"
+                stroke-opacity=".5"
+                vector-effect="non-scaling-stroke"
+              />{/if}
+          </svg>
+          {#each marks as m}<div
+              class={`pointer-events-none absolute inset-x-0 border-t border-dashed ${m.cls}`}
+              style={`top:${(1 - m.value / (total || 1)) * 100}%`}
+            >
+              <span
+                class="absolute right-0 -top-4 rounded bg-card/80 px-1 text-[10px] leading-4"
+                >{m.label}</span
+              >
+            </div>{/each}
+          {#if hovered}<div
+              class="pointer-events-none absolute top-1 left-1 rounded-md border bg-popover/95 px-2 py-1 text-[11px] leading-4 shadow-sm tabular-nums"
+            >
+              <div class="text-muted-foreground">{time(hovered.t)}</div>
+              {#each series as s, i}{#if hovered.layers[i] >= 0.05}<div
+                    class="flex items-center gap-1.5"
+                  >
+                    <span
+                      class="size-2 rounded-full"
+                      style={`background:${s.color}`}
+                    ></span><span class="max-w-52 truncate">{s.label}</span><b
+                      class="ml-auto pl-2">{cores(hovered.layers[i])}</b
+                    >
+                  </div>{/if}{/each}
+              <div class="flex items-center gap-1.5 text-muted-foreground">
+                <span
+                  class="size-2 rounded-full"
+                  style={`background:${OTHER_COLOR}`}
+                ></span>Остальное<b class="ml-auto pl-2"
+                  >{cores(hovered.layers[series.length])}</b
+                >
+              </div>
+            </div>{/if}
+        </div>
+        <div
+          class="mt-1 text-[10px] leading-3 text-muted-foreground tabular-nums"
+        >
+          {caption}
+        </div>
+      </div>
+
+      <ol class="min-w-0 space-y-1.5" aria-label="Самые нагружающие группы">
+        {#each groups.slice(0, LIST_ROWS) as g (g.key)}<li
+            class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 text-xs"
+            title={`${g.label}\nСамый тяжёлый процесс: ${g.detail}\nПроцессов: ${g.processes}`}
           >
             <span
-              class="absolute right-0 -top-4 rounded bg-card/80 px-1 text-[10px] leading-4"
-              >{m.label}</span
-            >
-          </div>{/each}
-        {#if hovered}<div
-            class="pointer-events-none absolute top-1 left-1 rounded-md border bg-popover/95 px-2 py-1 text-[11px] leading-4 shadow-sm tabular-nums"
-          >
-            <div class="text-muted-foreground">{time(hovered.t)}</div>
-            {#each series as s, i}{#if hovered.layers[i] >= 0.05}<div
-                  class="flex items-center gap-1.5"
-                >
-                  <span class="size-2 rounded-full" style={`background:${s.color}`}
-                  ></span><span class="max-w-52 truncate">{s.label}</span><b
-                    class="ml-auto pl-2">{cores(hovered.layers[i])}</b
-                  >
-                </div>{/if}{/each}
-            <div class="flex items-center gap-1.5 text-muted-foreground">
-              <span class="size-2 rounded-full" style={`background:${OTHER_COLOR}`}
-              ></span>Остальное<b class="ml-auto pl-2"
-                >{cores(hovered.layers[series.length])}</b
-              >
+              class="size-2.5 rounded-full"
+              style={`background:${colorOf.get(g.key) ?? OTHER_COLOR}`}
+            ></span>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="truncate font-medium">{g.label}</span>
+                <span class="shrink-0 text-[10px] text-muted-foreground"
+                  >{KIND[g.kind]}</span
+                >{#if limitStatus[g.key]?.throttled}<span
+                    class="shrink-0 rounded bg-amber-400/15 px-1 text-[10px] text-amber-400"
+                    title={`Лимит ${cores(limitStatus[g.key].cpu_limit_cores ?? 0)}: группа работает ${Math.round(limitStatus[g.key].duty * 100)}% времени`}
+                    >тормозится</span
+                  >{/if}{#if limitStatus[g.key]?.unreachable}<span
+                    class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
+                    title="Выше лимита, но эту нагрузку нельзя притормозить: процессы в терминале, системные программы или чужие паузы"
+                    >лимит недостижим</span
+                  >{/if}{#if limitStatus[g.key]?.self_pausing}<span
+                    class="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground"
+                    title="Группа сама ставит свои процессы на паузу; чтобы не мешать ей, лимит процессора не применяется 10 минут"
+                    >сама на паузе</span
+                  >{/if}{#if limitStatus[g.key]?.mem_over}<span
+                    class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
+                    title="Превышен лимит памяти">память</span
+                  >{/if}{#if limitStatus[g.key]?.gpu_over}<span
+                    class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
+                    title={`Видеокарта ${limitStatus[g.key].gpu_pct?.toFixed(0)}%, лимит ${limitStatus[g.key].gpu_limit_pct}%`}
+                    >видеокарта</span
+                  >{/if}{#if limitStatus[g.key]?.excepted}<span
+                    class="shrink-0 text-[10px] text-muted-foreground"
+                    title="В исключениях: не ограничивается">· исключение</span
+                  >{/if}
+              </div>
+              <div class="mt-0.5 h-1 w-full rounded-full bg-muted">
+                <div
+                  class="h-1 rounded-full"
+                  style={`width:${Math.min(100, (g.cpu_cores / (total || 1)) * 100)}%;background:${colorOf.get(g.key) ?? OTHER_COLOR}`}
+                ></div>
+              </div>
             </div>
-          </div>{/if}
-      </div>
-      <div class="mt-1 text-[10px] leading-3 text-muted-foreground tabular-nums">
-        {caption}
-      </div>
-    </div>
-
-    <ol class="min-w-0 space-y-1.5" aria-label="Самые нагружающие группы">
-      {#each groups.slice(0, LIST_ROWS) as g (g.key)}<li
-          class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 text-xs"
-          title={`${g.label}\nСамый тяжёлый процесс: ${g.detail}\nПроцессов: ${g.processes}`}
-        >
-          <span
-            class="size-2.5 rounded-full"
-            style={`background:${colorOf.get(g.key) ?? OTHER_COLOR}`}
-          ></span>
-          <div class="min-w-0">
-            <div class="flex items-center gap-1.5">
-              <span class="truncate font-medium">{g.label}</span>
-              <span class="shrink-0 text-[10px] text-muted-foreground"
-                >{KIND[g.kind]}</span
-              >{#if limitStatus[g.key]?.throttled}<span
-                  class="shrink-0 rounded bg-amber-400/15 px-1 text-[10px] text-amber-400"
-                  title={`Лимит ${cores(limitStatus[g.key].cpu_limit_cores ?? 0)}: группа работает ${Math.round(limitStatus[g.key].duty * 100)}% времени`}
-                  >тормозится</span
-                >{/if}{#if limitStatus[g.key]?.unreachable}<span
-                  class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
-                  title="Выше лимита, но эту нагрузку нельзя притормозить: процессы в терминале, системные программы или чужие паузы"
-                  >лимит недостижим</span
-                >{/if}{#if limitStatus[g.key]?.self_pausing}<span
-                  class="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground"
-                  title="Группа сама ставит свои процессы на паузу; чтобы не мешать ей, лимит процессора не применяется 10 минут"
-                  >сама на паузе</span
-                >{/if}{#if limitStatus[g.key]?.mem_over}<span
-                  class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
-                  title="Превышен лимит памяти">память</span
-                >{/if}{#if limitStatus[g.key]?.gpu_over}<span
-                  class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
-                  title={`Видеокарта ${limitStatus[g.key].gpu_pct?.toFixed(0)}%, лимит ${limitStatus[g.key].gpu_limit_pct}%`}
-                  >видеокарта</span
-                >{/if}{#if limitStatus[g.key]?.excepted}<span
-                  class="shrink-0 text-[10px] text-muted-foreground"
-                  title="В исключениях: не ограничивается">· исключение</span
-                >{/if}
+            <div class="text-right tabular-nums leading-4">
+              <b>{cores(g.cpu_cores)}</b>
+              <div class="text-[10px] text-muted-foreground">
+                {formatBytes(g.memory)} · {g.processes} проц.
+              </div>
             </div>
-            <div class="mt-0.5 h-1 w-full rounded-full bg-muted">
-              <div
-                class="h-1 rounded-full"
-                style={`width:${Math.min(100, (g.cpu_cores / (total || 1)) * 100)}%;background:${colorOf.get(g.key) ?? OTHER_COLOR}`}
-              ></div>
-            </div>
-          </div>
-          <div class="text-right tabular-nums leading-4">
-            <b>{cores(g.cpu_cores)}</b>
-            <div class="text-[10px] text-muted-foreground">
-              {formatBytes(g.memory)} · {g.processes} проц.
-            </div>
-          </div>
-        </li>{/each}
-    </ol>
-  </Card.Content>{/if}
+          </li>{/each}
+      </ol>
+    </Card.Content>{/if}
 </Card.Root>
 <LimitsDialog bind:open={limitsOpen} {groups} {limits} {memoryTotal} />

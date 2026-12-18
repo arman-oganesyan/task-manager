@@ -167,7 +167,11 @@ pub fn owners_of(
         .collect()
 }
 
-fn owner(sys: &sysinfo::System, by_pid: &HashMap<u32, &ProcessInfo>, process: &ProcessInfo) -> Owner {
+fn owner(
+    sys: &sysinfo::System,
+    by_pid: &HashMap<u32, &ProcessInfo>,
+    process: &ProcessInfo,
+) -> Owner {
     if process.pid <= 1 {
         return Owner::System;
     }
@@ -199,7 +203,8 @@ fn owner(sys: &sysinfo::System, by_pid: &HashMap<u32, &ProcessInfo>, process: &P
         current = by_pid.get(&p.ppid).copied();
     }
 
-    let interpreter = top.command.contains(".framework/") && !top.command.starts_with("/Applications/");
+    let interpreter =
+        top.command.contains(".framework/") && !top.command.starts_with("/Applications/");
     if let Some(app) = app_name(&top.command).filter(|_| !interpreter) {
         return if is_system_path(&top.command) {
             Owner::System
@@ -319,11 +324,24 @@ mod tests {
     #[test]
     fn script_name_prefers_the_script_argument() {
         let p = ProcessInfo {
-            gpu_usage: None, pid: 10, ppid: 1, name: "Python".into(), cpu_usage: 0.0,
-            memory_usage: 0, status: "Running".into(), user: "501".into(),
-            command: "/usr/bin/python3 -B /tmp/run/sched.py --fast".into(), threads: None,
-            environ: vec![], root: String::new(), virtual_memory: 0, start_time: 0,
-            run_time: 0, disk_usage: (0, 0), session_id: None, ports: vec![],
+            gpu_usage: None,
+            pid: 10,
+            ppid: 1,
+            name: "Python".into(),
+            cpu_usage: 0.0,
+            memory_usage: 0,
+            status: "Running".into(),
+            user: "501".into(),
+            command: "/usr/bin/python3 -B /tmp/run/sched.py --fast".into(),
+            threads: None,
+            environ: vec![],
+            root: String::new(),
+            virtual_memory: 0,
+            start_time: 0,
+            run_time: 0,
+            disk_usage: (0, 0),
+            session_id: None,
+            ports: vec![],
         };
         assert_eq!(script_name(&p), "sched.py");
     }
@@ -350,9 +368,16 @@ mod tests {
             .unwrap();
         let groups = group_processes(&sys, &processes);
         let total: f32 = groups.iter().map(|g| g.cpu_cores).sum();
-        println!("total {total:.1} cores, {} groups, limits {:?}", groups.len(), cpu_limits(sys.cpus().len()));
+        println!(
+            "total {total:.1} cores, {} groups, limits {:?}",
+            groups.len(),
+            cpu_limits(sys.cpus().len())
+        );
         for g in groups.iter().take(20) {
-            println!("{:6.2} {:>4} {:7} {:<45} {}", g.cpu_cores, g.processes, g.kind, g.label, g.detail);
+            println!(
+                "{:6.2} {:>4} {:7} {:<45} {}",
+                g.cpu_cores, g.processes, g.kind, g.label, g.detail
+            );
         }
     }
 }

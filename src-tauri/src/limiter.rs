@@ -104,7 +104,10 @@ impl LimitsConfig {
     pub fn validate(&self) -> Result<(), String> {
         let rules = std::iter::once(&self.default).chain(self.groups.values());
         for rule in rules {
-            for value in [rule.cpu_pct, rule.mem_pct, rule.gpu_pct].into_iter().flatten() {
+            for value in [rule.cpu_pct, rule.mem_pct, rule.gpu_pct]
+                .into_iter()
+                .flatten()
+            {
                 if !value.is_finite() || !(1.0..=100.0).contains(&value) {
                     return Err("Лимит должен быть от 1 до 100%".into());
                 }
@@ -160,7 +163,9 @@ pub struct Limiter {
 
 impl std::fmt::Debug for Limiter {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("Limiter").field("config", &self.config).finish()
+        f.debug_struct("Limiter")
+            .field("config", &self.config)
+            .finish()
     }
 }
 
@@ -437,7 +442,9 @@ fn remember(pid: u32) -> bool {
 }
 
 fn is_ours(pid: u32) -> bool {
-    STOPPED.iter().any(|slot| slot.load(Ordering::Acquire) == pid)
+    STOPPED
+        .iter()
+        .any(|slot| slot.load(Ordering::Acquire) == pid)
 }
 
 /// Resumes everything we stopped. Async-signal-safe: atomics and kill(2) only.
@@ -685,7 +692,12 @@ pub fn protected_pids(processes: &[crate::monitoring::ProcessInfo]) -> HashSet<u
 pub async fn get_limits_config(
     state: tauri::State<'_, crate::state::AppState>,
 ) -> Result<LimitsConfig, String> {
-    Ok(state.limiter.lock().map_err(|e| e.to_string())?.config.clone())
+    Ok(state
+        .limiter
+        .lock()
+        .map_err(|e| e.to_string())?
+        .config
+        .clone())
 }
 
 #[tauri::command]
@@ -693,7 +705,11 @@ pub async fn set_limits_config(
     config: LimitsConfig,
     state: tauri::State<'_, crate::state::AppState>,
 ) -> Result<(), String> {
-    state.limiter.lock().map_err(|e| e.to_string())?.set_config(config)
+    state
+        .limiter
+        .lock()
+        .map_err(|e| e.to_string())?
+        .set_config(config)
 }
 
 #[cfg(test)]

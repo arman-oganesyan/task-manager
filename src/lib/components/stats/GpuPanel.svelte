@@ -54,7 +54,13 @@
         aria-hidden="true"><Gpu /></Badge
       >Видеокарта</Card.Title
     >
-    <ResourceDetails bind:open={detailsOpen} kind="gpu" {stats} {capturedAt} {isFrozen} {unavailable}
+    <ResourceDetails
+      bind:open={detailsOpen}
+      kind="gpu"
+      {stats}
+      {capturedAt}
+      {isFrozen}
+      {unavailable}
       >{#snippet children()}
         {#if gpus.length > 1}<div class="space-y-2">
             <label for="gpu-device" class="text-sm font-medium"
@@ -118,9 +124,9 @@
             <Gpu class="size-8 text-muted-foreground" />
             <h3 class="font-semibold">Показания GPU недоступны</h3>
             <p class="text-sm leading-relaxed text-muted-foreground">
-              Task Manager читает данные графических драйверов macOS, NVIDIA NVML и
-              счётчики драйвера AMD в Linux. Для других адаптеров может быть
-              доступен только список устройств. Повышенные права и
+              Task Manager читает данные графических драйверов macOS, NVIDIA
+              NVML и счётчики драйвера AMD в Linux. Для других адаптеров может
+              быть доступен только список устройств. Повышенные права и
               дополнительный агент мониторинга не требуются.
             </p>
           </div>{/if}

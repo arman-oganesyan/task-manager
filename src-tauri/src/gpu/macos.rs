@@ -131,7 +131,11 @@ pub fn collect() -> Vec<GpuDevice> {
             memory_total: None,
             memory_kind: if apple { "shared" } else { "unknown" }.into(),
             // The SMC's GPU sensors; Apple Silicon only.
-            temperature: if apple { crate::sensors::hottest("gpu") } else { None },
+            temperature: if apple {
+                crate::sensors::hottest("gpu")
+            } else {
+                None
+            },
             power_watts: None,
             core_clock_mhz: None,
             cores,

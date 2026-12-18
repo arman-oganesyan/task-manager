@@ -166,99 +166,99 @@
 
 <div class="mt-auto min-w-0 space-y-1">
   <div class="relative">
-  <Chart.Container
-    {config}
-    class={`${expanded ? "h-28" : "h-12"} w-full rounded-sm aspect-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
-    role="slider"
-    tabindex={history.length ? 0 : -1}
-    aria-label={`${label}: история за 2 минуты. Стрелки влево и вправо листают замеры.`}
-    aria-valuemin={0}
-    aria-valuemax={Math.max(0, history.length - 1)}
-    aria-valuenow={selectedIndex}
-    aria-valuetext={describe(selected)}
-    title={describe(selected)}
-    aria-disabled={!history.length}
-    onkeydown={key}
-    onpointermove={point}
-    onpointerleave={() => {
-      if (!keyboard) selectedStamp = null;
-    }}
-    onfocus={() => {
-      keyboard = true;
-      selectedStamp = history.at(-1)?.timestamp ?? null;
-    }}
-    onblur={() => {
-      keyboard = false;
-      selectedStamp = null;
-    }}
-  >
-    {#if history.length}
-      <AreaChart
-        data={history}
-        x="timestamp"
-        y={series[0].key}
-        {series}
-        seriesLayout="overlap"
-        xDomain={[end - RESOURCE_WINDOW_MS, end]}
-        yDomain={[0, ceiling]}
-        yNice={false}
-        axis={false}
-        grid={false}
-        rule={false}
-        legend={false}
-        highlight={false}
-        tooltipContext={false}
-        motion={{ type: "none" }}
-        padding={{ left: 2, right: 3, top: 3, bottom: 2 }}
-      >
-        {#snippet marks()}
-          {#each series as s}
-            <LinearGradient vertical>
-              {#snippet stopsContent()}<stop
-                  offset="0%"
-                  stop-color={s.color}
-                  stop-opacity=".32"
-                /><stop
-                  offset="100%"
-                  stop-color={s.color}
-                  stop-opacity=".01"
-                />{/snippet}
-              {#snippet children({ gradient })}<Area
-                  seriesKey={s.key}
-                  fill={gradient}
-                  fillOpacity={1}
-                  defined={(d: ResourceSample) => d[s.key] != null}
-                  line={{
-                    stroke: s.color,
-                    "stroke-width": 1.5,
-                    "stroke-dasharray": s.key === "sent" ? "3 2" : undefined,
-                    "stroke-linecap": "round",
-                    "stroke-linejoin": "round",
-                  }}
-                  motion={{ type: "none" }}
-                />{/snippet}
-            </LinearGradient>
-            {#if selected && selected[s.key] != null}<Points
-                data={[selected]}
-                x="timestamp"
-                y={s.key}
-                r={2}
-                fill={s.color}
-                stroke="var(--card)"
-                strokeWidth={1}
-              />{/if}
-          {/each}
-        {/snippet}
-      </AreaChart>
-    {:else}<div class="flex h-full w-full items-end">
-        <div class="w-full border-b border-border/60"></div>
-      </div>{/if}
-  </Chart.Container>
-  {#each marks as m}<div
-      class={`pointer-events-none absolute inset-x-0 border-t border-dashed ${m.cls}`}
-      style={`top:${(1 - Math.min(m.value, ceiling) / (ceiling || 1)) * 100}%`}
-      title={m.label}
-    ></div>{/each}
+    <Chart.Container
+      {config}
+      class={`${expanded ? "h-28" : "h-12"} w-full rounded-sm aspect-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
+      role="slider"
+      tabindex={history.length ? 0 : -1}
+      aria-label={`${label}: история за 2 минуты. Стрелки влево и вправо листают замеры.`}
+      aria-valuemin={0}
+      aria-valuemax={Math.max(0, history.length - 1)}
+      aria-valuenow={selectedIndex}
+      aria-valuetext={describe(selected)}
+      title={describe(selected)}
+      aria-disabled={!history.length}
+      onkeydown={key}
+      onpointermove={point}
+      onpointerleave={() => {
+        if (!keyboard) selectedStamp = null;
+      }}
+      onfocus={() => {
+        keyboard = true;
+        selectedStamp = history.at(-1)?.timestamp ?? null;
+      }}
+      onblur={() => {
+        keyboard = false;
+        selectedStamp = null;
+      }}
+    >
+      {#if history.length}
+        <AreaChart
+          data={history}
+          x="timestamp"
+          y={series[0].key}
+          {series}
+          seriesLayout="overlap"
+          xDomain={[end - RESOURCE_WINDOW_MS, end]}
+          yDomain={[0, ceiling]}
+          yNice={false}
+          axis={false}
+          grid={false}
+          rule={false}
+          legend={false}
+          highlight={false}
+          tooltipContext={false}
+          motion={{ type: "none" }}
+          padding={{ left: 2, right: 3, top: 3, bottom: 2 }}
+        >
+          {#snippet marks()}
+            {#each series as s}
+              <LinearGradient vertical>
+                {#snippet stopsContent()}<stop
+                    offset="0%"
+                    stop-color={s.color}
+                    stop-opacity=".32"
+                  /><stop
+                    offset="100%"
+                    stop-color={s.color}
+                    stop-opacity=".01"
+                  />{/snippet}
+                {#snippet children({ gradient })}<Area
+                    seriesKey={s.key}
+                    fill={gradient}
+                    fillOpacity={1}
+                    defined={(d: ResourceSample) => d[s.key] != null}
+                    line={{
+                      stroke: s.color,
+                      "stroke-width": 1.5,
+                      "stroke-dasharray": s.key === "sent" ? "3 2" : undefined,
+                      "stroke-linecap": "round",
+                      "stroke-linejoin": "round",
+                    }}
+                    motion={{ type: "none" }}
+                  />{/snippet}
+              </LinearGradient>
+              {#if selected && selected[s.key] != null}<Points
+                  data={[selected]}
+                  x="timestamp"
+                  y={s.key}
+                  r={2}
+                  fill={s.color}
+                  stroke="var(--card)"
+                  strokeWidth={1}
+                />{/if}
+            {/each}
+          {/snippet}
+        </AreaChart>
+      {:else}<div class="flex h-full w-full items-end">
+          <div class="w-full border-b border-border/60"></div>
+        </div>{/if}
+    </Chart.Container>
+    {#each marks as m}<div
+        class={`pointer-events-none absolute inset-x-0 border-t border-dashed ${m.cls}`}
+        style={`top:${(1 - Math.min(m.value, ceiling) / (ceiling || 1)) * 100}%`}
+        title={m.label}
+      ></div>{/each}
   </div>
   <div
     class="min-h-3 truncate text-[10px] leading-3 text-muted-foreground tabular-nums"

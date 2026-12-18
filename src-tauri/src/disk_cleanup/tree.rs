@@ -133,7 +133,9 @@ impl<'a> Walker<'a> {
             subdirs: Vec::new(),
         };
         for entry in entries.flatten() {
-            let Ok(kind) = entry.file_type() else { continue };
+            let Ok(kind) = entry.file_type() else {
+                continue;
+            };
             if kind.is_symlink() {
                 continue;
             }
@@ -200,7 +202,13 @@ impl<'a> Walker<'a> {
 }
 
 impl Tree {
-    pub fn from_scan(root: PathBuf, scanned: Scanned, event_id: u64, journal: Option<[u8; 16]>, finished_at: i64) -> Self {
+    pub fn from_scan(
+        root: PathBuf,
+        scanned: Scanned,
+        event_id: u64,
+        journal: Option<[u8; 16]>,
+        finished_at: i64,
+    ) -> Self {
         let mut tree = Self {
             root,
             nodes: Vec::new(),
@@ -295,7 +303,9 @@ impl Tree {
     }
 
     pub fn find(&self, path: &Path) -> Option<u32> {
-        self.locate(path).filter(|&(_, exact)| exact).map(|(i, _)| i)
+        self.locate(path)
+            .filter(|&(_, exact)| exact)
+            .map(|(i, _)| i)
     }
 
     pub fn path_of(&self, index: u32) -> PathBuf {
@@ -448,7 +458,10 @@ impl Tree {
             let modified = read_u64(&mut r)? as i64;
             let name: Box<str> = String::from_utf8_lossy(&read_bytes(&mut r)?).into();
             if dir as usize >= count {
-                return Err(io::Error::new(io::ErrorKind::InvalidData, "файл вне дерева"));
+                return Err(io::Error::new(
+                    io::ErrorKind::InvalidData,
+                    "файл вне дерева",
+                ));
             }
             tree.big.entry(dir).or_default().push(BigFile {
                 name,
@@ -479,7 +492,10 @@ fn read_u64(r: &mut impl Read) -> io::Result<u64> {
 fn read_bytes(r: &mut impl Read) -> io::Result<Vec<u8>> {
     let len = read_u32(r)? as usize;
     if len > 64 * 1024 {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "слишком длинное имя"));
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            "слишком длинное имя",
+        ));
     }
     let mut b = vec![0; len];
     r.read_exact(&mut b)?;
@@ -505,13 +521,19 @@ pub enum Patch {
 
 /// Folders FSEvents reported, reduced to the nodes to re-read: a recursive
 /// re-read of a folder covers everything below it.
-pub fn targets(tree: &Tree, changed: &[(PathBuf, bool)], skip: &HashSet<PathBuf>) -> Vec<(u32, bool)> {
+pub fn targets(
+    tree: &Tree,
+    changed: &[(PathBuf, bool)],
+    skip: &HashSet<PathBuf>,
+) -> Vec<(u32, bool)> {
     let mut out: HashMap<u32, bool> = HashMap::new();
     for (path, recursive) in changed {
         if skip.iter().any(|s| path.starts_with(s)) {
             continue;
         }
-        let Some((node, exact)) = tree.locate(path) else { continue };
+        let Some((node, exact)) = tree.locate(path) else {
+            continue;
+        };
         // A folder the tree has never seen: its parent's listing brings it in.
         let recursive = *recursive && exact;
         let entry = out.entry(node).or_insert(false);
@@ -535,9 +557,18 @@ pub fn targets(tree: &Tree, changed: &[(PathBuf, bool)], skip: &HashSet<PathBuf>
 
 /// Read one target from disk; runs in parallel with the tree only read-locked
 /// for the existing child names.
-pub fn read_patch(walker: &Walker, path: &Path, node: u32, recursive: bool, existing: &[Box<str>]) -> Patch {
+pub fn read_patch(
+    walker: &Walker,
+    path: &Path,
+    node: u32,
+    recursive: bool,
+    existing: &[Box<str>],
+) -> Patch {
     if recursive {
-        let name = path.file_name().map(|n| n.to_string_lossy().into()).unwrap_or_default();
+        let name = path
+            .file_name()
+            .map(|n| n.to_string_lossy().into())
+            .unwrap_or_default();
         if fs::symlink_metadata(path).is_err() {
             return Patch::Remove(node);
         }
@@ -591,7 +622,13 @@ impl Tree {
                     }
                     if node == 0 {
                         let root = std::mem::take(&mut self.root);
-                        *self = Tree::from_scan(root, scanned, self.event_id, self.journal, self.finished_at);
+                        *self = Tree::from_scan(
+                            root,
+                            scanned,
+                            self.event_id,
+                            self.journal,
+                            self.finished_at,
+                        );
                         continue;
                     }
                     let parent = self.nodes[node as usize].parent;
@@ -709,7 +746,10 @@ mod tests {
         // Recursive re-read of a subtree.
         fs::remove_dir_all(root.join("a/new")).unwrap();
         let mut loaded = loaded;
-        patch(&mut loaded, &[(root.join("a"), true), (root.join("a/b"), false)]);
+        patch(
+            &mut loaded,
+            &[(root.join("a"), true), (root.join("a/b"), false)],
+        );
         assert_eq!(loaded.nodes[0].total, scan(&root).nodes[0].total);
 
         // Forgetting a deleted file and folder.

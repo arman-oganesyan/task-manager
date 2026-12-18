@@ -112,7 +112,8 @@ pub fn configure(app: &AppHandle, enabled: bool) -> Result<(), String> {
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent).map_err(|e| e.to_string())?;
             }
-            fs::write(&path, &id).map_err(|e| format!("Не удалось сохранить настройку статистики: {e}"))?;
+            fs::write(&path, &id)
+                .map_err(|e| format!("Не удалось сохранить настройку статистики: {e}"))?;
             state.identity = Some(id);
         }
     } else {

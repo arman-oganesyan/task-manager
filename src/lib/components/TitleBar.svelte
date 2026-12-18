@@ -58,7 +58,9 @@
     <Button
       variant={isFrozen ? "secondary" : "ghost"}
       size="icon-sm"
-      aria-label={isFrozen ? "Возобновить обновление" : "Приостановить обновление"}
+      aria-label={isFrozen
+        ? "Возобновить обновление"
+        : "Приостановить обновление"}
       title={isFrozen ? "Возобновить обновление" : "Приостановить обновление"}
       aria-pressed={isFrozen}
       onclick={() => onPause(!isFrozen)}
@@ -98,7 +100,8 @@
           ><RefreshCw />Проверить обновления…</DropdownMenu.Item
         >
         <DropdownMenu.Separator /><DropdownMenu.Item
-          onclick={() => command("quit_app")}>Выйти из Task Manager</DropdownMenu.Item
+          onclick={() => command("quit_app")}
+          >Выйти из Task Manager</DropdownMenu.Item
         >
       </DropdownMenu.Content>
     </DropdownMenu.Root>

@@ -52,7 +52,9 @@ pub fn collect() -> Vec<GpuDevice> {
                 power_watts: None,
                 core_clock_mhz: None,
                 cores: None,
-                source: "Список адаптеров Windows DXGI; живые счётчики для этого адаптера недоступны".into(),
+                source:
+                    "Список адаптеров Windows DXGI; живые счётчики для этого адаптера недоступны"
+                        .into(),
             });
             if result.len() == 8 {
                 break;
