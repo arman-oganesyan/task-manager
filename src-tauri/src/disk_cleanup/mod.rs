@@ -159,7 +159,7 @@ fn home() -> Result<PathBuf, String> {
     std::env::var_os("HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
-        .ok_or_else(|| "Не удалось определить домашнюю папку".into())
+        .ok_or_else(|| crate::tr!("Не удалось определить домашнюю папку"))
 }
 
 fn now() -> i64 {
@@ -287,7 +287,9 @@ fn run_scan(app: &AppHandle, full: bool) -> Result<(), String> {
                 if !changes.full {
                     let work: Vec<(u32, bool, PathBuf, Vec<Box<str>>)> = {
                         let guard = state.tree.read().map_err(|e| e.to_string())?;
-                        let tree = guard.as_ref().ok_or("Сохранённый анализ пропал")?;
+                        let tree = guard
+                            .as_ref()
+                            .ok_or_else(|| crate::tr!("Сохранённый анализ пропал"))?;
                         tree::targets(tree, &changes.dirs, &skip)
                             .into_iter()
                             .map(|(node, recursive)| {
@@ -310,10 +312,12 @@ fn run_scan(app: &AppHandle, full: bool) -> Result<(), String> {
                                 .collect()
                         });
                         if state.cancel.load(Ordering::Relaxed) {
-                            return Err("Обновление остановлено".to_string());
+                            return Err(crate::tr!("Обновление остановлено"));
                         }
                         let mut guard = state.tree.write().map_err(|e| e.to_string())?;
-                        let tree = guard.as_mut().ok_or("Сохранённый анализ пропал")?;
+                        let tree = guard
+                            .as_mut()
+                            .ok_or_else(|| crate::tr!("Сохранённый анализ пропал"))?;
                         tree.apply(patches);
                         tree.event_id = event_id;
                         tree.journal = journal;
@@ -325,7 +329,7 @@ fn run_scan(app: &AppHandle, full: bool) -> Result<(), String> {
             set_phase(app, "full", 0);
             let scanned = pool.install(|| walker.walk(&root, "".into(), 0));
             if state.cancel.load(Ordering::Relaxed) {
-                return Err("Сканирование остановлено".to_string());
+                return Err(crate::tr!("Сканирование остановлено"));
             }
             let tree = Tree::from_scan(root.clone(), scanned, event_id, journal, now());
             *state.tree.write().map_err(|e| e.to_string())? = Some(tree);
@@ -438,7 +442,7 @@ fn with_tree<T>(app: &AppHandle, f: impl FnOnce(&Tree) -> T) -> Result<T, String
     guard
         .as_ref()
         .map(f)
-        .ok_or_else(|| "Диск ещё не просканирован".into())
+        .ok_or_else(|| crate::tr!("Диск ещё не просканирован"))
 }
 
 fn file_item(path: PathBuf, file: &tree::BigFile) -> FileItem {
@@ -486,7 +490,9 @@ pub async fn disk_stale_files(
 pub async fn disk_folder(app: AppHandle, path: Option<String>) -> Result<FolderView, String> {
     with_tree(&app, |tree| {
         let dir = path.map(PathBuf::from).unwrap_or_else(|| tree.root.clone());
-        let index = tree.find(&dir).ok_or("Папка не найдена в анализе")?;
+        let index = tree
+            .find(&dir)
+            .ok_or_else(|| crate::tr!("Папка не найдена в анализе"))?;
         let node = &tree.nodes[index as usize];
         let mut folders: Vec<FolderEntry> = node
             .children
@@ -515,7 +521,7 @@ pub async fn disk_folder(app: AppHandle, path: Option<String>) -> Result<FolderV
         Ok(FolderView {
             path: dir.to_string_lossy().into_owned(),
             name: if index == 0 {
-                "Домашняя папка".into()
+                crate::tr!("Домашняя папка")
             } else {
                 name_of(&dir)
             },
@@ -566,56 +572,69 @@ fn junk(tree: &Tree) -> Vec<JunkItem> {
     };
     for child in children(&root.join("Library/Caches")) {
         push(
-            "Кэш программ",
-            "Программа заново создаст кэш при необходимости. Перед удалением лучше закрыть её.",
+            &crate::tr!("Кэш программ"),
+            &crate::tr!(
+                "Программа заново создаст кэш при необходимости. Перед удалением лучше закрыть её."
+            ),
             &child,
         );
     }
     for child in children(&root.join("Library/Logs")) {
-        push("Журналы", "Старые журналы работы программ.", &child);
+        push(
+            &crate::tr!("Журналы"),
+            &crate::tr!("Старые журналы работы программ."),
+            &child,
+        );
     }
-    const DEV: [(&str, &str); 12] = [
+    let dev: [(&str, String); 12] = [
         (
             "Library/Developer/Xcode/DerivedData",
-            "Промежуточные файлы сборки Xcode, пересоздаются при сборке.",
+            crate::tr!("Промежуточные файлы сборки Xcode, пересоздаются при сборке."),
         ),
         (
             "Library/Developer/Xcode/Archives",
-            "Архивы сборок Xcode для публикации. Удаляйте, если они не нужны.",
+            crate::tr!("Архивы сборок Xcode для публикации. Удаляйте, если они не нужны."),
         ),
         (
             "Library/Developer/Xcode/iOS DeviceSupport",
-            "Символы отладки для подключавшихся iPhone, загрузятся снова.",
+            crate::tr!("Символы отладки для подключавшихся iPhone, загрузятся снова."),
         ),
         (
             "Library/Developer/Xcode/watchOS DeviceSupport",
-            "Символы отладки для часов, загрузятся снова.",
+            crate::tr!("Символы отладки для часов, загрузятся снова."),
         ),
         (
             "Library/Developer/CoreSimulator/Caches",
-            "Кэш симуляторов Xcode.",
+            crate::tr!("Кэш симуляторов Xcode."),
         ),
-        (".npm/_cacache", "Кэш пакетов npm, загрузится снова."),
+        (
+            ".npm/_cacache",
+            crate::tr!("Кэш пакетов npm, загрузится снова."),
+        ),
         (
             "Library/pnpm/store",
-            "Хранилище пакетов pnpm, загрузится снова.",
+            crate::tr!("Хранилище пакетов pnpm, загрузится снова."),
         ),
-        (".bun/install/cache", "Кэш пакетов Bun."),
-        (".gradle/caches", "Кэш Gradle."),
+        (".bun/install/cache", crate::tr!("Кэш пакетов Bun.")),
+        (".gradle/caches", crate::tr!("Кэш Gradle.")),
         (
             ".cargo/registry",
-            "Исходники пакетов Rust, загрузятся снова.",
+            crate::tr!("Исходники пакетов Rust, загрузятся снова."),
         ),
-        ("go/pkg/mod", "Модули Go, загрузятся снова."),
-        (".m2/repository", "Пакеты Maven, загрузятся снова."),
+        ("go/pkg/mod", crate::tr!("Модули Go, загрузятся снова.")),
+        (
+            ".m2/repository",
+            crate::tr!("Пакеты Maven, загрузятся снова."),
+        ),
     ];
-    for (rel, note) in DEV {
-        push("Разработка", note, &root.join(rel));
+    let development = crate::tr!("Разработка");
+    for (rel, note) in dev {
+        push(&development, &note, &root.join(rel));
     }
     for child in children(&root.join(".cache")) {
         push(
-            "Папка .cache",
-            "Кэши инструментов командной строки. Здесь бывают скачанные модели: проверьте, прежде чем удалять.",
+            &crate::tr!("Папка .cache"),
+            &crate::tr!("Кэши инструментов командной строки. Здесь бывают скачанные модели: проверьте, прежде чем удалять."),
             &child,
         );
     }
@@ -657,14 +676,16 @@ fn junk(tree: &Tree) -> Vec<JunkItem> {
     for (path, size) in builds {
         let name = name_of(&path);
         let note = match name.as_str() {
-            "node_modules" => "Зависимости проекта JavaScript, вернутся после npm install.",
-            "target" => "Сборка проекта Rust, вернётся после cargo build.",
-            _ => "Виртуальное окружение Python, его можно создать заново.",
+            "node_modules" => {
+                crate::tr!("Зависимости проекта JavaScript, вернутся после npm install.")
+            }
+            "target" => crate::tr!("Сборка проекта Rust, вернётся после cargo build."),
+            _ => crate::tr!("Виртуальное окружение Python, его можно создать заново."),
         };
         let project = path.parent().map(name_of).unwrap_or_default();
         out.push(JunkItem {
-            category: "Папки сборки проектов".into(),
-            note: note.into(),
+            category: crate::tr!("Папки сборки проектов"),
+            note,
             path: path.to_string_lossy().into_owned(),
             name: format!("{project}/{name}"),
             size,
@@ -722,9 +743,9 @@ pub async fn empty_trash() -> Result<(), String> {
     } else {
         let text = String::from_utf8_lossy(&output.stderr);
         Err(if text.contains("-1743") {
-            "Разрешите Task Manager управлять Finder: Системные настройки → Конфиденциальность и безопасность → Автоматизация.".into()
+            crate::tr!("Разрешите Task Manager управлять Finder: Системные настройки → Конфиденциальность и безопасность → Автоматизация.")
         } else {
-            format!("Finder не очистил корзину: {}", text.trim())
+            crate::tr!("Finder не очистил корзину: {text}", text = text.trim())
         })
     }
 }
@@ -1022,11 +1043,11 @@ pub fn check_deletable(path: &Path) -> Result<PathBuf, String> {
             .components()
             .any(|c| matches!(c, Component::ParentDir | Component::CurDir))
     {
-        return Err("Недопустимый путь".into());
+        return Err(crate::tr!("Недопустимый путь"));
     }
-    fs::symlink_metadata(path).map_err(|_| "Файл уже не существует".to_string())?;
+    fs::symlink_metadata(path).map_err(|_| crate::tr!("Файл уже не существует"))?;
     let (Some(parent), Some(file)) = (path.parent(), path.file_name()) else {
-        return Err("Недопустимый путь".into());
+        return Err(crate::tr!("Недопустимый путь"));
     };
     let path = fs::canonicalize(parent)
         .map_err(|e| e.to_string())?
@@ -1038,7 +1059,9 @@ pub fn check_deletable(path: &Path) -> Result<PathBuf, String> {
         .skip(1)
         .any(|a| a.extension().is_some_and(|e| e == "app"))
     {
-        return Err("Это часть программы: удаляйте программу целиком".into());
+        return Err(crate::tr!(
+            "Это часть программы: удаляйте программу целиком"
+        ));
     }
     let home = home()?;
     if let Ok(rel) = path.strip_prefix(&home) {
@@ -1047,17 +1070,17 @@ pub fn check_deletable(path: &Path) -> Result<PathBuf, String> {
             .first()
             .map(|c| c.as_os_str().to_string_lossy().into_owned());
         if parts.is_empty() {
-            return Err("Домашнюю папку удалить нельзя".into());
+            return Err(crate::tr!("Домашнюю папку удалить нельзя"));
         }
         if parts.len() == 1 && top.as_deref().is_some_and(|t| PROTECTED_HOME.contains(&t)) {
-            return Err("Это системная папка пользователя".into());
+            return Err(crate::tr!("Это системная папка пользователя"));
         }
         // ~/Library/<X> holds everyone's settings; only items inside them go.
         if top.as_deref() == Some("Library") && parts.len() < 3 {
-            return Err("Эту папку библиотеки удалять нельзя".into());
+            return Err(crate::tr!("Эту папку библиотеки удалять нельзя"));
         }
         if top.as_deref() == Some("Applications") && parts.len() == 1 {
-            return Err("Это системная папка пользователя".into());
+            return Err(crate::tr!("Это системная папка пользователя"));
         }
         return Ok(path.to_path_buf());
     }
@@ -1071,11 +1094,13 @@ pub fn check_deletable(path: &Path) -> Result<PathBuf, String> {
             .pop()
             .flatten();
         if id.is_some_and(|id| id.starts_with("com.apple.")) {
-            return Err("Программы Apple удалять нельзя".into());
+            return Err(crate::tr!("Программы Apple удалять нельзя"));
         }
         return Ok(path.to_path_buf());
     }
-    Err("Удалять можно только файлы в домашней папке и программы".into())
+    Err(crate::tr!(
+        "Удалять можно только файлы в домашней папке и программы"
+    ))
 }
 
 #[cfg(target_os = "macos")]
@@ -1087,7 +1112,7 @@ fn move_to_trash(path: &Path) -> Result<(), String> {
         let string: *mut AnyObject =
             msg_send![class!(NSString), stringWithUTF8String: c_path.as_ptr()];
         if string.is_null() {
-            return Err("Недопустимый путь".into());
+            return Err(crate::tr!("Недопустимый путь"));
         }
         let url: *mut AnyObject = msg_send![class!(NSURL), fileURLWithPath: string];
         let manager: *mut AnyObject = msg_send![class!(NSFileManager), defaultManager];
@@ -1102,12 +1127,12 @@ fn move_to_trash(path: &Path) -> Result<(), String> {
             return Ok(());
         }
         if error.is_null() {
-            return Err("Не удалось переместить в корзину".into());
+            return Err(crate::tr!("Не удалось переместить в корзину"));
         }
         let text: *mut AnyObject = msg_send![error, localizedDescription];
         let utf8: *const std::ffi::c_char = msg_send![text, UTF8String];
         Err(if utf8.is_null() {
-            "Не удалось переместить в корзину".into()
+            crate::tr!("Не удалось переместить в корзину")
         } else {
             CStr::from_ptr(utf8).to_string_lossy().into_owned()
         })
@@ -1116,7 +1141,7 @@ fn move_to_trash(path: &Path) -> Result<(), String> {
 
 #[cfg(not(target_os = "macos"))]
 fn move_to_trash(_path: &Path) -> Result<(), String> {
-    Err("Корзина поддерживается только на macOS".into())
+    Err(crate::tr!("Корзина поддерживается только на macOS"))
 }
 
 fn delete_forever(path: &Path) -> Result<(), String> {
@@ -1128,7 +1153,7 @@ fn delete_forever(path: &Path) -> Result<(), String> {
     }
     .map_err(|e| match e.kind() {
         std::io::ErrorKind::PermissionDenied => {
-            "Нет прав. Попробуйте переместить в корзину через Finder".to_string()
+            crate::tr!("Нет прав. Попробуйте переместить в корзину через Finder")
         }
         _ => e.to_string(),
     })
@@ -1159,7 +1184,7 @@ pub async fn remove_items(
     permanent: bool,
 ) -> Result<Vec<RemoveOutcome>, String> {
     if paths.len() > 5000 {
-        return Err("Слишком много объектов за раз".into());
+        return Err(crate::tr!("Слишком много объектов за раз"));
     }
     let handle = app.clone();
     tauri::async_runtime::spawn_blocking(move || {
@@ -1220,7 +1245,7 @@ pub async fn remove_items(
 pub fn reveal_in_finder(path: String) -> Result<(), String> {
     let path = PathBuf::from(path);
     if !path.is_absolute() || fs::symlink_metadata(&path).is_err() {
-        return Err("Файл не найден".into());
+        return Err(crate::tr!("Файл не найден"));
     }
     std::process::Command::new("/usr/bin/open")
         .arg("-R")

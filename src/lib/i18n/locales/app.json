@@ -1,0 +1,746 @@
+{
+  "Небольшое изменение приватности в v1.3": {
+    "en": "A small privacy change in v1.3",
+    "zh": "v1.3 中的一项小的隐私变更"
+  },
+  "Task Manager отправляет при каждом запуске только факт открытия и версию приложения, без постоянного идентификатора. Отправка статистики использования функций по умолчанию выключена. Данные о процессах и системе остаются на вашем компьютере.": {
+    "en": "On each launch, Task Manager sends only the fact that it was opened and the app version, with no persistent identifier. Feature usage statistics are off by default. Process and system data stay on your computer.",
+    "zh": "Task Manager 每次启动时只发送“已打开”这一事实和应用版本，不含持久标识符。功能使用统计默认关闭。进程和系统数据保留在你的电脑上。"
+  },
+  "Открыть настройки приватности": {
+    "en": "Open privacy settings",
+    "zh": "打开隐私设置"
+  },
+  "Закрыть уведомление о приватности": {
+    "en": "Dismiss privacy notice",
+    "zh": "关闭隐私通知"
+  },
+  "{name} · автор: {developer}": {
+    "en": "{name} · by {developer}",
+    "zh": "{name} · 作者：{developer}"
+  },
+  "Открытый код": {
+    "en": "Open source",
+    "zh": "开源"
+  },
+  "Стек": {
+    "en": "Stack",
+    "zh": "技术栈"
+  },
+  "Исходный код на GitHub": {
+    "en": "Source code on GitHub",
+    "zh": "GitHub 上的源代码"
+  },
+  "Проверка последней версии…": {
+    "en": "Checking for the latest version…",
+    "zh": "正在检查最新版本…"
+  },
+  "Не удалось проверить обновления": {
+    "en": "Couldn't check for updates",
+    "zh": "无法检查更新"
+  },
+  "Доступна версия {version}": {
+    "en": "Version {version} is available",
+    "zh": "有新版本 {version} 可用"
+  },
+  "У вас последняя стабильная версия": {
+    "en": "You have the latest stable version",
+    "zh": "你使用的是最新稳定版本"
+  },
+  "Сведения о версии приложения": {
+    "en": "App version information",
+    "zh": "应用版本信息"
+  },
+  "Открыть релиз": {
+    "en": "Open release",
+    "zh": "打开发布页"
+  },
+  "Повторить проверку обновлений": {
+    "en": "Check for updates again",
+    "zh": "重新检查更新"
+  },
+  "Пауза": {
+    "en": "Paused",
+    "zh": "已暂停"
+  },
+  "Онлайн · {seconds} с": {
+    "en": "Live · {seconds} s",
+    "zh": "实时 · {seconds} 秒"
+  },
+  "Возобновить обновление": {
+    "en": "Resume updates",
+    "zh": "恢复更新"
+  },
+  "Приостановить обновление": {
+    "en": "Pause updates",
+    "zh": "暂停更新"
+  },
+  "Открыть обзор в строке меню": {
+    "en": "Open menu bar overview",
+    "zh": "打开菜单栏概览"
+  },
+  "Обзор в строке меню": {
+    "en": "Menu Bar Overview",
+    "zh": "菜单栏概览"
+  },
+  "Меню Task Manager": {
+    "en": "Task Manager menu",
+    "zh": "Task Manager 菜单"
+  },
+  "Настройки…": {
+    "en": "Settings…",
+    "zh": "设置…"
+  },
+  "О Task Manager": {
+    "en": "About Task Manager",
+    "zh": "关于 Task Manager"
+  },
+  "Проверить обновления…": {
+    "en": "Check for Updates…",
+    "zh": "检查更新…"
+  },
+  "Выйти из Task Manager": {
+    "en": "Quit Task Manager",
+    "zh": "退出 Task Manager"
+  },
+  "Закрыть": {
+    "en": "Close",
+    "zh": "关闭"
+  },
+  "Стеклянные": {
+    "en": "Glassy",
+    "zh": "玻璃"
+  },
+  "Найти тему": {
+    "en": "Search themes",
+    "zh": "搜索主题"
+  },
+  "Найти тему…": {
+    "en": "Search themes…",
+    "zh": "搜索主题…"
+  },
+  "Подходящих тем нет.": {
+    "en": "No matching themes.",
+    "zh": "没有匹配的主题。"
+  },
+  "Тема: {name}": {
+    "en": "Theme: {name}",
+    "zh": "主题：{name}"
+  },
+  "Выбор темы": {
+    "en": "Choose a theme",
+    "zh": "选择主题"
+  },
+  "семейств": {
+    "en": "families",
+    "zh": "个进程族"
+  },
+  "процессов": {
+    "en": "processes",
+    "zh": "个进程"
+  },
+  "нет данных": {
+    "en": "no data",
+    "zh": "无数据"
+  },
+  "Обновление приостановлено": {
+    "en": "Updates paused",
+    "zh": "更新已暂停"
+  },
+  "Последнее чтение {age} с назад": {
+    "en": "Last read {age} s ago",
+    "zh": "上次读取于 {age} 秒前"
+  },
+  "Обзор системы в реальном времени": {
+    "en": "Real-time system overview",
+    "zh": "实时系统概览"
+  },
+  "Чтение данных компьютера…": {
+    "en": "Reading computer data…",
+    "zh": "正在读取电脑数据…"
+  },
+  "Открыть Task Manager": {
+    "en": "Open Task Manager",
+    "zh": "打开 Task Manager"
+  },
+  "Повторить": {
+    "en": "Retry",
+    "zh": "重试"
+  },
+  "ядер: {count}": {
+    "en": "cores: {count}",
+    "zh": "核心：{count}"
+  },
+  "Память": {
+    "en": "Memory",
+    "zh": "内存"
+  },
+  "занято {size}": {
+    "en": "{size} used",
+    "zh": "已用 {size}"
+  },
+  "Чтение…": {
+    "en": "Reading…",
+    "zh": "正在读取…"
+  },
+  "Недоступно": {
+    "en": "Unavailable",
+    "zh": "不可用"
+  },
+  "Подробности: {name}": {
+    "en": "Details: {name}",
+    "zh": "详情：{name}"
+  },
+  "Загрузка: {name}": {
+    "en": "Load: {name}",
+    "zh": "负载：{name}"
+  },
+  "Подробности: сеть": {
+    "en": "Details: network",
+    "zh": "详情：网络"
+  },
+  "Сеть": {
+    "en": "Network",
+    "zh": "网络"
+  },
+  "Что занимает место на диске": {
+    "en": "What's taking up disk space",
+    "zh": "磁盘空间占用情况"
+  },
+  "Свободно на диске": {
+    "en": "Free disk space",
+    "zh": "磁盘可用空间"
+  },
+  "из {size}": {
+    "en": "of {size}",
+    "zh": "共 {size}"
+  },
+  "Процессы с наибольшей загрузкой CPU": {
+    "en": "Top processes by CPU",
+    "zh": "CPU 占用最高的进程"
+  },
+  "CPU · ОЗУ": {
+    "en": "CPU · RAM",
+    "zh": "CPU · 内存"
+  },
+  "Подробности: {name}, PID {pid}": {
+    "en": "Details: {name}, PID {pid}",
+    "zh": "详情：{name}，PID {pid}"
+  },
+  "Процессы не получены": {
+    "en": "No processes received",
+    "zh": "未获取到进程"
+  },
+  "Сбор данных о процессах…": {
+    "en": "Collecting process data…",
+    "zh": "正在收集进程数据…"
+  },
+  "Нажмите, чтобы посмотреть подробности. Загрузка CPU процессом может превышать 100%.": {
+    "en": "Click to see details. A process's CPU load can exceed 100%.",
+    "zh": "点击查看详情。单个进程的 CPU 负载可能超过 100%。"
+  },
+  "Продолжить": {
+    "en": "Resume",
+    "zh": "继续"
+  },
+  "Длинный интервал снижает фоновую нагрузку. Паузу и возобновление можно включить на панели приложения.": {
+    "en": "A longer interval reduces background load. You can pause and resume updates from the app toolbar.",
+    "zh": "较长的间隔可降低后台负载。可以在应用工具栏中暂停和恢复更新。"
+  },
+  "Показания процессора, памяти, графики и сети всегда под рукой.": {
+    "en": "CPU, memory, GPU and network readings always at hand.",
+    "zh": "CPU、内存、GPU 和网络读数随时可见。"
+  },
+  "Работа продолжится в строке меню. Чтобы выйти полностью, выберите «Выйти из Task Manager».": {
+    "en": "Task Manager keeps running in the menu bar. To quit completely, choose “Quit Task Manager”.",
+    "zh": "Task Manager 将继续在菜单栏中运行。要完全退出，请选择“退出 Task Manager”。"
+  },
+  "Помощник с правами администратора показывает в карточках процессов открытые файлы и сетевые соединения служб других пользователей, например WindowServer. Он только читает: ничего не завершает, не приостанавливает и не меняет, и отвечает только вашей учётной записи. При установке и удалении macOS спросит пароль администратора.": {
+    "en": "A helper with administrator privileges shows open files and network connections of other users' services, such as WindowServer, in process cards. It is read-only: it never quits, suspends or changes anything, and it answers only your user account. macOS asks for an administrator password when you install or remove it.",
+    "zh": "具有管理员权限的助手会在进程卡片中显示其他用户服务（例如 WindowServer）打开的文件和网络连接。它只读取数据：不会结束、暂停或更改任何内容，并且只响应你的用户帐户。安装和移除时，macOS 会要求输入管理员密码。"
+  },
+  "Официальные сборки отправляют одно событие открытия при каждом запуске вместе с версией приложения. Это работает независимо от необязательной настройки ниже.": {
+    "en": "Official builds send one open event on each launch, together with the app version. This works independently of the optional setting below.",
+    "zh": "官方版本在每次启动时发送一次打开事件以及应用版本。这与下方的可选设置无关。"
+  },
+  "Постоянный идентификатор и показания системы не передаются. Это считает запуски, а не уникальных людей. Ретранслятор получает ваш IP-адрес для обработки запроса, но не пересылает его в Google Analytics и не хранит журналы запросов.": {
+    "en": "No persistent identifier or system readings are sent. This counts launches, not unique people. The relay receives your IP address to process the request, but does not forward it to Google Analytics and keeps no request logs.",
+    "zh": "不会发送持久标识符或系统读数。这里统计的是启动次数，而不是独立用户。中继服务器会收到你的 IP 地址以处理请求，但不会将其转发给 Google Analytics，也不保存请求日志。"
+  },
+  "По умолчанию выключено. Передаётся, какие разделы ресурсов, темы и несколько элементов управления вы используете, а также версия приложения и семейство операционной системы. Используется случайный идентификатор установки, который удаляется при выключении.": {
+    "en": "Off by default. Sends which resource sections, themes and a few controls you use, plus the app version and operating system family. Uses a random installation identifier that is deleted when you turn this off.",
+    "zh": "默认关闭。会发送你使用的资源分区、主题和少量控件，以及应用版本和操作系统类型。使用随机安装标识符，关闭此选项时会将其删除。"
+  },
+  "Никогда не передаются имена процессов, команды, текст поиска, номера портов, пути к файлам, а также показания процессора, памяти и GPU. Рекламные идентификаторы не используются. Мониторинг работает без подключения к интернету.": {
+    "en": "Process names, commands, search text, port numbers, file paths and CPU, memory and GPU readings are never sent. No advertising identifiers are used. Monitoring works without an internet connection.",
+    "zh": "绝不会发送进程名称、命令、搜索文本、端口号、文件路径以及 CPU、内存和 GPU 读数。不使用广告标识符。监控无需联网即可工作。"
+  },
+  "Раздел настроек": {
+    "en": "Settings section",
+    "zh": "设置分区"
+  },
+  "Общие": {
+    "en": "General",
+    "zh": "通用"
+  },
+  "Оформление": {
+    "en": "Appearance",
+    "zh": "外观"
+  },
+  "Приватность": {
+    "en": "Privacy",
+    "zh": "隐私"
+  },
+  "Настройте, как Task Manager следит за системой.": {
+    "en": "Choose how Task Manager monitors your system.",
+    "zh": "设置 Task Manager 监控系统的方式。"
+  },
+  "Мониторинг": {
+    "en": "Monitoring",
+    "zh": "监控"
+  },
+  "Интервал обновления": {
+    "en": "Refresh interval",
+    "zh": "刷新间隔"
+  },
+  "Действует для приложения и обзора в строке меню.": {
+    "en": "Applies to the app and the menu bar overview.",
+    "zh": "适用于应用和菜单栏概览。"
+  },
+  "Помощник в строке меню": {
+    "en": "Menu bar companion",
+    "zh": "菜单栏助手"
+  },
+  "Показывать значок в строке меню": {
+    "en": "Show icon in menu bar",
+    "zh": "在菜单栏中显示图标"
+  },
+  "Продолжать работу после закрытия окна": {
+    "en": "Keep running after the window is closed",
+    "zh": "关闭窗口后继续运行"
+  },
+  "Доступ к системным процессам": {
+    "en": "Access to system processes",
+    "zh": "系统进程访问"
+  },
+  "Состояние неизвестно.": {
+    "en": "Status unknown.",
+    "zh": "状态未知。"
+  },
+  "Установлен и работает.": {
+    "en": "Installed and running.",
+    "zh": "已安装并正在运行。"
+  },
+  "Установлен от старой версии Task Manager: переустановите.": {
+    "en": "Installed by an older version of Task Manager: reinstall it.",
+    "zh": "由旧版 Task Manager 安装：请重新安装。"
+  },
+  "Установлен, но не отвечает.": {
+    "en": "Installed, but not responding.",
+    "zh": "已安装，但没有响应。"
+  },
+  "Не установлен.": {
+    "en": "Not installed.",
+    "zh": "未安装。"
+  },
+  "Переустановить": {
+    "en": "Reinstall",
+    "zh": "重新安装"
+  },
+  "Установить": {
+    "en": "Install",
+    "zh": "安装"
+  },
+  "Удалить": {
+    "en": "Remove",
+    "zh": "移除"
+  },
+  "Данные о вашей системе остаются на вашем компьютере.": {
+    "en": "Data about your system stays on your computer.",
+    "zh": "有关你系统的数据保留在你的电脑上。"
+  },
+  "Простой счётчик запусков": {
+    "en": "Simple launch counter",
+    "zh": "简单启动计数"
+  },
+  "В этой сборке аналитика не подключена. События не отправляются.": {
+    "en": "Analytics is not configured in this build. No events are sent.",
+    "zh": "此版本未接入分析功能。不会发送任何事件。"
+  },
+  "Помочь улучшить Task Manager": {
+    "en": "Help improve Task Manager",
+    "zh": "帮助改进 Task Manager"
+  },
+  "Делиться статистикой использования": {
+    "en": "Share usage statistics",
+    "zh": "共享使用统计"
+  },
+  "Прочитать уведомление о приватности": {
+    "en": "Read the privacy notice",
+    "zh": "阅读隐私声明"
+  },
+  "Все темы Task Manager, во всех окнах.": {
+    "en": "All Task Manager themes, in every window.",
+    "zh": "所有 Task Manager 主题，应用于所有窗口。"
+  },
+  "Загрузка настроек…": {
+    "en": "Loading settings…",
+    "zh": "正在加载设置…"
+  },
+  "Сохранение изменений…": {
+    "en": "Saving changes…",
+    "zh": "正在保存更改…"
+  },
+  "Изменения сохраняются автоматически.": {
+    "en": "Changes are saved automatically.",
+    "zh": "更改会自动保存。"
+  },
+  "{seconds} с": {
+    "en": "{seconds} s",
+    "zh": "{seconds} 秒"
+  },
+  "Выбрать {name}": {
+    "en": "Select {name}",
+    "zh": "选择 {name}"
+  },
+  "Показать в Finder": {
+    "en": "Show in Finder",
+    "zh": "在 Finder 中显示"
+  },
+  "Показать {name} в Finder": {
+    "en": "Show {name} in Finder",
+    "zh": "在 Finder 中显示 {name}"
+  },
+  "Программа Apple": {
+    "en": "Apple app",
+    "zh": "Apple 应用"
+  },
+  "Сейчас запущена: сначала закройте её": {
+    "en": "Currently running: quit it first",
+    "zh": "正在运行：请先退出"
+  },
+  "Сортировка программ": {
+    "en": "Sort apps",
+    "zh": "应用排序"
+  },
+  "Сначала давно не открывавшиеся": {
+    "en": "Least recently opened first",
+    "zh": "最久未打开的优先"
+  },
+  "Сначала самые большие": {
+    "en": "Largest first",
+    "zh": "最大的优先"
+  },
+  "По названию": {
+    "en": "By name",
+    "zh": "按名称"
+  },
+  "Не открывались больше 3 месяцев": {
+    "en": "Not opened for over 3 months",
+    "zh": "超过 3 个月未打开"
+  },
+  "{n} программа|{n} программы|{n} программ": {
+    "en": "{n} app|{n} apps",
+    "zh": "{n} 个应用"
+  },
+  "Считаю размеры программ…": {
+    "en": "Calculating app sizes…",
+    "zh": "正在计算应用大小…"
+  },
+  "Запущена": {
+    "en": "Running",
+    "zh": "正在运行"
+  },
+  "Данные {size}": {
+    "en": "Data {size}",
+    "zh": "数据 {size}"
+  },
+  "открыта {ago}": {
+    "en": "opened {ago}",
+    "zh": "上次打开：{ago}"
+  },
+  "не открывалась": {
+    "en": "never opened",
+    "zh": "从未打开"
+  },
+  "совпадение по названию": {
+    "en": "name match",
+    "zh": "按名称匹配"
+  },
+  "Крупные файлы": {
+    "en": "Large files",
+    "zh": "大文件"
+  },
+  "Давно не открывались": {
+    "en": "Not opened recently",
+    "zh": "长期未打开"
+  },
+  "Программы": {
+    "en": "Apps",
+    "zh": "应用"
+  },
+  "Папки": {
+    "en": "Folders",
+    "zh": "文件夹"
+  },
+  "Кэши и мусор": {
+    "en": "Caches and junk",
+    "zh": "缓存和垃圾"
+  },
+  "от 10 МБ": {
+    "en": "10 MB and up",
+    "zh": "10 MB 以上"
+  },
+  "от 100 МБ": {
+    "en": "100 MB and up",
+    "zh": "100 MB 以上"
+  },
+  "от 500 МБ": {
+    "en": "500 MB and up",
+    "zh": "500 MB 以上"
+  },
+  "от 1 ГБ": {
+    "en": "1 GB and up",
+    "zh": "1 GB 以上"
+  },
+  "больше 3 месяцев": {
+    "en": "over 3 months",
+    "zh": "超过 3 个月"
+  },
+  "больше полугода": {
+    "en": "over 6 months",
+    "zh": "超过半年"
+  },
+  "больше года": {
+    "en": "over a year",
+    "zh": "超过 1 年"
+  },
+  "больше 2 лет": {
+    "en": "over 2 years",
+    "zh": "超过 2 年"
+  },
+  "Место на диске": {
+    "en": "Disk space",
+    "zh": "磁盘空间"
+  },
+  "Крупные и забытые файлы, программы и кэши. Выберите лишнее и переместите в корзину или удалите навсегда.": {
+    "en": "Large and forgotten files, apps and caches. Select what you don't need and move it to the Trash or delete it permanently.",
+    "zh": "大文件、被遗忘的文件、应用和缓存。选择不需要的内容，移到废纸篓或永久删除。"
+  },
+  "свободно из {size}": {
+    "en": "free of {size}",
+    "zh": "可用，共 {size}"
+  },
+  "домашняя папка {size}": {
+    "en": "home folder {size}",
+    "zh": "主文件夹 {size}"
+  },
+  "Сканирую домашнюю папку целиком: {count} файлов, {size}": {
+    "en": "Scanning the whole home folder: {count} files, {size}",
+    "zh": "正在扫描整个主文件夹：{count} 个文件，{size}"
+  },
+  "Перечитываю изменённые папки: {count}": {
+    "en": "Rereading changed folders: {count}",
+    "zh": "正在重新读取已更改的文件夹：{count}"
+  },
+  "Узнаю у macOS, что изменилось с прошлого раза": {
+    "en": "Asking macOS what changed since last time",
+    "zh": "正在向 macOS 查询自上次以来的更改"
+  },
+  "Открываю сохранённый анализ": {
+    "en": "Opening saved analysis",
+    "zh": "正在打开已保存的分析"
+  },
+  "Данные на {date}": {
+    "en": "Data as of {date}",
+    "zh": "数据时间：{date}"
+  },
+  ", дообновлено {count} изменённых папок": {
+    "en": ", {count} changed folders updated",
+    "zh": "，已更新 {count} 个已更改的文件夹"
+  },
+  ", изменений с прошлого раза нет": {
+    "en": ", no changes since last time",
+    "zh": "，自上次以来没有更改"
+  },
+  ". Яркая часть полосы: домашняя папка, бледная: система и остальное.": {
+    "en": ". Bright part of the bar: home folder; pale part: system and everything else.",
+    "zh": "。进度条亮色部分：主文件夹；浅色部分：系统及其他。"
+  },
+  "Домашняя папка ещё не просканирована.": {
+    "en": "The home folder hasn't been scanned yet.",
+    "zh": "尚未扫描主文件夹。"
+  },
+  "Корзина: {size}": {
+    "en": "Trash: {size}",
+    "zh": "废纸篓：{size}"
+  },
+  "размер скрыт macOS": {
+    "en": "size hidden by macOS",
+    "zh": "大小被 macOS 隐藏"
+  },
+  "Очистить корзину": {
+    "en": "Empty Trash",
+    "zh": "清倒废纸篓"
+  },
+  "Остановить": {
+    "en": "Stop",
+    "zh": "停止"
+  },
+  "Перечитать только папки, изменённые с прошлого раза": {
+    "en": "Reread only folders changed since last time",
+    "zh": "仅重新读取自上次以来更改过的文件夹"
+  },
+  "Обновить": {
+    "en": "Refresh",
+    "zh": "刷新"
+  },
+  "Пройти всю домашнюю папку заново, около минуты": {
+    "en": "Scan the whole home folder again, takes about a minute",
+    "zh": "重新扫描整个主文件夹，约需一分钟"
+  },
+  "Сканировать заново": {
+    "en": "Rescan",
+    "zh": "重新扫描"
+  },
+  "Поиск по имени и пути": {
+    "en": "Search by name and path",
+    "zh": "按名称和路径搜索"
+  },
+  "Ищу, что занимает место. Первое сканирование большой домашней папки занимает около минуты, дальше результат сохраняется и дообновляется за секунды.": {
+    "en": "Finding what takes up space. The first scan of a large home folder takes about a minute; after that the result is saved and updated in seconds.",
+    "zh": "正在查找占用空间的内容。首次扫描较大的主文件夹约需一分钟，之后结果会被保存，并在几秒内完成更新。"
+  },
+  "macOS может спросить доступ к папкам «Документы», «Рабочий стол» и «Загрузки»: разрешите, иначе их файлы не попадут в список.": {
+    "en": "macOS may ask for access to the Documents, Desktop and Downloads folders: allow it, otherwise their files won't appear in the list.",
+    "zh": "macOS 可能会请求访问“文稿”、“桌面”和“下载”文件夹：请允许，否则其中的文件不会出现在列表中。"
+  },
+  "Сканирование ещё не запускалось.": {
+    "en": "No scan has been run yet.",
+    "zh": "尚未运行扫描。"
+  },
+  "Сканировать": {
+    "en": "Scan",
+    "zh": "扫描"
+  },
+  "Выбрать все в списке": {
+    "en": "Select all in list",
+    "zh": "全选列表"
+  },
+  "Сколько не открывались": {
+    "en": "Not opened for",
+    "zh": "未打开时长"
+  },
+  "Минимальный размер": {
+    "en": "Minimum size",
+    "zh": "最小大小"
+  },
+  "{n} файл|{n} файла|{n} файлов": {
+    "en": "{n} file|{n} files",
+    "zh": "{n} 个文件"
+  },
+  " · показаны первые {count}": {
+    "en": " · showing first {count}",
+    "zh": " · 显示前 {count} 个"
+  },
+  "Нет больших файлов, которые давно не открывались.": {
+    "en": "No large files that haven't been opened for a long time.",
+    "zh": "没有长期未打开的大文件。"
+  },
+  "Ничего не найдено.": {
+    "en": "Nothing found.",
+    "zh": "未找到任何内容。"
+  },
+  "открыт {ago}": {
+    "en": "opened {ago}",
+    "zh": "上次打开：{ago}"
+  },
+  "изменён {ago}": {
+    "en": "modified {ago}",
+    "zh": "修改于 {ago}"
+  },
+  "Наверх": {
+    "en": "Up",
+    "zh": "上一级"
+  },
+  "Домашняя папка": {
+    "en": "Home folder",
+    "zh": "主文件夹"
+  },
+  "Мелкие файлы и папки": {
+    "en": "Small files and folders",
+    "zh": "小文件和文件夹"
+  },
+  "Кэшей и папок сборки заметного размера не нашлось.": {
+    "en": "No caches or build folders of noticeable size found.",
+    "zh": "未发现体积较大的缓存或构建文件夹。"
+  },
+  "Выбрать всё: {category}": {
+    "en": "Select all: {category}",
+    "zh": "全选：{category}"
+  },
+  "Удалено навсегда: {count}, {size}.": {
+    "en": "Permanently deleted: {count}, {size}.",
+    "zh": "已永久删除：{count} 项，{size}。"
+  },
+  "Перемещено в корзину: {count}, {size}.": {
+    "en": "Moved to Trash: {count}, {size}.",
+    "zh": "已移到废纸篓：{count} 项，{size}。"
+  },
+  " Место освободится после очистки корзины.": {
+    "en": " Space will be freed after you empty the Trash.",
+    "zh": "清倒废纸篓后才会释放空间。"
+  },
+  "И ещё {count} ошибок.": {
+    "en": "And {count} more errors.",
+    "zh": "另有 {count} 个错误。"
+  },
+  "Выбрано: {count} · {size}": {
+    "en": "Selected: {count} · {size}",
+    "zh": "已选择：{count} · {size}"
+  },
+  "Ничего не выбрано": {
+    "en": "Nothing selected",
+    "zh": "未选择任何内容"
+  },
+  "Снять выбор": {
+    "en": "Deselect all",
+    "zh": "取消选择"
+  },
+  "Программы удаляются только через корзину": {
+    "en": "Apps can only be removed via the Trash",
+    "zh": "应用只能通过废纸篓删除"
+  },
+  "Удалить навсегда": {
+    "en": "Delete permanently",
+    "zh": "永久删除"
+  },
+  "В корзину": {
+    "en": "Move to Trash",
+    "zh": "移到废纸篓"
+  },
+  "Удалить навсегда {count} шт.?": {
+    "en": "Permanently delete {count} items?",
+    "zh": "永久删除 {count} 项？"
+  },
+  "Переместить в корзину {count} шт.?": {
+    "en": "Move {count} items to the Trash?",
+    "zh": "将 {count} 项移到废纸篓？"
+  },
+  "Файлы будут стёрты сразу, восстановить их не получится.": {
+    "en": "The files will be erased immediately and can't be recovered.",
+    "zh": "文件将被立即抹掉，且无法恢复。"
+  },
+  "Их можно вернуть из корзины, пока она не очищена. Место освободится после очистки корзины.": {
+    "en": "You can restore them from the Trash until it's emptied. Space will be freed after you empty the Trash.",
+    "zh": "在清倒废纸篓之前可以将其恢复。清倒废纸篓后才会释放空间。"
+  },
+  "и ещё {count}": {
+    "en": "and {count} more",
+    "zh": "以及另外 {count} 项"
+  },
+  "Отмена": {
+    "en": "Cancel",
+    "zh": "取消"
+  }
+}

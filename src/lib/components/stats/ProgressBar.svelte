@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Progress } from "$lib/components/ui/progress/index.js";
+  import { t } from "$lib/i18n";
   export let label: string;
   export let value: number;
   export let labelWidth = "2.5rem";
@@ -15,7 +16,7 @@
     class="h-1.5 min-w-3"
     value={Math.max(0, Math.min(100, Number.isFinite(value) ? value : 0))}
     style={`--primary:var(--${color})`}
-    aria-label={`${label}: использование`}
+    aria-label={t("{label}: использование", { label })}
   /><span class="shrink-0 text-right tabular-nums" style:width={valueWidth}
     >{Number.isFinite(value) ? Math.round(value) : 0}%</span
   >

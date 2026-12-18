@@ -51,6 +51,7 @@ fn merge(config: &mut Value, patch: &Value) {
                 "refreshRate" => value.as_u64().is_some_and(|n| (1000..=30000).contains(&n)),
                 "menuBarEnabled" | "keepRunning" | "usageAnalytics" => value.is_boolean(),
                 "processView" => matches!(value.as_str(), Some("flat" | "tree")),
+                "language" => matches!(value.as_str(), Some("system" | "ru" | "en" | "zh")),
                 "defaultStatusFilter" => matches!(
                     value.as_str(),
                     Some("all" | "running" | "sleeping" | "idle" | "unknown")
@@ -65,27 +66,30 @@ fn merge(config: &mut Value, patch: &Value) {
     config["appearance"]["columnVisibility"]["name"] = Value::Bool(true);
 }
 fn persist(path: &Path, config: &Value) -> Result<(), String> {
-    let parent = path.parent().ok_or("Папка настроек недоступна")?;
-    fs::create_dir_all(parent).map_err(|e| format!("Не удалось создать папку настроек: {e}"))?;
+    let parent = path
+        .parent()
+        .ok_or_else(|| crate::tr!("Папка настроек недоступна"))?;
+    fs::create_dir_all(parent)
+        .map_err(|e| crate::tr!("Не удалось создать папку настроек: {e}", e = e))?;
     let temporary = path.with_extension("json.tmp");
     fs::write(
         &temporary,
         serde_json::to_vec_pretty(config).map_err(|e| e.to_string())?,
     )
-    .map_err(|e| format!("Не удалось сохранить настройки: {e}"))?;
+    .map_err(|e| crate::tr!("Не удалось сохранить настройки: {e}", e = e))?;
     fs::rename(&temporary, path).map_err(|e| {
         let _ = fs::remove_file(&temporary);
-        format!("Не удалось заменить настройки: {e}")
+        crate::tr!("Не удалось заменить настройки: {e}", e = e)
     })
 }
 fn load(path: &Path, legacy: Option<&Value>) -> Result<Option<Value>, String> {
     let existing = match fs::read(path) {
         Ok(bytes) => Some(
             serde_json::from_slice::<Value>(&bytes)
-                .map_err(|e| format!("Не удалось прочитать настройки: {e}"))?,
+                .map_err(|e| crate::tr!("Не удалось прочитать настройки: {e}", e = e))?,
         ),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => return Err(format!("Не удалось прочитать настройки: {e}")),
+        Err(e) => return Err(crate::tr!("Не удалось прочитать настройки: {e}", e = e)),
     };
     let Some(source) = existing.as_ref().or(legacy) else {
         return Ok(None);
@@ -114,6 +118,10 @@ pub async fn read_preferences(
                 .map_err(|e| e.to_string())?
                 .join("settings.json");
             if let Some(config) = load(&path, if migrate { legacy.as_ref() } else { None })? {
+                crate::i18n::apply(
+                    &app,
+                    config["behavior"]["language"].as_str().unwrap_or("system"),
+                );
                 state.config = config;
                 state.ready = true;
                 state.revision += 1;
@@ -140,7 +148,9 @@ pub async fn update_preferences(app: AppHandle, patch: Value) -> Result<Snapshot
         let service = app.state::<Preferences>();
         let mut state = service.0.lock().map_err(|e| e.to_string())?;
         if !state.ready {
-            return Err("Настройки ещё загружаются. Повторите чуть позже.".into());
+            return Err(crate::tr!(
+                "Настройки ещё загружаются. Повторите чуть позже."
+            ));
         }
         let mut next = state.config.clone();
         merge(&mut next, &patch);
@@ -160,6 +170,10 @@ pub async fn update_preferences(app: AppHandle, patch: Value) -> Result<Snapshot
                 persist(&path, &state.config).map_err(|rollback| format!("{error}. {rollback}"))?;
                 return Err(error);
             }
+            crate::i18n::apply(
+                &app,
+                next["behavior"]["language"].as_str().unwrap_or("system"),
+            );
             state.config = next;
             state.revision += 1;
             app.emit("preferences-change", state.clone())

@@ -109,7 +109,7 @@ impl LimitsConfig {
                 .flatten()
             {
                 if !value.is_finite() || !(1.0..=100.0).contains(&value) {
-                    return Err("Лимит должен быть от 1 до 100%".into());
+                    return Err(crate::tr!("Лимит должен быть от 1 до 100%"));
                 }
             }
         }
@@ -332,10 +332,20 @@ impl Limiter {
             status.mem_over = status.mem_limit_bytes.is_some_and(|l| group.memory > l);
             status.gpu_over = matches!((gpu_pct, rule.gpu_pct), (Some(g), Some(l)) if g > l);
             if status.mem_over {
-                notify_once(state, "mem", &group.label, "превысила лимит памяти");
+                notify_once(
+                    state,
+                    "mem",
+                    &group.label,
+                    &crate::tr!("превысила лимит памяти"),
+                );
             }
             if status.gpu_over {
-                notify_once(state, "gpu", &group.label, "превысила лимит видеокарты");
+                notify_once(
+                    state,
+                    "gpu",
+                    &group.label,
+                    &crate::tr!("превысила лимит видеокарты"),
+                );
             }
             statuses.insert(group.key.clone(), status);
         }

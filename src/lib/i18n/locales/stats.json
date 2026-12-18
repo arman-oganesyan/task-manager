@@ -1,0 +1,942 @@
+{
+  "нет данных": {
+    "en": "no data",
+    "zh": "无数据"
+  },
+  "Процессор": {
+    "en": "CPU",
+    "zh": "CPU"
+  },
+  "Средняя загрузка": {
+    "en": "Average load",
+    "zh": "平均负载"
+  },
+  "занято ≈ {busy} из {total}": {
+    "en": "busy ≈ {busy} of {total}",
+    "zh": "占用 ≈ {busy}，共 {total}"
+  },
+  "Ядра процессора. Стрелки переключают ядро.": {
+    "en": "CPU cores. Arrow keys switch cores.",
+    "zh": "处理器核心。方向键切换核心。"
+  },
+  "Ядро {index}, {value}": {
+    "en": "Core {index}, {value}",
+    "zh": "核心 {index}，{value}"
+  },
+  "Ядро {index} · {value}": {
+    "en": "Core {index} · {value}",
+    "zh": "核心 {index} · {value}"
+  },
+  "Нет данных по ядрам.": {
+    "en": "No per-core data.",
+    "zh": "没有各核心的数据。"
+  },
+  "Загрузка процессора": {
+    "en": "CPU load",
+    "zh": "CPU 负载"
+  },
+  "Память": {
+    "en": "Memory",
+    "zh": "内存"
+  },
+  "занято из {total}": {
+    "en": "used of {total}",
+    "zh": "已用，共 {total}"
+  },
+  "занято из неизвестного объёма": {
+    "en": "used of unknown total",
+    "zh": "已用，总量未知"
+  },
+  "Свободно": {
+    "en": "Free",
+    "zh": "可用"
+  },
+  "Недоступно": {
+    "en": "Unavailable",
+    "zh": "不可用"
+  },
+  "Загрузка": {
+    "en": "Load",
+    "zh": "负载"
+  },
+  "Загрузка памяти": {
+    "en": "Memory load",
+    "zh": "内存负载"
+  },
+  "Сеть": {
+    "en": "Network",
+    "zh": "网络"
+  },
+  "/с": {
+    "en": "/s",
+    "zh": "/秒"
+  },
+  "↓ Получено": {
+    "en": "↓ Received",
+    "zh": "↓ 接收"
+  },
+  "↑ Отправлено": {
+    "en": "↑ Sent",
+    "zh": "↑ 发送"
+  },
+  "Приём и отправка по сети": {
+    "en": "Network receive and send",
+    "zh": "网络接收与发送"
+  },
+  "Система": {
+    "en": "System",
+    "zh": "系统"
+  },
+  "Время работы": {
+    "en": "Uptime",
+    "zh": "运行时间"
+  },
+  "Средняя нагрузка системы за 1, 5 и 15 минут. Это не проценты загрузки CPU.": {
+    "en": "System load average over 1, 5 and 15 minutes. This is not CPU usage in percent.",
+    "zh": "过去 1、5 和 15 分钟的系统平均负载。这不是 CPU 使用率百分比。"
+  },
+  "Средняя нагрузка": {
+    "en": "Load average",
+    "zh": "平均负载"
+  },
+  "{n} мин": {
+    "en": "{n} min",
+    "zh": "{n} 分钟"
+  },
+  "В Windows не предоставляется.": {
+    "en": "Not provided on Windows.",
+    "zh": "Windows 不提供此数据。"
+  },
+  "Недоступно в этой системе.": {
+    "en": "Unavailable on this system.",
+    "zh": "此系统不提供此数据。"
+  },
+  "Процессор {value}%": {
+    "en": "CPU {value}%",
+    "zh": "CPU {value}%"
+  },
+  "Память {used} из {total}": {
+    "en": "Memory {used} of {total}",
+    "zh": "内存 {used} / {total}"
+  },
+  "Видеокарта {value}%": {
+    "en": "GPU {value}%",
+    "zh": "GPU {value}%"
+  },
+  "Диск свободно {free}": {
+    "en": "Disk free {free}",
+    "zh": "磁盘可用 {free}"
+  },
+  "ресурсы": {
+    "en": "resources",
+    "zh": "资源"
+  },
+  "Ресурсы": {
+    "en": "Resources",
+    "zh": "资源"
+  },
+  "Ресурсы системы": {
+    "en": "System resources",
+    "zh": "系统资源"
+  },
+  "Кто занимает процессор": {
+    "en": "What is using the CPU",
+    "zh": "谁在占用处理器"
+  },
+  "Диск": {
+    "en": "Disk",
+    "zh": "磁盘"
+  },
+  "Что занимает место на диске": {
+    "en": "What's taking up disk space",
+    "zh": "磁盘空间占用情况"
+  },
+  "свободно из {total}": {
+    "en": "free of {total}",
+    "zh": "可用，共 {total}"
+  },
+  "свободно из неизвестного объёма": {
+    "en": "free of unknown total",
+    "zh": "可用，总量未知"
+  },
+  "Занято": {
+    "en": "Used",
+    "zh": "已用"
+  },
+  "Занятая ёмкость диска": {
+    "en": "Used disk capacity",
+    "zh": "已用磁盘容量"
+  },
+  "занято {percent}%; свободно {free}": {
+    "en": "{percent}% used; {free} free",
+    "zh": "已用 {percent}%；可用 {free}"
+  },
+  "занято {value}": {
+    "en": "used {value}",
+    "zh": "已用 {value}"
+  },
+  "свободно {percent}%": {
+    "en": "free {percent}%",
+    "zh": "可用 {percent}%"
+  },
+  "Температура": {
+    "en": "Temperature",
+    "zh": "温度"
+  },
+  "Датчики контроллера SMC. Показано самое горячее место и среднее по датчикам узла.": {
+    "en": "SMC controller sensors. Shows the hottest spot and the average across each component's sensors.",
+    "zh": "SMC 控制器传感器。显示最热点以及各部件传感器的平均值。"
+  },
+  "Мониторинг на паузе.": {
+    "en": "Monitoring is paused.",
+    "zh": "监控已暂停。"
+  },
+  "Читаю датчики…": {
+    "en": "Reading sensors…",
+    "zh": "正在读取传感器…"
+  },
+  "Этот Mac не отдаёт таких датчиков.": {
+    "en": "This Mac does not report such sensors.",
+    "zh": "这台 Mac 不提供此类传感器。"
+  },
+  "среднее {value}": {
+    "en": "average {value}",
+    "zh": "平均 {value}"
+  },
+  "Ключ SMC {key}": {
+    "en": "SMC key {key}",
+    "zh": "SMC 键 {key}"
+  },
+  "Датчиков: {count}. Обновлено в {time}. Apple не документирует датчики, поэтому узлы определены по названиям ключей.": {
+    "en": "Sensors: {count}. Updated at {time}. Apple does not document the sensors, so components are identified by key names.",
+    "zh": "传感器：{count} 个。更新于 {time}。Apple 未公开传感器文档，因此按键名识别部件。"
+  },
+  "Видеокарта": {
+    "en": "GPU",
+    "zh": "GPU"
+  },
+  "Графический адаптер": {
+    "en": "Graphics adapter",
+    "zh": "图形适配器"
+  },
+  " · графических ядер: {count}": {
+    "en": " · GPU cores: {count}",
+    "zh": " · 图形核心：{count}"
+  },
+  "Загрузка GPU": {
+    "en": "GPU load",
+    "zh": "GPU 负载"
+  },
+  "Общая память занята": {
+    "en": "Shared memory used",
+    "zh": "已用共享内存"
+  },
+  "Память GPU занята": {
+    "en": "GPU memory used",
+    "zh": "已用 GPU 内存"
+  },
+  "Объём памяти GPU": {
+    "en": "GPU memory size",
+    "zh": "GPU 内存容量"
+  },
+  "Использует системную память": {
+    "en": "Uses system memory",
+    "zh": "使用系统内存"
+  },
+  "Мощность": {
+    "en": "Power",
+    "zh": "功率"
+  },
+  "{value} Вт": {
+    "en": "{value} W",
+    "zh": "{value} W"
+  },
+  "Частота ядра": {
+    "en": "Core clock",
+    "zh": "核心频率"
+  },
+  "{value} МГц": {
+    "en": "{value} MHz",
+    "zh": "{value} MHz"
+  },
+  "{name}: загрузка": {
+    "en": "{name}: load",
+    "zh": "{name}：负载"
+  },
+  "О показаниях": {
+    "en": "About these readings",
+    "zh": "关于这些读数"
+  },
+  "Общая память GPU является частью системной памяти, а не отдельной видеопамятью.": {
+    "en": "Shared GPU memory is part of system memory, not separate video memory.",
+    "zh": "GPU 共享内存是系统内存的一部分，而不是独立显存。"
+  },
+  "Недоступные счётчики не показываются как ноль. Поддержка зависит от GPU и его драйвера.": {
+    "en": "Unavailable counters are not shown as zero. Support depends on the GPU and its driver.",
+    "zh": "不可用的计数器不会显示为零。支持情况取决于 GPU 及其驱动程序。"
+  },
+  "Обновление приостановлено в обоих окнах.": {
+    "en": "Updates are paused in both windows.",
+    "zh": "两个窗口中的更新均已暂停。"
+  },
+  "История охватывает последние две минуты и хранится в памяти.": {
+    "en": "History covers the last two minutes and is kept in memory.",
+    "zh": "历史记录涵盖最近两分钟，保存在内存中。"
+  },
+  "Показания GPU недоступны": {
+    "en": "GPU readings unavailable",
+    "zh": "GPU 读数不可用"
+  },
+  "Task Manager читает данные графических драйверов macOS, NVIDIA NVML и счётчики драйвера AMD в Linux. Для других адаптеров может быть доступен только список устройств. Повышенные права и дополнительный агент мониторинга не требуются.": {
+    "en": "Task Manager reads data from macOS graphics drivers, NVIDIA NVML and AMD driver counters on Linux. For other adapters only the device list may be available. No elevated privileges or extra monitoring agent are required.",
+    "zh": "Task Manager 读取 macOS 图形驱动、NVIDIA NVML 以及 Linux 上 AMD 驱动计数器的数据。其他适配器可能只提供设备列表。无需提升权限，也无需额外的监控代理。"
+  },
+  "Поддерживаемый GPU не найден": {
+    "en": "No supported GPU found",
+    "zh": "未找到受支持的 GPU"
+  },
+  "Занятая память GPU. Общая память является частью системной памяти.": {
+    "en": "GPU memory in use. Shared memory is part of system memory.",
+    "zh": "已用 GPU 内存。共享内存是系统内存的一部分。"
+  },
+  "Общая": {
+    "en": "Shared",
+    "zh": "共享"
+  },
+  "Набор счётчиков зависит от драйвера": {
+    "en": "Available counters depend on the driver",
+    "zh": "可用计数器取决于驱动程序"
+  },
+  "Получено": {
+    "en": "Received",
+    "zh": "接收"
+  },
+  "Отправлено": {
+    "en": "Sent",
+    "zh": "发送"
+  },
+  "Собираю историю": {
+    "en": "Collecting history",
+    "zh": "正在收集历史记录"
+  },
+  "Пауза": {
+    "en": "Paused",
+    "zh": "已暂停"
+  },
+  "Нет новых данных": {
+    "en": "No new data",
+    "zh": "没有新数据"
+  },
+  "Драйвер не отдаёт счётчик": {
+    "en": "The driver does not report this counter",
+    "zh": "驱动程序不提供此计数器"
+  },
+  "Собираю историю…": {
+    "en": "Collecting history…",
+    "zh": "正在收集历史记录…"
+  },
+  "2 мин · 0-{max}/с": {
+    "en": "2 min · 0-{max}/s",
+    "zh": "2 分钟 · 0-{max}/秒"
+  },
+  "2 мин · 0-100%": {
+    "en": "2 min · 0-100%",
+    "zh": "2 分钟 · 0-100%"
+  },
+  "{label}: история за 2 минуты. Стрелки влево и вправо листают замеры.": {
+    "en": "{label}: 2-minute history. Left and right arrow keys step through samples.",
+    "zh": "{label}：最近 2 分钟的历史记录。左右方向键可逐个查看采样。"
+  },
+  "{label}: {caption}. История хранится только в памяти; паузы и пропуски остаются разрывами.": {
+    "en": "{label}: {caption}. History is kept in memory only; pauses and gaps stay as breaks.",
+    "zh": "{label}：{caption}。历史记录仅保存在内存中；暂停和缺失会显示为断开。"
+  },
+  "Что сейчас загружает процессор": {
+    "en": "What is loading the CPU now",
+    "zh": "当前占用处理器的进程"
+  },
+  "Что занимает память": {
+    "en": "What is using memory",
+    "zh": "占用内存的进程"
+  },
+  "Что сейчас загружает видеокарту": {
+    "en": "What is loading the GPU now",
+    "zh": "当前占用显卡的进程"
+  },
+  "Что сейчас использует сеть": {
+    "en": "What is using the network now",
+    "zh": "当前使用网络的进程"
+  },
+  "100% означает одно полностью занятое ядро.": {
+    "en": "100% means one fully busy core.",
+    "zh": "100% 表示一个核心被完全占用。"
+  },
+  "Физическая память каждого процесса.": {
+    "en": "Physical memory of each process.",
+    "zh": "每个进程占用的物理内存。"
+  },
+  "Доля времени, которое видеокарта работала на процесс.": {
+    "en": "Share of time the GPU spent working for the process.",
+    "zh": "显卡为该进程工作的时间占比。"
+  },
+  "Скорость обмена с интернетом и локальной сетью по процессам. Обмен программ между собой внутри компьютера сюда не входит.": {
+    "en": "Internet and local network traffic rate per process. Traffic between programs inside this computer is not included.",
+    "zh": "各进程与互联网及局域网的数据传输速率。不包括计算机内部程序之间的数据交换。"
+  },
+  "{value}/с": {
+    "en": "{value}/s",
+    "zh": "{value}/秒"
+  },
+  "Нажмите, чтобы посмотреть, что делает процесс": {
+    "en": "Click to see what the process is doing",
+    "zh": "点击查看该进程正在做什么"
+  },
+  "Процесс {name}": {
+    "en": "Process {name}",
+    "zh": "进程 {name}"
+  },
+  "{value} на момент клика": {
+    "en": "{value} at the time of click",
+    "zh": "点击时为 {value}"
+  },
+  "Не удалось получить список: {error}": {
+    "en": "Could not get the list: {error}",
+    "zh": "无法获取列表：{error}"
+  },
+  "Замеряю…": {
+    "en": "Measuring…",
+    "zh": "正在测量…"
+  },
+  "Сейчас этот ресурс почти никто не использует.": {
+    "en": "Almost nothing is using this resource right now.",
+    "zh": "目前几乎没有进程使用此资源。"
+  },
+  "Транзит: VPN и прокси": {
+    "en": "Transit: VPN and proxies",
+    "zh": "中转：VPN 和代理"
+  },
+  "Здесь трафик других программ, который идёт через VPN. Он уже учтён в строках этих программ выше, поэтому в общий список не входит.": {
+    "en": "This is traffic from other programs routed through the VPN. It is already counted in those programs' rows above, so it is not part of the main list.",
+    "zh": "这里是经由 VPN 传输的其他程序的流量。它已计入上方这些程序的行中，因此不包含在主列表里。"
+  },
+  "Пауза: список не обновляется.": {
+    "en": "Paused: the list is not updating.",
+    "zh": "已暂停：列表不再更新。"
+  },
+  "Обновлено в {time}. Нажмите на процесс, чтобы узнать, что он делает.": {
+    "en": "Updated at {time}. Click a process to see what it is doing.",
+    "zh": "更新于 {time}。点击进程可查看它正在做什么。"
+  },
+  "Подробности о CPU": {
+    "en": "CPU details",
+    "zh": "CPU 详情"
+  },
+  "Общая загрузка и активность каждого ядра.": {
+    "en": "Overall load and activity of each core.",
+    "zh": "总体负载及每个核心的活动情况。"
+  },
+  "Подробности о памяти": {
+    "en": "Memory details",
+    "zh": "内存详情"
+  },
+  "Физическая ОЗУ, выделение и подкачка.": {
+    "en": "Physical RAM, allocation and swap.",
+    "zh": "物理内存、分配与交换。"
+  },
+  "Подробности о диске": {
+    "en": "Disk details",
+    "zh": "磁盘详情"
+  },
+  "Подключённые тома и их свободная ёмкость.": {
+    "en": "Mounted volumes and their free capacity.",
+    "zh": "已挂载的卷及其可用容量。"
+  },
+  "Подробности о системе": {
+    "en": "System details",
+    "zh": "系统详情"
+  },
+  "Операционная система, время работы и нагрузка.": {
+    "en": "Operating system, uptime and load.",
+    "zh": "操作系统、运行时间与负载。"
+  },
+  "Подробности о сети": {
+    "en": "Network details",
+    "zh": "网络详情"
+  },
+  "Трафик по сетевым интерфейсам этого компьютера.": {
+    "en": "Traffic on this computer's network interfaces.",
+    "zh": "本机各网络接口的流量。"
+  },
+  "Графика": {
+    "en": "Graphics",
+    "zh": "图形"
+  },
+  "Подробности о GPU": {
+    "en": "GPU details",
+    "zh": "GPU 详情"
+  },
+  "Показания драйвера этого компьютера.": {
+    "en": "Readings from this computer's driver.",
+    "zh": "本机驱动程序提供的读数。"
+  },
+  "Обновление недоступно": {
+    "en": "Updates unavailable",
+    "zh": "无法更新"
+  },
+  "Показания на {time}": {
+    "en": "Readings as of {time}",
+    "zh": "{time} 的读数"
+  },
+  "Ожидание показаний": {
+    "en": "Waiting for readings",
+    "zh": "正在等待读数"
+  },
+  "Возобновить мониторинг": {
+    "en": "Resume monitoring",
+    "zh": "恢复监控"
+  },
+  "Приостановить мониторинг": {
+    "en": "Pause monitoring",
+    "zh": "暂停监控"
+  },
+  "Продолжить": {
+    "en": "Resume",
+    "zh": "继续"
+  },
+  "Готово": {
+    "en": "Done",
+    "zh": "完成"
+  },
+  "Логических процессоров: {count} · {arch}": {
+    "en": "Logical processors: {count} · {arch}",
+    "zh": "逻辑处理器：{count} · {arch}"
+  },
+  "Физические ядра": {
+    "en": "Physical cores",
+    "zh": "物理核心"
+  },
+  "Логические процессоры": {
+    "en": "Logical processors",
+    "zh": "逻辑处理器"
+  },
+  "История загрузки CPU": {
+    "en": "CPU load history",
+    "zh": "CPU 负载历史"
+  },
+  "Загрузка во времени": {
+    "en": "Load over time",
+    "zh": "负载随时间变化"
+  },
+  "Загрузка CPU": {
+    "en": "CPU load",
+    "zh": "CPU 负载"
+  },
+  "Нагрузка по ядрам": {
+    "en": "Load per core",
+    "zh": "各核心负载"
+  },
+  "Нагрузка каждого ядра показана от 0 до 100%.": {
+    "en": "Each core's load is shown from 0 to 100%.",
+    "zh": "每个核心的负载以 0 到 100% 显示。"
+  },
+  "Ядро {index}": {
+    "en": "Core {index}",
+    "zh": "核心 {index}"
+  },
+  "Загрузка ядра {index}": {
+    "en": "Core {index} load",
+    "zh": "核心 {index} 负载"
+  },
+  "Показания ядер недоступны.": {
+    "en": "Core readings unavailable.",
+    "zh": "核心读数不可用。"
+  },
+  "В обзоре показана средняя загрузка по логическим процессорам. Отдельный процесс может превышать 100% CPU, если использует несколько ядер.": {
+    "en": "The overview shows the average load across logical processors. A single process can exceed 100% CPU if it uses several cores.",
+    "zh": "概览显示的是所有逻辑处理器的平均负载。单个进程如果使用多个核心，CPU 占用可能超过 100%。"
+  },
+  "ОЗУ занята · {percent} из {total}": {
+    "en": "RAM used · {percent} of {total}",
+    "zh": "已用内存 · {percent}，共 {total}"
+  },
+  "Физическая память": {
+    "en": "Physical memory",
+    "zh": "物理内存"
+  },
+  "Не выделено": {
+    "en": "Unallocated",
+    "zh": "未分配"
+  },
+  "Подкачка": {
+    "en": "Swap",
+    "zh": "交换"
+  },
+  "Память, которую операционная система хранит на диске.": {
+    "en": "Memory the operating system keeps on disk.",
+    "zh": "操作系统保存在磁盘上的内存。"
+  },
+  "из {total}": {
+    "en": "of {total}",
+    "zh": "共 {total}"
+  },
+  "Использование подкачки": {
+    "en": "Swap usage",
+    "zh": "交换使用情况"
+  },
+  "Файл подкачки сейчас не выделен.": {
+    "en": "No swap is allocated right now.",
+    "zh": "当前未分配交换文件。"
+  },
+  "Свободно: общий объём ОЗУ за вычетом занятой, как в обзоре. Не выделено: число свободных страниц по данным операционной системы. Эти значения могут пересекаться. Одно использование подкачки не показывает нехватку памяти.": {
+    "en": "Free: total RAM minus used RAM, as in the overview. Unallocated: free pages as reported by the operating system. These values can overlap. Swap usage alone does not mean memory is running short.",
+    "zh": "可用：内存总量减去已用量，与概览一致。未分配：操作系统报告的空闲页。这两个值可能重叠。仅使用交换并不表示内存不足。"
+  },
+  "Том": {
+    "en": "Volume",
+    "zh": "卷"
+  },
+  "Доступно на этом томе": {
+    "en": "Available on this volume",
+    "zh": "此卷可用空间"
+  },
+  "Занятая ёмкость выбранного тома": {
+    "en": "Used capacity of the selected volume",
+    "zh": "所选卷的已用容量"
+  },
+  "доступно {percent}%": {
+    "en": "available {percent}%",
+    "zh": "可用 {percent}%"
+  },
+  "Ёмкость": {
+    "en": "Capacity",
+    "zh": "容量"
+  },
+  "Файловая система": {
+    "en": "File system",
+    "zh": "文件系统"
+  },
+  "Доступ": {
+    "en": "Access",
+    "zh": "访问权限"
+  },
+  "Только чтение": {
+    "en": "Read only",
+    "zh": "只读"
+  },
+  "Чтение и запись": {
+    "en": "Read and write",
+    "zh": "读写"
+  },
+  "Это показания ёмкости файловой системы, а не сканирование файлов и папок. Тома могут делить общий физический пул хранения, особенно в APFS, поэтому сумма их ёмкостей может учитывать одно и то же место несколько раз.": {
+    "en": "These are file system capacity readings, not a scan of files and folders. Volumes can share one physical storage pool, especially in APFS, so the sum of their capacities may count the same space more than once.",
+    "zh": "这些是文件系统的容量读数，而不是对文件和文件夹的扫描。多个卷可能共享同一物理存储池（尤其是 APFS），因此它们的容量之和可能会重复计算同一空间。"
+  },
+  "Тома не найдены": {
+    "en": "No volumes found",
+    "zh": "未找到卷"
+  },
+  "Сведения о подключённых томах недоступны в текущих показаниях системы.": {
+    "en": "Mounted volume information is not available in the current system readings.",
+    "zh": "当前系统读数中没有已挂载卷的信息。"
+  },
+  "Операционная система недоступна": {
+    "en": "Operating system unavailable",
+    "zh": "操作系统信息不可用"
+  },
+  "Ядро": {
+    "en": "Kernel",
+    "zh": "内核"
+  },
+  "Архитектура": {
+    "en": "Architecture",
+    "zh": "架构"
+  },
+  "Выполняемые и ожидающие задачи за период.": {
+    "en": "Running and waiting tasks over the period.",
+    "zh": "该时段内正在运行和等待的任务。"
+  },
+  "{n} минута|{n} минуты|{n} минут": {
+    "en": "{n} minute|{n} minutes",
+    "zh": "{n} 分钟"
+  },
+  "В Windows средняя нагрузка не предоставляется.": {
+    "en": "Load average is not provided on Windows.",
+    "zh": "Windows 不提供平均负载。"
+  },
+  "Нагрузка не равна проценту CPU. Сравнивайте её динамику на этом компьютере вместе с загрузкой CPU. Время работы отсчитывается с запуска операционной системы, а не с открытия Task Manager.": {
+    "en": "Load is not the same as CPU percent. Compare its trend on this computer together with CPU load. Uptime counts from operating system startup, not from opening Task Manager.",
+    "zh": "负载并不等于 CPU 百分比。请结合 CPU 负载观察它在本机上的变化趋势。运行时间从操作系统启动时开始计算，而不是从打开 Task Manager 时开始。"
+  },
+  "Сетевые интерфейсы": {
+    "en": "Network interfaces",
+    "zh": "网络接口"
+  },
+  "Интерфейсы": {
+    "en": "Interfaces",
+    "zh": "接口"
+  },
+  "{shown} из {total}": {
+    "en": "{shown} of {total}",
+    "zh": "{shown} / {total}"
+  },
+  "Поиск по всем интерфейсам…": {
+    "en": "Search all interfaces…",
+    "zh": "搜索所有接口…"
+  },
+  "Найти сетевой интерфейс": {
+    "en": "Find a network interface",
+    "zh": "查找网络接口"
+  },
+  "Показывать неиспользуемые интерфейсы": {
+    "en": "Show unused interfaces",
+    "zh": "显示未使用的接口"
+  },
+  "Не входит в общий итог: петля или туннель VPN повторяют трафик основного подключения": {
+    "en": "Not included in the total: loopback or VPN tunnel repeats the main connection's traffic",
+    "zh": "不计入总量：回环或 VPN 隧道会重复主连接的流量"
+  },
+  "↓ Получено /с": {
+    "en": "↓ Received /s",
+    "zh": "↓ 接收 /秒"
+  },
+  "↑ Отправлено /с": {
+    "en": "↑ Sent /s",
+    "zh": "↑ 发送 /秒"
+  },
+  "Всего получено": {
+    "en": "Total received",
+    "zh": "总接收"
+  },
+  "Всего отправлено": {
+    "en": "Total sent",
+    "zh": "总发送"
+  },
+  "Нет интерфейсов, подходящих под поиск.": {
+    "en": "No interfaces match the search.",
+    "zh": "没有符合搜索条件的接口。"
+  },
+  "Нет интерфейсов с зафиксированным трафиком.": {
+    "en": "No interfaces with recorded traffic.",
+    "zh": "没有记录到流量的接口。"
+  },
+  "Сетевые интерфейсы не обнаружены.": {
+    "en": "No network interfaces detected.",
+    "zh": "未检测到网络接口。"
+  },
+  "Очистить поиск": {
+    "en": "Clear search",
+    "zh": "清除搜索"
+  },
+  "Показать все интерфейсы": {
+    "en": "Show all interfaces",
+    "zh": "显示所有接口"
+  },
+  "Скорость считается по общему интервалу опроса. Итоги берутся из операционной системы и могут сбрасываться при перезапуске интерфейса. В общий итог входят только реальные подключения: loopback (lo0) и туннели VPN (utun, ipsec) не считаются, потому что повторяют уже учтённый трафик. Это не тест скорости интернета.": {
+    "en": "Rates are computed over the shared polling interval. Totals come from the operating system and may reset when an interface restarts. Only real connections count toward the total: loopback (lo0) and VPN tunnels (utun, ipsec) are excluded because they repeat traffic already counted. This is not an internet speed test.",
+    "zh": "速率按统一的轮询间隔计算。累计值来自操作系统，接口重启时可能会被重置。总量只包含真实连接：回环（lo0）和 VPN 隧道（utun、ipsec）不计入，因为它们重复了已统计的流量。这不是网速测试。"
+  },
+  "агент": {
+    "en": "agent",
+    "zh": "代理"
+  },
+  "скрипт": {
+    "en": "script",
+    "zh": "脚本"
+  },
+  "программа": {
+    "en": "app",
+    "zh": "程序"
+  },
+  "система": {
+    "en": "system",
+    "zh": "系统"
+  },
+  "{cores} - если идут другие сессии": {
+    "en": "{cores} - if other sessions are running",
+    "zh": "{cores}：有其他会话运行时"
+  },
+  "{cores} - лимит owner-guard": {
+    "en": "{cores} - owner-guard limit",
+    "zh": "{cores}：owner-guard 限制"
+  },
+  "{cores} - лимит": {
+    "en": "{cores} - limit",
+    "zh": "{cores}：限制"
+  },
+  "последние 2 мин · шкала 0-{total} ядер": {
+    "en": "last 2 min · scale 0-{total} cores",
+    "zh": "最近 2 分钟 · 刻度 0-{total} 核"
+  },
+  "кто занимает процессор": {
+    "en": "what is using the CPU",
+    "zh": "谁在占用处理器"
+  },
+  "· больше всех: {name}, {cores}": {
+    "en": "· top: {name}, {cores}",
+    "zh": "· 占用最多：{name}，{cores}"
+  },
+  "притормаживается групп: {count}": {
+    "en": "groups throttled: {count}",
+    "zh": "被限速的组：{count}"
+  },
+  "Агенты и скрипты:": {
+    "en": "Agents and scripts:",
+    "zh": "代理和脚本："
+  },
+  "Всего занято:": {
+    "en": "Total used:",
+    "zh": "总占用："
+  },
+  "Лимиты": {
+    "en": "Limits",
+    "zh": "限制"
+  },
+  "Загрузка процессора по группам за последние 2 минуты": {
+    "en": "CPU load by group over the last 2 minutes",
+    "zh": "最近 2 分钟各组的处理器负载"
+  },
+  "Остальное": {
+    "en": "Other",
+    "zh": "其他"
+  },
+  "Самые нагружающие группы": {
+    "en": "Heaviest groups",
+    "zh": "负载最高的组"
+  },
+  "Самый тяжёлый процесс: {detail}": {
+    "en": "Heaviest process: {detail}",
+    "zh": "最重的进程：{detail}"
+  },
+  "Процессов: {count}": {
+    "en": "Processes: {count}",
+    "zh": "进程数：{count}"
+  },
+  "Лимит {cores}: группа работает {percent}% времени": {
+    "en": "Limit {cores}: the group runs {percent}% of the time",
+    "zh": "限制 {cores}：该组仅在 {percent}% 的时间内运行"
+  },
+  "тормозится": {
+    "en": "throttled",
+    "zh": "限速中"
+  },
+  "Выше лимита, но эту нагрузку нельзя притормозить: процессы в терминале, системные программы или чужие паузы": {
+    "en": "Over the limit, but this load cannot be throttled: terminal processes, system programs or pauses set by others",
+    "zh": "已超出限制，但无法对此负载限速：终端中的进程、系统程序或他人设置的暂停"
+  },
+  "лимит недостижим": {
+    "en": "limit unreachable",
+    "zh": "无法达到限制"
+  },
+  "Группа сама ставит свои процессы на паузу; чтобы не мешать ей, лимит процессора не применяется 10 минут": {
+    "en": "The group pauses its own processes; to avoid interfering, the CPU limit is not applied for 10 minutes",
+    "zh": "该组会自行暂停其进程；为避免干扰，10 分钟内不应用处理器限制"
+  },
+  "сама на паузе": {
+    "en": "self-paused",
+    "zh": "自行暂停"
+  },
+  "Превышен лимит памяти": {
+    "en": "Memory limit exceeded",
+    "zh": "超出内存限制"
+  },
+  "память": {
+    "en": "memory",
+    "zh": "内存"
+  },
+  "Видеокарта {value}%, лимит {limit}%": {
+    "en": "GPU {value}%, limit {limit}%",
+    "zh": "GPU {value}%，限制 {limit}%"
+  },
+  "видеокарта": {
+    "en": "GPU",
+    "zh": "GPU"
+  },
+  "В исключениях: не ограничивается": {
+    "en": "In exceptions: not limited",
+    "zh": "在例外列表中：不受限制"
+  },
+  "· исключение": {
+    "en": "· exception",
+    "zh": "· 例外"
+  },
+  "{count} проц.": {
+    "en": "{count} proc.",
+    "zh": "{count} 个进程"
+  },
+  "без лимита": {
+    "en": "no limit",
+    "zh": "无限制"
+  },
+  "{pct}% времени": {
+    "en": "{pct}% of the time",
+    "zh": "{pct}% 的时间"
+  },
+  "Лимиты для групп": {
+    "en": "Group limits",
+    "zh": "组限制"
+  },
+  "Проценты считаются от всего Mac. Процессор сверх лимита притормаживается короткими паузами. Память и видеокарту macOS ограничить не даёт: при превышении приходит предупреждение. Никогда не тормозятся: процессы macOS, процессы в окне терминала, сам Task Manager и процессы, запущенные с переменной NEOHTOP_NO_THROTTLE=1.": {
+    "en": "Percentages are of the whole Mac. CPU use above the limit is throttled with short pauses. macOS does not allow limiting memory and GPU: exceeding them triggers a warning. Never throttled: macOS processes, processes in a terminal window, Task Manager itself and processes started with NEOHTOP_NO_THROTTLE=1.",
+    "zh": "百分比以整台 Mac 为基准。超出限制的处理器占用会通过短暂暂停来限速。macOS 不允许限制内存和显卡：超出时会发出警告。以下进程永远不会被限速：macOS 进程、终端窗口中的进程、Task Manager 本身，以及使用 NEOHTOP_NO_THROTTLE=1 启动的进程。"
+  },
+  "Загружаю…": {
+    "en": "Loading…",
+    "zh": "正在加载…"
+  },
+  "Ограничения включены": {
+    "en": "Limits enabled",
+    "zh": "已启用限制"
+  },
+  "Общий лимит для каждой группы": {
+    "en": "Default limit for each group",
+    "zh": "每个组的通用限制"
+  },
+  "нет": {
+    "en": "none",
+    "zh": "无"
+  },
+  "Свои лимиты и исключения": {
+    "en": "Custom limits and exceptions",
+    "zh": "自定义限制和例外"
+  },
+  "Пустое поле: действует общий лимит. Исключения не ограничиваются вообще.": {
+    "en": "Empty field: the default limit applies. Exceptions are not limited at all.",
+    "zh": "留空：使用通用限制。例外项完全不受限制。"
+  },
+  "Группа": {
+    "en": "Group",
+    "zh": "组"
+  },
+  "Исключение": {
+    "en": "Exception",
+    "zh": "例外"
+  },
+  "сейчас {cores}, {memory}": {
+    "en": "now {cores}, {memory}",
+    "zh": "当前 {cores}，{memory}"
+  },
+  "сейчас не запущена": {
+    "en": "not running now",
+    "zh": "当前未运行"
+  },
+  "Исключение: {name}": {
+    "en": "Exception: {name}",
+    "zh": "例外：{name}"
+  },
+  "Отмена": {
+    "en": "Cancel",
+    "zh": "取消"
+  },
+  "Сохраняю…": {
+    "en": "Saving…",
+    "zh": "正在保存…"
+  },
+  "Сохранить": {
+    "en": "Save",
+    "zh": "保存"
+  },
+  "Н/Д": {
+    "en": "N/A",
+    "zh": "不可用"
+  }
+}

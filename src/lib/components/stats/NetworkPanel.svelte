@@ -1,5 +1,6 @@
 <script lang="ts">
   import ResourceDetails from "./ResourceDetails.svelte";
+  import { t } from "$lib/i18n";
   import type { SystemStats } from "$lib/types";
   export let stats: SystemStats;
   export let capturedAt = 0;
@@ -38,7 +39,7 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-1)"
         aria-hidden="true"><Network /></Badge
-      >Сеть</Card.Title
+      >{t("Сеть")}</Card.Title
     ><ResourceDetails
       bind:open={detailsOpen}
       kind="network"
@@ -57,7 +58,7 @@
         {networkRxBytes !== null && Number.isFinite(networkRxBytes)
           ? formatBytes(networkRxBytes)
           : "—"}<span class="ml-0.5 text-base font-normal text-muted-foreground"
-          >/с</span
+          >{t("/с")}</span
         >
       </div>
       <p
@@ -66,7 +67,7 @@
         <span
           class="w-2.5 border-t-2 border-[var(--chart-1)]"
           aria-hidden="true"
-        ></span>↓ Получено
+        ></span>{t("↓ Получено")}
       </p>
     </div>
     <div class="flex items-center gap-1.5">
@@ -76,17 +77,17 @@
       ></span>
       <div class="min-w-0 flex-1">
         <StatItem
-          label="↑ Отправлено"
+          label={t("↑ Отправлено")}
           value={networkTxBytes !== null && Number.isFinite(networkTxBytes)
             ? `${formatBytes(networkTxBytes)}/s`
-            : "Недоступно"}
+            : t("Недоступно")}
         />
       </div>
     </div>
     <ResourceTrend
       {history}
       metric="network"
-      label="Приём и отправка по сети"
+      label={t("Приём и отправка по сети")}
       {isFrozen}
       {unavailable}
     />

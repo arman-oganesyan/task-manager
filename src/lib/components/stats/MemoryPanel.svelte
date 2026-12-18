@@ -1,5 +1,6 @@
 <script lang="ts">
   import ResourceDetails from "./ResourceDetails.svelte";
+  import { t } from "$lib/i18n";
   import type { SystemStats } from "$lib/types";
   export let stats: SystemStats;
   export let capturedAt = 0;
@@ -46,7 +47,7 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-3)"
         aria-hidden="true"><MemoryStick /></Badge
-      >Память</Card.Title
+      >{t("Память")}</Card.Title
     ><ResourceDetails
       bind:open={detailsOpen}
       kind="memory"
@@ -63,23 +64,25 @@
         {ready ? formatMemorySize(memoryUsed) : "—"}
       </div>
       <p class="text-xs leading-4 text-muted-foreground">
-        занято из {ready
-          ? formatMemorySize(memoryTotal)
-          : "неизвестного объёма"}
+        {ready
+          ? t("занято из {total}", { total: formatMemorySize(memoryTotal) })
+          : t("занято из неизвестного объёма")}
       </p>
     </div>
     <StatItem
-      label="Свободно"
-      value={ready ? formatMemorySize(memoryFree) : "Недоступно"}
+      label={t("Свободно")}
+      value={ready ? formatMemorySize(memoryFree) : t("Недоступно")}
     />
     <StatItem
-      label="Загрузка"
-      value={percentage === null ? "Недоступно" : `${percentage.toFixed(1)}%`}
+      label={t("Загрузка")}
+      value={percentage === null
+        ? t("Недоступно")
+        : `${percentage.toFixed(1)}%`}
     />
     <ResourceTrend
       {history}
       metric="memory"
-      label="Загрузка памяти"
+      label={t("Загрузка памяти")}
       {isFrozen}
       {unavailable}
     />

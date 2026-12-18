@@ -4,6 +4,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Popover from "$lib/components/ui/popover/index.js";
   import { Palette } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   let open = false;
 </script>
 
@@ -13,12 +14,13 @@
         {...props}
         variant="ghost"
         size="icon-sm"
-        aria-label={`Тема: ${$themeStore.label}`}
-        title={`Тема: ${$themeStore.label}`}><Palette /></Button
+        aria-label={t("Тема: {name}", { name: $themeStore.label })}
+        title={t("Тема: {name}", { name: $themeStore.label })}
+        ><Palette /></Button
       >{/snippet}</Popover.Trigger
   >
   <Popover.Content align="end" class="w-96 max-w-[calc(100vw-2rem)] p-4">
-    <h2 class="mb-3 text-sm font-medium">Выбор темы</h2>
+    <h2 class="mb-3 text-sm font-medium">{t("Выбор темы")}</h2>
     <ThemeGallery onselect={() => (open = false)} />
   </Popover.Content>
 </Popover.Root>

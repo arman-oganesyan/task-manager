@@ -6,12 +6,19 @@ const source = await readFile(
   new URL("../src/lib/utils/index.ts", import.meta.url),
   "utf8",
 );
-const javascript = ts.transpileModule(source, {
-  compilerOptions: {
-    module: ts.ModuleKind.ES2022,
-    target: ts.ScriptTarget.ES2022,
-  },
-}).outputText;
+const javascript = ts
+  .transpileModule(source, {
+    compilerOptions: {
+      module: ts.ModuleKind.ES2022,
+      target: ts.ScriptTarget.ES2022,
+    },
+  })
+  // The test runs in plain Node without Vite: stub the translation module,
+  // the tested filters do not use it.
+  .outputText.replace(
+    /import \{[^}]*\} from "\$lib\/i18n";/,
+    "const t = (s) => s; const locale = () => 'ru-RU';",
+  );
 const { parsePortTerm, searchHasPortQuery, filterProcesses } = await import(
   `data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`
 );

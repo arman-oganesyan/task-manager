@@ -1,0 +1,394 @@
+{
+  " вместе с дочерними процессами ({count})": {
+    "en": " with child processes ({count})",
+    "zh": "（连同 {count} 个子进程）"
+  },
+  "DNS по TLS": {
+    "en": "DNS over TLS",
+    "zh": "DNS over TLS"
+  },
+  "OpenAI-совместимый сервер": {
+    "en": "OpenAI-compatible server",
+    "zh": "OpenAI 兼容服务器"
+  },
+  "Safari замеряет вкладки сам: откройте «Мониторинг системы».": {
+    "en": "Safari measures its tabs itself: open Activity Monitor.",
+    "zh": "Safari 会自行统计标签页：请打开“活动监视器”。"
+  },
+  "Task Manager удаляет своего помощника.": {
+    "en": "Task Manager is removing its helper.",
+    "zh": "Task Manager 正在移除其辅助程序。"
+  },
+  "Task Manager устанавливает помощника только для чтения: он покажет файлы и сеть системных процессов. Он ничего не завершает и не меняет.": {
+    "en": "Task Manager is installing a read-only helper: it shows files and network activity of system processes. It never quits or changes anything.",
+    "zh": "Task Manager 正在安装只读辅助程序：它可以显示系统进程的文件和网络活动，不会结束或更改任何内容。"
+  },
+  "Wi-Fi и Bluetooth": {
+    "en": "Wi-Fi and Bluetooth",
+    "zh": "Wi-Fi 和蓝牙"
+  },
+  "macOS (система)": {
+    "en": "macOS (system)",
+    "zh": "macOS（系统）"
+  },
+  "macOS не дал отправить сигнал: {e}": {
+    "en": "macOS did not allow sending the signal: {e}",
+    "zh": "macOS 不允许发送信号：{e}"
+  },
+  "macOS не ответил на запрос разрешения.": {
+    "en": "macOS did not answer the permission request.",
+    "zh": "macOS 未响应权限请求。"
+  },
+  "{bits} бит": {
+    "en": "{bits}-bit",
+    "zh": "{bits} 位"
+  },
+  "{b} бит ({label})": {
+    "en": "{b}-bit ({label})",
+    "zh": "{b} 位（{label}）"
+  },
+  "{b} бит ({label}, группа {g})": {
+    "en": "{b}-bit ({label}, group {g})",
+    "zh": "{b} 位（{label}，分组 {g}）"
+  },
+  "{label}, группа {g}": {
+    "en": "{label}, group {g}",
+    "zh": "{label}，分组 {g}"
+  },
+  "{model} выгружена из памяти.": {
+    "en": "{model} was unloaded from memory.",
+    "zh": "{model} 已从内存中卸载。"
+  },
+  "{model} выгрузится, как только закончатся текущие запросы.": {
+    "en": "{model} will unload as soon as current requests finish.",
+    "zh": "当前请求完成后，{model} 将被卸载。"
+  },
+  "{name} завершён принудительно.": {
+    "en": "{name} was force quit.",
+    "zh": "已强制退出 {name}。"
+  },
+  "{name} на паузе{extra}.": {
+    "en": "{name} is paused{extra}.",
+    "zh": "{name} 已暂停{extra}。"
+  },
+  "{name} не запущен.": {
+    "en": "{name} is not running.",
+    "zh": "{name} 未运行。"
+  },
+  "{name} не отдал список вкладок: {err}": {
+    "en": "{name} did not return its tab list: {err}",
+    "zh": "{name} 未返回标签页列表：{err}"
+  },
+  "{name} пока не разрешает читать страницы. Сделайте {name} активным окном и в строке меню вверху экрана выберите «Вид» → «Разработчикам» → «Разрешить JavaScript из событий Apple» (в английском интерфейсе: View → Developer → Allow JavaScript from Apple Events). Затем снова нажмите «Замерить вкладки».": {
+    "en": "{name} does not allow reading pages yet. Make {name} the active window and in the menu bar at the top of the screen choose View → Developer → Allow JavaScript from Apple Events. Then click \"Measure tabs\" again.",
+    "zh": "{name} 目前不允许读取网页。请将 {name} 设为活动窗口，然后在屏幕顶部的菜单栏中选择“显示”→“开发者”→“允许 Apple 事件中的 JavaScript”（英文界面：View → Developer → Allow JavaScript from Apple Events）。然后再次点击“测量标签页”。"
+  },
+  "{name} продолжает работу{extra}.": {
+    "en": "{name} resumed{extra}.",
+    "zh": "{name} 已继续运行{extra}。"
+  },
+  "{name}: отправлен запрос на завершение.": {
+    "en": "{name}: quit request sent.",
+    "zh": "{name}：已发送退出请求。"
+  },
+  "{short}, без сжатия": {
+    "en": "{short}, not quantized",
+    "zh": "{short}，未量化"
+  },
+  "Аккумулятор": {
+    "en": "Battery",
+    "zh": "电池"
+  },
+  "В меню {name} не нашёлся пункт «Диспетчер задач».": {
+    "en": "No \"Task Manager\" item was found in the {name} menus.",
+    "zh": "在 {name} 的菜单中未找到“任务管理器”。"
+  },
+  "В этой сборке нет помощника (tm-helper).": {
+    "en": "This build has no helper (tm-helper).",
+    "zh": "此版本不含辅助程序（tm-helper）。"
+  },
+  "Видеокарта": {
+    "en": "GPU",
+    "zh": "GPU"
+  },
+  "Видеокарта не сообщает время по процессам на этом компьютере.": {
+    "en": "The GPU does not report per-process time on this computer.",
+    "zh": "此电脑上的 GPU 不提供按进程统计的时间。"
+  },
+  "Загружено моделей: {count}. Какие именно, oMLX сообщает только с API-ключом из его настроек (~/.omlx/settings.json), а его прочитать не удалось.": {
+    "en": "Models loaded: {count}. oMLX names them only with the API key from its settings (~/.omlx/settings.json), and it could not be read.",
+    "zh": "已加载模型：{count}。oMLX 只有在提供其设置（~/.omlx/settings.json）中的 API 密钥时才会列出具体模型，但无法读取该密钥。"
+  },
+  "Контроллер датчиков (SMC) не открылся.": {
+    "en": "Could not open the sensor controller (SMC).",
+    "zh": "无法打开传感器控制器（SMC）。"
+  },
+  "Корпус и воздух": {
+    "en": "Enclosure and air",
+    "zh": "机身与空气"
+  },
+  "Накопитель (SSD)": {
+    "en": "Storage (SSD)",
+    "zh": "存储（SSD）"
+  },
+  "Не получилось: {err}": {
+    "en": "Failed: {err}",
+    "zh": "失败：{err}"
+  },
+  "Не удалось открыть диспетчер задач: {err}": {
+    "en": "Could not open the task manager: {err}",
+    "zh": "无法打开任务管理器：{err}"
+  },
+  "Не удалось получить системное время: {e}": {
+    "en": "Could not get the system time: {e}",
+    "zh": "无法获取系统时间：{e}"
+  },
+  "Не удалось прочитать локальные порты: {e}": {
+    "en": "Could not read local ports: {e}",
+    "zh": "无法读取本地端口：{e}"
+  },
+  "Не удалось прочитать трафик по процессам (nettop).": {
+    "en": "Could not read per-process traffic (nettop).",
+    "zh": "无法读取各进程的流量（nettop）。"
+  },
+  "Не удалось прочитать файл помощника.": {
+    "en": "Could not read the helper file.",
+    "zh": "无法读取辅助程序文件。"
+  },
+  "Не удалось создать HTTP-клиент.": {
+    "en": "Could not create an HTTP client.",
+    "zh": "无法创建 HTTP 客户端。"
+  },
+  "Неизвестное действие: {other}": {
+    "en": "Unknown action: {other}",
+    "zh": "未知操作：{other}"
+  },
+  "Неизвестный ресурс: {other}": {
+    "en": "Unknown resource: {other}",
+    "zh": "未知资源：{other}"
+  },
+  "Непонятный ответ браузера: {e}": {
+    "en": "Unexpected browser response: {e}",
+    "zh": "无法识别的浏览器响应：{e}"
+  },
+  "Нет API-ключа oMLX.": {
+    "en": "No oMLX API key.",
+    "zh": "没有 oMLX API 密钥。"
+  },
+  "Нет разрешения управлять {name}.": {
+    "en": "No permission to control {name}.",
+    "zh": "没有控制 {name} 的权限。"
+  },
+  "Нет разрешения управлять «System Events» или {name}: Системные настройки → Конфиденциальность и безопасность → Автоматизация → Task Manager.": {
+    "en": "No permission to control System Events or {name}: System Settings → Privacy & Security → Automation → Task Manager.",
+    "zh": "没有控制“System Events”或 {name} 的权限：系统设置 → 隐私与安全性 → 自动化 → Task Manager。"
+  },
+  "Нет разрешения читать вкладки {name}. Включите его: Системные настройки → Конфиденциальность и безопасность → Автоматизация → Task Manager → {name}.": {
+    "en": "No permission to read {name} tabs. Turn it on in System Settings → Privacy & Security → Automation → Task Manager → {name}.",
+    "zh": "没有读取 {name} 标签页的权限。请在 系统设置 → 隐私与安全性 → 自动化 → Task Manager → {name} 中开启。"
+  },
+  "Открыт «{item}» в {name}.": {
+    "en": "Opened \"{item}\" in {name}.",
+    "zh": "已在 {name} 中打开“{item}”。"
+  },
+  "Открыт «Мониторинг системы»: процессы вкладок Safari подписаны адресами сайтов.": {
+    "en": "Activity Monitor is open: Safari tab processes are labeled with site addresses.",
+    "zh": "已打开“活动监视器”：Safari 标签页进程以网站地址标注。"
+  },
+  "Отменено: пароль администратора не введён.": {
+    "en": "Canceled: the administrator password was not entered.",
+    "zh": "已取消：未输入管理员密码。"
+  },
+  "Питание и зарядка": {
+    "en": "Power and charging",
+    "zh": "电源与充电"
+  },
+  "Помощник с правами администратора не смог прочитать файлы этого процесса.": {
+    "en": "The administrator helper could not read this process's files.",
+    "zh": "具有管理员权限的辅助程序无法读取此进程的文件。"
+  },
+  "Помощник установлен, но не отвечает.": {
+    "en": "The helper is installed but not responding.",
+    "zh": "辅助程序已安装，但没有响应。"
+  },
+  "Процесс другого пользователя или системная служба: для этого нужны права администратора.": {
+    "en": "This is another user's process or a system service: administrator rights are required.",
+    "zh": "这是其他用户的进程或系统服务：需要管理员权限。"
+  },
+  "Процесс запущен в терминале: пауза отсюда сломает терминал. Нажмите там Ctrl+Z.": {
+    "en": "The process runs in a terminal: pausing it from here would break the terminal. Press Ctrl+Z there.",
+    "zh": "该进程在终端中运行：从这里暂停会使终端失常。请在终端中按 Ctrl+Z。"
+  },
+  "Процесс уже завершился.": {
+    "en": "The process has already exited.",
+    "zh": "该进程已经结束。"
+  },
+  "Процессор": {
+    "en": "CPU",
+    "zh": "CPU"
+  },
+  "Прочие датчики (Apple не раскрывает, что они меряют)": {
+    "en": "Other sensors (Apple does not disclose what they measure)",
+    "zh": "其他传感器（Apple 未公开其测量对象）"
+  },
+  "Сервер моделей ещё не опрошен.": {
+    "en": "The model server has not been queried yet.",
+    "zh": "尚未查询模型服务器。"
+  },
+  "Сервер не ответил: {e}": {
+    "en": "The server did not respond: {e}",
+    "zh": "服务器没有响应：{e}"
+  },
+  "Сервер ответил {status}: {body}": {
+    "en": "The server responded {status}: {body}",
+    "zh": "服务器返回 {status}：{body}"
+  },
+  "Температуры пока читаются только на macOS.": {
+    "en": "Temperatures can only be read on macOS for now.",
+    "zh": "目前仅支持在 macOS 上读取温度。"
+  },
+  "Чтобы открыть диспетчер задач {name}, Task Manager нужен «Универсальный доступ»: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ → включите Task Manager и нажмите кнопку ещё раз.": {
+    "en": "To open the {name} task manager, Task Manager needs Accessibility access: System Settings → Privacy & Security → Accessibility → turn on Task Manager and click the button again.",
+    "zh": "要打开 {name} 的任务管理器，Task Manager 需要“辅助功能”权限：系统设置 → 隐私与安全性 → 辅助功能 → 开启 Task Manager，然后再次点击该按钮。"
+  },
+  "Это процесс другого пользователя или системная служба: macOS не даёт читать его файлы без прав администратора.": {
+    "en": "This is another user's process or a system service: macOS does not allow reading its files without administrator rights.",
+    "zh": "这是其他用户的进程或系统服务：没有管理员权限时，macOS 不允许读取其文件。"
+  },
+  "Этот Mac не отдаёт температуры через SMC.": {
+    "en": "This Mac does not report temperatures through the SMC.",
+    "zh": "这台 Mac 不通过 SMC 提供温度数据。"
+  },
+  "Этот браузер не поддерживается.": {
+    "en": "This browser is not supported.",
+    "zh": "不支持此浏览器。"
+  },
+  "Этот процесс нужен macOS или самому Task Manager: его нельзя останавливать отсюда.": {
+    "en": "macOS or Task Manager itself needs this process: it cannot be stopped from here.",
+    "zh": "macOS 或 Task Manager 本身需要此进程：无法从这里停止。"
+  },
+  "Этот сервер не умеет выгружать модели по запросу.": {
+    "en": "This server cannot unload models on request.",
+    "zh": "此服务器不支持按需卸载模型。"
+  },
+  "Яндекс Браузер": {
+    "en": "Yandex Browser",
+    "zh": "Yandex 浏览器"
+  },
+  "адрес выдан VPN: настоящее имя сайта скрыто": {
+    "en": "address assigned by a VPN: the real site name is hidden",
+    "zh": "由 VPN 分配的地址：真实网站名称已隐藏"
+  },
+  "без папки": {
+    "en": "no folder",
+    "zh": "无文件夹"
+  },
+  "веса модели": {
+    "en": "model weights",
+    "zh": "模型权重"
+  },
+  "генерация видео": {
+    "en": "video generation",
+    "zh": "视频生成"
+  },
+  "генерация картинок": {
+    "en": "image generation",
+    "zh": "图像生成"
+  },
+  "генерация текста": {
+    "en": "text generation",
+    "zh": "文本生成"
+  },
+  "звонки": {
+    "en": "calls",
+    "zh": "通话"
+  },
+  "классификация текста": {
+    "en": "text classification",
+    "zh": "文本分类"
+  },
+  "контекст до {count} тыс. токенов": {
+    "en": "context up to {count}K tokens",
+    "zh": "上下文最多 {count}K 个 token"
+  },
+  "локальная сеть": {
+    "en": "local network",
+    "zh": "本地网络"
+  },
+  "мультимодальная: текст, картинки, звук": {
+    "en": "multimodal: text, images, audio",
+    "zh": "多模态：文本、图像、音频"
+  },
+  "обработка картинок": {
+    "en": "image processing",
+    "zh": "图像处理"
+  },
+  "перевод": {
+    "en": "translation",
+    "zh": "翻译"
+  },
+  "пересказ текста": {
+    "en": "summarization",
+    "zh": "文本摘要"
+  },
+  "понимает текст и картинки, отвечает текстом": {
+    "en": "understands text and images, replies with text",
+    "zh": "理解文本和图像，以文本回复"
+  },
+  "почта (IMAP)": {
+    "en": "mail (IMAP)",
+    "zh": "邮件（IMAP）"
+  },
+  "почта (SMTP)": {
+    "en": "mail (SMTP)",
+    "zh": "邮件（SMTP）"
+  },
+  "ранжирование": {
+    "en": "reranking",
+    "zh": "重排序"
+  },
+  "распознавание картинок": {
+    "en": "image recognition",
+    "zh": "图像识别"
+  },
+  "распознавание речи": {
+    "en": "speech recognition",
+    "zh": "语音识别"
+  },
+  "сжатая": {
+    "en": "quantized",
+    "zh": "已量化"
+  },
+  "синтез речи": {
+    "en": "speech synthesis",
+    "zh": "语音合成"
+  },
+  "синтез речи и звука": {
+    "en": "speech and audio synthesis",
+    "zh": "语音和音频合成"
+  },
+  "текст": {
+    "en": "text",
+    "zh": "文本"
+  },
+  "текст и изображения": {
+    "en": "text and images",
+    "zh": "文本和图像"
+  },
+  "уведомления Apple": {
+    "en": "Apple notifications",
+    "zh": "Apple 通知"
+  },
+  "уведомления Google": {
+    "en": "Google notifications",
+    "zh": "Google 通知"
+  },
+  "эмбеддинги": {
+    "en": "embeddings",
+    "zh": "嵌入"
+  },
+  "эмбеддинги: поиск по смыслу": {
+    "en": "embeddings: semantic search",
+    "zh": "嵌入：语义搜索"
+  }
+}

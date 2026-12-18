@@ -1,7 +1,7 @@
 <div align="center">
   <img src="app-icon.png" alt="Task Manager" width="96" />
   <h1>Task Manager</h1>
-  <p><strong>适用于 macOS 的系统监视器（俄语界面）</strong></p>
+  <p><strong>适用于 macOS 的系统监视器</strong></p>
   <p>基于 <a href="https://github.com/Abdenasser/neohtop">NeoHtop</a>（MIT）的分支，针对 macOS 和 Apple Silicon 重新设计。</p>
 </div>
 
@@ -18,7 +18,7 @@
 - **磁盘清理。** 查看占用空间的内容，分析结果在重启后保留。
 - **菜单栏概览。** 随时查看实时数据，点击卡片即可打开详情。
 
-界面语言为俄语。
+界面支持英语、俄语和简体中文：默认跟随 macOS 系统语言，也可以在“设置 → 通用 → 语言”中更改。
 
 ## 可选的管理员助手
 

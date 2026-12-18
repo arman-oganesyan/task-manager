@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from "svelte";
+  import { t } from "$lib/i18n";
   import { Input } from "$lib/components/ui/input/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Popover from "$lib/components/ui/popover/index.js";
@@ -8,16 +9,16 @@
   let input: HTMLInputElement | null = null;
   let open = false;
   const examples = [
-    ["systemd, dbus", "Несколько имён через запятую"],
-    ["d$", "Имена, оканчивающиеся на d"],
-    ["^kernel", "Имена, начинающиеся с kernel"],
-    ["ssh.*server", "Регулярные выражения"],
-    ["1234", "Найти процесс по ID"],
-    [":3000", "Процессы, слушающие локальный порт"],
-    ["port:443", "Локальный TCP-слушатель или UDP-порт"],
-    ["python, node, nginx", "Несколько сред выполнения"],
-    ["docker, containerd", "Процессы контейнеров"],
-    ["gnome, plasma", "Окружения рабочего стола"],
+    ["systemd, dbus", t("Несколько имён через запятую")],
+    ["d$", t("Имена, оканчивающиеся на d")],
+    ["^kernel", t("Имена, начинающиеся с kernel")],
+    ["ssh.*server", t("Регулярные выражения")],
+    ["1234", t("Найти процесс по ID")],
+    [":3000", t("Процессы, слушающие локальный порт")],
+    ["port:443", t("Локальный TCP-слушатель или UDP-порт")],
+    ["python, node, nginx", t("Несколько сред выполнения")],
+    ["docker, containerd", t("Процессы контейнеров")],
+    ["gnome, plasma", t("Окружения рабочего стола")],
   ];
   function useExample(query: string) {
     searchTerm = query;
@@ -47,8 +48,8 @@
     /><Input
       bind:ref={input}
       bind:value={searchTerm}
-      aria-label="Поиск процессов"
-      placeholder="Поиск процессов…"
+      aria-label={t("Поиск процессов")}
+      placeholder={t("Поиск процессов…")}
       class="h-9 pl-9 pr-9"
       onkeydown={(event) => {
         if (event.key === "Escape") {
@@ -60,7 +61,7 @@
         variant="ghost"
         size="icon-xs"
         class="absolute right-1.5 top-1.5 text-muted-foreground"
-        aria-label="Очистить поиск"
+        aria-label={t("Очистить поиск")}
         onclick={() => {
           searchTerm = "";
           input?.focus();
@@ -73,18 +74,18 @@
           {...props}
           variant="ghost"
           size="icon-sm"
-          aria-label="Синтаксис поиска и примеры"
+          aria-label={t("Синтаксис поиска и примеры")}
           ><CircleHelp class="size-4 text-muted-foreground" /></Button
         >{/snippet}</Popover.Trigger
     ><Popover.Content
       align="start"
       class="max-h-[70vh] w-80 overflow-y-auto space-y-4"
       ><div>
-        <h2 class="text-sm font-medium">Поиск процесса</h2>
+        <h2 class="text-sm font-medium">{t("Поиск процесса")}</h2>
         <p class="mt-1 text-xs text-muted-foreground">
-          Ищите по именам, командам, PID или локальным портам (:3000). Термины
-          через запятую совпадают по любому из них. Поиск по имени также
-          поддерживает регулярные выражения.
+          {t(
+            "Ищите по именам, командам, PID или локальным портам (:3000). Термины через запятую совпадают по любому из них. Поиск по имени также поддерживает регулярные выражения.",
+          )}
         </p>
       </div>
       <div class="space-y-1">
@@ -98,8 +99,9 @@
           >{/each}
       </div>
       <p class="border-t border-border pt-3 text-xs text-muted-foreground">
-        ⌘ / Ctrl F переводит фокус на поиск. Escape очищает его. Неверные
-        выражения ищутся как обычный текст.
+        {t(
+          "⌘ / Ctrl F переводит фокус на поиск. Escape очищает его. Неверные выражения ищутся как обычный текст.",
+        )}
       </p></Popover.Content
     ></Popover.Root
   >

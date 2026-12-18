@@ -102,7 +102,7 @@ pub fn group_processes(sys: &sysinfo::System, processes: &[ProcessInfo]) -> Vec<
             Owner::Agent { key, label } => (key, label, "agent"),
             Owner::Script { key, label } => (key, label, "script"),
             Owner::App(name) => (format!("app:{name}"), name, "app"),
-            Owner::System => ("system".into(), "macOS (система)".into(), "system"),
+            Owner::System => ("system".into(), crate::tr!("macOS (система)"), "system"),
         };
         let cores = process.cpu_usage.max(0.0) / 100.0;
         let entry = groups.entry(key.clone()).or_insert_with(|| {
@@ -160,7 +160,7 @@ pub fn owners_of(
                 Owner::Agent { label, .. } => (label, "agent"),
                 Owner::Script { label, .. } => (label, "script"),
                 Owner::App(name) => (name, "app"),
-                Owner::System => ("macOS (система)".into(), "system"),
+                Owner::System => (crate::tr!("macOS (система)"), "system"),
             };
             Some((*pid, owner))
         })
@@ -182,16 +182,16 @@ fn owner(
     let mut depth = 0;
     while let Some(p) = current {
         if is_claude_session(p) {
-            let folder = folder_label(sys, p.pid);
+            let (folder_key, folder) = folder_label(sys, p.pid);
             return Owner::Agent {
-                key: format!("claude:{folder}"),
+                key: format!("claude:{folder_key}"),
                 label: format!("Claude · {folder}"),
             };
         }
         if is_codex_session(p) {
-            let folder = folder_label(sys, p.pid);
+            let (folder_key, folder) = folder_label(sys, p.pid);
             return Owner::Agent {
-                key: format!("codex:{folder}"),
+                key: format!("codex:{folder_key}"),
                 label: format!("Codex · {folder}"),
             };
         }
@@ -217,9 +217,9 @@ fn owner(
     }
     // A detached run (reparented to launchd) is its own group, named after the
     // script it runs and the folder it runs in.
-    let folder = folder_label(sys, top.pid);
+    let (folder_key, folder) = folder_label(sys, top.pid);
     Owner::Script {
-        key: format!("script:{} · {folder}", script_name(top)),
+        key: format!("script:{} · {folder_key}", script_name(top)),
         label: format!("{} · {folder}", script_name(top)),
     }
 }
@@ -246,22 +246,25 @@ fn is_codex_session(p: &ProcessInfo) -> bool {
         && !p.command.contains("app-server")
 }
 
-fn folder_label(sys: &sysinfo::System, pid: u32) -> String {
+/// Group keys are saved in limits.json, so the "no folder" part of a key
+/// stays this Russian id in every language; only the label is translated.
+const NO_FOLDER_KEY: &str = "без папки"; // i18n-ignore: id in saved limits
+
+/// (part of the group key, part of the label) for the folder a process runs in.
+fn folder_label(sys: &sysinfo::System, pid: u32) -> (String, String) {
     let cwd = sys
         .process(sysinfo::Pid::from_u32(pid))
         .and_then(|p| p.cwd())
         .map(|p| p.to_string_lossy().into_owned())
         .unwrap_or_default();
-    if cwd.is_empty() || cwd == "/" {
-        return "без папки".into();
+    if cwd.is_empty() || cwd == "/" || cwd.contains("/scratch-workspaces/") {
+        return (NO_FOLDER_KEY.into(), crate::tr!("без папки"));
     }
-    if cwd.contains("/scratch-workspaces/") {
-        return "без папки".into();
-    }
-    Path::new(&cwd)
+    let name = Path::new(&cwd)
         .file_name()
         .map(|n| n.to_string_lossy().into_owned())
-        .unwrap_or(cwd)
+        .unwrap_or(cwd);
+    (name.clone(), name)
 }
 
 /// Outermost `.app` bundle in the executable path: helpers deep inside

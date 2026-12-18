@@ -1,5 +1,6 @@
 <script lang="ts">
   import { invoke } from "@tauri-apps/api/core";
+  import { t, locale } from "$lib/i18n";
   import { onDestroy } from "svelte";
   import ProcessIcon from "$lib/components/process/ProcessIcon.svelte";
   import ProcessActivity from "$lib/components/process/ProcessActivity.svelte";
@@ -38,17 +39,18 @@
   } = $props();
 
   const TITLES: Record<Kind, string> = {
-    cpu: "Что сейчас загружает процессор",
-    memory: "Что занимает память",
-    gpu: "Что сейчас загружает видеокарту",
-    network: "Что сейчас использует сеть",
+    cpu: t("Что сейчас загружает процессор"),
+    memory: t("Что занимает память"),
+    gpu: t("Что сейчас загружает видеокарту"),
+    network: t("Что сейчас использует сеть"),
   };
   const HINTS: Record<Kind, string> = {
-    cpu: "100% означает одно полностью занятое ядро.",
-    memory: "Физическая память каждого процесса.",
-    gpu: "Доля времени, которое видеокарта работала на процесс.",
-    network:
+    cpu: t("100% означает одно полностью занятое ядро."),
+    memory: t("Физическая память каждого процесса."),
+    gpu: t("Доля времени, которое видеокарта работала на процесс."),
+    network: t(
       "Скорость обмена с интернетом и локальной сетью по процессам. Обмен программ между собой внутри компьютера сюда не входит.",
+    ),
   };
   // Network and GPU rates need two samples, so they refresh a bit slower.
   const PERIOD: Record<Kind, number> = {
@@ -100,7 +102,7 @@
   });
   onDestroy(() => clearTimeout(timer));
 
-  const rate = (v: number) => `${formatBytes(v)}/с`;
+  const rate = (v: number) => t("{value}/с", { value: formatBytes(v) });
   function primary(item: Consumer) {
     if (kind === "memory") return formatBytes(item.value);
     if (kind === "network")
@@ -126,7 +128,7 @@
   <li class="relative overflow-hidden rounded-md">
     <button
       class="group relative block w-full rounded-md px-2 py-1.5 text-left hover:bg-muted/60 focus-visible:outline-2 focus-visible:outline-ring"
-      title={`${item.command || item.name}\nНажмите, чтобы посмотреть, что делает процесс`}
+      title={`${item.command || item.name}\n${t("Нажмите, чтобы посмотреть, что делает процесс")}`}
       onclick={() => (focused = item)}
     >
       <div
@@ -167,7 +169,10 @@
   </li>{/snippet}
 
 {#if focused}{@const item = focused}{@const owner = ownerLine(item)}
-  <section class="space-y-3" aria-label={`Процесс ${item.name}`}>
+  <section
+    class="space-y-3"
+    aria-label={t("Процесс {name}", { name: item.name })}
+  >
     <button
       class="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground"
       onclick={() => (focused = null)}
@@ -184,7 +189,7 @@
         <div class="flex items-baseline justify-between gap-2">
           <h3 class="truncate text-base font-semibold">{item.name}</h3>
           <span class="shrink-0 text-xs text-muted-foreground tabular-nums"
-            >{primary(item)} на момент клика</span
+            >{t("{value} на момент клика", { value: primary(item) })}</span
           >
         </div>
         <p class="text-xs text-muted-foreground">{describeProcess(item)}</p>
@@ -214,21 +219,22 @@
     {#if error}<p
         class="rounded-lg border border-destructive/40 p-3 text-sm text-destructive"
       >
-        Не удалось получить список: {error}
+        {t("Не удалось получить список: {error}", { error })}
       </p>{:else if !updatedAt}<p class="py-4 text-sm text-muted-foreground">
-        {isFrozen ? "Мониторинг на паузе." : "Замеряю…"}
+        {isFrozen ? t("Мониторинг на паузе.") : t("Замеряю…")}
       </p>{:else if !shown.length}<p
         class="rounded-lg border border-dashed border-border p-4 text-sm text-muted-foreground"
       >
-        {note ?? "Сейчас этот ресурс почти никто не использует."}
+        {note ?? t("Сейчас этот ресурс почти никто не использует.")}
       </p>{:else}<ol class="space-y-1">
         {#each shown as item (item.pid)}{@render row(item, top)}{/each}
       </ol>{/if}
     {#if transit.length && !error}<div class="space-y-1 pt-1">
-        <h4 class="text-xs font-semibold">Транзит: VPN и прокси</h4>
+        <h4 class="text-xs font-semibold">{t("Транзит: VPN и прокси")}</h4>
         <p class="text-[11px] text-muted-foreground">
-          Здесь трафик других программ, который идёт через VPN. Он уже учтён в
-          строках этих программ выше, поэтому в общий список не входит.
+          {t(
+            "Здесь трафик других программ, который идёт через VPN. Он уже учтён в строках этих программ выше, поэтому в общий список не входит.",
+          )}
         </p>
         <ol class="space-y-1 opacity-80">
           {#each transit as item (item.pid)}{@render row(
@@ -239,7 +245,10 @@
       </div>{/if}
     {#if updatedAt}<p class="text-[11px] text-muted-foreground">
         {isFrozen
-          ? "Пауза: список не обновляется."
-          : `Обновлено в ${new Date(updatedAt).toLocaleTimeString()}. Нажмите на процесс, чтобы узнать, что он делает.`}
+          ? t("Пауза: список не обновляется.")
+          : t(
+              "Обновлено в {time}. Нажмите на процесс, чтобы узнать, что он делает.",
+              { time: new Date(updatedAt).toLocaleTimeString(locale()) },
+            )}
       </p>{/if}
   </section>{/if}

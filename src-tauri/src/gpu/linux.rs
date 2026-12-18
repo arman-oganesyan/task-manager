@@ -34,11 +34,12 @@ fn collect_from(root: &Path) -> Vec<GpuDevice> {
             continue;
         }
         let vendor_id = read(&path, "vendor").unwrap_or_default();
+        let unknown = crate::tr!("Неизвестный");
         let vendor = match vendor_id.as_str() {
             "0x1002" => "AMD",
             "0x8086" => "Intel",
             "0x10de" => "NVIDIA",
-            _ => "Неизвестный",
+            _ => unknown.as_str(),
         };
         let amd = fs::read_link(path.join("driver"))
             .ok()
@@ -99,11 +100,10 @@ fn collect_from(root: &Path) -> Vec<GpuDevice> {
             core_clock_mhz: hwmon_number(&path, "freq1_input").map(|v| v / 1_000_000),
             cores: None,
             source: if amd {
-                "Linux amdgpu (sysfs)"
+                "Linux amdgpu (sysfs)".into()
             } else {
-                "Список устройств Linux DRM; загрузка не предоставляется"
-            }
-            .into(),
+                crate::tr!("Список устройств Linux DRM; загрузка не предоставляется")
+            },
         });
         if result.len() == 8 {
             break;

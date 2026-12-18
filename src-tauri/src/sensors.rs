@@ -30,25 +30,27 @@ pub struct Temperatures {
 
 /// What a key measures. Apple does not document SMC keys; these prefixes are
 /// the ones Apple Silicon Macs use (as read by tools such as Stats and macmon).
-fn kind_of(key: &str) -> (&'static str, &'static str) {
+fn kind_of(key: &str) -> (&'static str, String) {
     let k = key.as_bytes();
     match (k.get(1).copied(), k.get(2).copied()) {
         (Some(b'p'), _) | (Some(b'e'), _) | (Some(b'C'), _) | (Some(b'c'), _) => {
-            ("cpu", "Процессор")
+            ("cpu", crate::tr!("Процессор"))
         }
-        (Some(b'g'), _) => ("gpu", "Видеокарта"),
-        (Some(b'm'), _) | (Some(b'M'), _) => ("memory", "Память"),
-        (Some(b'H'), _) | (Some(b'N'), _) => ("ssd", "Накопитель (SSD)"),
+        (Some(b'g'), _) => ("gpu", crate::tr!("Видеокарта")),
+        (Some(b'm'), _) | (Some(b'M'), _) => ("memory", crate::tr!("Память")),
+        (Some(b'H'), _) | (Some(b'N'), _) => ("ssd", crate::tr!("Накопитель (SSD)")),
         // "TG0B…" read the same as the battery ("TB0T"): the gas gauge.
-        (Some(b'B'), _) | (Some(b'G'), _) => ("battery", "Аккумулятор"),
-        (Some(b'W'), _) => ("wireless", "Wi-Fi и Bluetooth"),
-        (Some(b'P'), _) | (Some(b'V'), _) | (Some(b'D'), _) => ("power", "Питание и зарядка"),
+        (Some(b'B'), _) | (Some(b'G'), _) => ("battery", crate::tr!("Аккумулятор")),
+        (Some(b'W'), _) => ("wireless", crate::tr!("Wi-Fi и Bluetooth")),
+        (Some(b'P'), _) | (Some(b'V'), _) | (Some(b'D'), _) => {
+            ("power", crate::tr!("Питание и зарядка"))
+        }
         (Some(b'a'), _) | (Some(b'A'), _) | (Some(b's'), _) | (Some(b'S'), _) | (Some(b'h'), _) => {
-            ("case", "Корпус и воздух")
+            ("case", crate::tr!("Корпус и воздух"))
         }
         _ => (
             "other",
-            "Прочие датчики (Apple не раскрывает, что они меряют)",
+            crate::tr!("Прочие датчики (Apple не раскрывает, что они меряют)"),
         ),
     }
 }
@@ -70,7 +72,7 @@ pub fn group(sensors: Vec<Sensor>) -> Vec<SensorGroup> {
             Some(g) => g.sensors.push(s),
             None => groups.push(SensorGroup {
                 kind: kind.into(),
-                label: label.into(),
+                label,
                 sensors: vec![s],
                 ..Default::default()
             }),
@@ -322,20 +324,20 @@ pub fn read() -> Temperatures {
         let Some(smc) = guard.as_mut() else {
             return Temperatures {
                 groups: Vec::new(),
-                note: Some("Контроллер датчиков (SMC) не открылся.".into()),
+                note: Some(crate::tr!("Контроллер датчиков (SMC) не открылся.")),
             };
         };
         let groups = group(smc.temperatures(None));
         let note = groups
             .is_empty()
-            .then(|| "Этот Mac не отдаёт температуры через SMC.".to_string());
+            .then(|| crate::tr!("Этот Mac не отдаёт температуры через SMC."));
         Temperatures { groups, note }
     }
     #[cfg(not(target_os = "macos"))]
     {
         Temperatures {
             groups: Vec::new(),
-            note: Some("Температуры пока читаются только на macOS.".into()),
+            note: Some(crate::tr!("Температуры пока читаются только на macOS.")),
         }
     }
 }

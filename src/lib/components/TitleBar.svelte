@@ -5,6 +5,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as DropdownMenu from "$lib/components/ui/dropdown-menu/index.js";
   import ThemeSwitcher from "./ThemeSwitcher.svelte";
+  import { t, formatNumber } from "$lib/i18n";
   import {
     Pause,
     Play,
@@ -52,16 +53,24 @@
       ><span
         class={`size-1.5 rounded-full ${isFrozen ? "bg-muted-foreground" : "bg-[var(--status-running)]"}`}
       ></span>{isFrozen
-        ? "Пауза"
-        : `Онлайн · ${$settingsStore.behavior.refreshRate === 1000 ? 1.5 : $settingsStore.behavior.refreshRate / 1000} с`}</span
+        ? t("Пауза")
+        : t("Онлайн · {seconds} с", {
+            seconds: formatNumber(
+              $settingsStore.behavior.refreshRate === 1000
+                ? 1.5
+                : $settingsStore.behavior.refreshRate / 1000,
+            ),
+          })}</span
     >
     <Button
       variant={isFrozen ? "secondary" : "ghost"}
       size="icon-sm"
       aria-label={isFrozen
-        ? "Возобновить обновление"
-        : "Приостановить обновление"}
-      title={isFrozen ? "Возобновить обновление" : "Приостановить обновление"}
+        ? t("Возобновить обновление")
+        : t("Приостановить обновление")}
+      title={isFrozen
+        ? t("Возобновить обновление")
+        : t("Приостановить обновление")}
       aria-pressed={isFrozen}
       onclick={() => onPause(!isFrozen)}
       >{#if isFrozen}<Play />{:else}<Pause />{/if}</Button
@@ -69,8 +78,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Открыть обзор в строке меню"
-      title="Обзор в строке меню"
+      aria-label={t("Открыть обзор в строке меню")}
+      title={t("Обзор в строке меню")}
       onclick={() => command("show_companion")}><PanelsTopLeft /></Button
     >
     <div class="mx-1 h-4 w-px bg-border"></div>
@@ -81,27 +90,27 @@
             {...props}
             variant="ghost"
             size="icon-sm"
-            aria-label="Меню Task Manager"><Ellipsis /></Button
+            aria-label={t("Меню Task Manager")}><Ellipsis /></Button
           >{/snippet}</DropdownMenu.Trigger
       >
       <DropdownMenu.Content align="end" class="w-60">
         <DropdownMenu.Item onclick={() => command("open_settings")}
-          ><Settings2 />Настройки…<DropdownMenu.Shortcut
+          ><Settings2 />{t("Настройки…")}<DropdownMenu.Shortcut
             >{settingsShortcut}</DropdownMenu.Shortcut
           ></DropdownMenu.Item
         >
         <DropdownMenu.Separator />
         <DropdownMenu.Item
           onclick={() => command("open_about", { check: false })}
-          ><Info />О Task Manager</DropdownMenu.Item
+          ><Info />{t("О Task Manager")}</DropdownMenu.Item
         >
         <DropdownMenu.Item
           onclick={() => command("open_about", { check: true })}
-          ><RefreshCw />Проверить обновления…</DropdownMenu.Item
+          ><RefreshCw />{t("Проверить обновления…")}</DropdownMenu.Item
         >
         <DropdownMenu.Separator /><DropdownMenu.Item
           onclick={() => command("quit_app")}
-          >Выйти из Task Manager</DropdownMenu.Item
+          >{t("Выйти из Task Manager")}</DropdownMenu.Item
         >
       </DropdownMenu.Content>
     </DropdownMenu.Root>
@@ -114,6 +123,6 @@
     <span>{actionError}</span><Button
       variant="ghost"
       size="sm"
-      onclick={() => (actionError = "")}>Закрыть</Button
+      onclick={() => (actionError = "")}>{t("Закрыть")}</Button
     >
   </div>{/if}

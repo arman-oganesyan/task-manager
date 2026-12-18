@@ -1,5 +1,6 @@
 <script lang="ts">
   import GpuPanel from "./GpuPanel.svelte";
+  import { t } from "$lib/i18n";
   import GroupsPanel from "./GroupsPanel.svelte";
   import * as Tooltip from "$lib/components/ui/tooltip/index.js";
   import CollapseToggle from "$lib/components/CollapseToggle.svelte";
@@ -37,10 +38,19 @@
   $: gpuUtil = gpus.find((g) => g.utilization != null)?.utilization ?? null;
   $: summary = systemStats
     ? [
-        cpuAverage === null ? null : `Процессор ${cpuAverage.toFixed(0)}%`,
-        `Память ${formatBytes(systemStats.memory_used)} из ${formatBytes(systemStats.memory_total)}`,
-        gpuUtil === null ? null : `Видеокарта ${gpuUtil.toFixed(0)}%`,
-        `Диск свободно ${formatBytes(systemStats.disk_free_bytes)}`,
+        cpuAverage === null
+          ? null
+          : t("Процессор {value}%", { value: cpuAverage.toFixed(0) }),
+        t("Память {used} из {total}", {
+          used: formatBytes(systemStats.memory_used),
+          total: formatBytes(systemStats.memory_total),
+        }),
+        gpuUtil === null
+          ? null
+          : t("Видеокарта {value}%", { value: gpuUtil.toFixed(0) }),
+        t("Диск свободно {free}", {
+          free: formatBytes(systemStats.disk_free_bytes),
+        }),
       ]
         .filter(Boolean)
         .join(" · ")
@@ -51,9 +61,9 @@
     ><div class="block-header">
       <CollapseToggle
         open={$layoutStore.resources}
-        label="ресурсы"
+        label={t("ресурсы")}
         onToggle={() => layoutStore.toggle("resources")}
-      /><span class="text-sm font-semibold">Ресурсы</span
+      /><span class="text-sm font-semibold">{t("Ресурсы")}</span
       >{#if !$layoutStore.resources}<span
           class="truncate text-xs text-muted-foreground tabular-nums"
           >{summary}</span
@@ -61,7 +71,7 @@
     </div>
     {#if $layoutStore.resources}<section
         class="resource-grid shrink-0"
-        aria-label="Ресурсы системы"
+        aria-label={t("Ресурсы системы")}
       >
         <CpuPanel
           stats={systemStats}
@@ -109,7 +119,7 @@
         />
       </section>{/if}{#if cpuLimits}<section
         class="groups-row shrink-0"
-        aria-label="Кто занимает процессор"
+        aria-label={t("Кто занимает процессор")}
       >
         <GroupsPanel
           {groups}

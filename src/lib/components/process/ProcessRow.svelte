@@ -6,6 +6,7 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import * as Table from "$lib/components/ui/table/index.js";
   import { ChevronRight, ChevronDown, Pin } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   export let process: Process;
   export let columns: Column[];
   export let isPinned: boolean;
@@ -49,9 +50,15 @@
                   size="icon-xs"
                   disabled={expansionLocked}
                   aria-expanded={tree.expanded}
-                  aria-label={`${tree.expanded ? "Свернуть" : "Развернуть"} дочерние процессы: ${process.name}`}
+                  aria-label={tree.expanded
+                    ? t("Свернуть дочерние процессы: {name}", {
+                        name: process.name,
+                      })
+                    : t("Развернуть дочерние процессы: {name}", {
+                        name: process.name,
+                      })}
                   title={expansionLocked
-                    ? "Сбросьте поиск и фильтры, чтобы свернуть эту ветку"
+                    ? t("Сбросьте поиск и фильтры, чтобы свернуть эту ветку")
                     : undefined}
                   onclick={() => tree && onToggleExpand(tree.key)}
                   >{#if tree.expanded}<ChevronDown />{:else}<ChevronRight
@@ -70,8 +77,9 @@
             >{#if tree && tree.familyProcessCount > 1}<Badge
                 variant="secondary"
                 class="px-1.5 text-[10px] font-normal"
-                title={`Процессов в семействе: ${tree.familyProcessCount}`}
-                >{tree.familyProcessCount}</Badge
+                title={t("Процессов в семействе: {count}", {
+                  count: tree.familyProcessCount,
+                })}>{tree.familyProcessCount}</Badge
               >{/if}{#if isPinned}<Pin
                 class="size-3 shrink-0 fill-primary/20 text-primary"
               />{/if}
@@ -82,12 +90,18 @@
               ? "rounded bg-destructive/10 px-1.5 py-1 text-destructive"
               : ""}
             title={tree
-              ? `Суммарная загрузка CPU по процессам: ${tree.familyProcessCount}`
+              ? t("Суммарная загрузка CPU по процессам: {count}", {
+                  count: tree.familyProcessCount,
+                })
               : undefined}>{cpu.toFixed(1)}%</span
           >
         {:else if tree && column.id === "memory_usage"}<span
-            title="Сумма физической памяти этого процесса и всех потомков; общие страницы могут учитываться повторно."
-            >{(tree.familyMemoryUsage / (1024 * 1024)).toFixed(1)} МБ</span
+            title={t(
+              "Сумма физической памяти этого процесса и всех потомков; общие страницы могут учитываться повторно.",
+            )}
+            >{t("{value} МБ", {
+              value: (tree.familyMemoryUsage / (1024 * 1024)).toFixed(1),
+            })}</span
           >
         {:else if column.id === "status"}<span
             class="flex items-center gap-1.5 text-xs text-muted-foreground"

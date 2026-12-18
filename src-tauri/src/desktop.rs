@@ -8,7 +8,9 @@ use tauri::{
 pub struct DesktopState(pub Mutex<String>);
 fn show(app: &AppHandle, label: &str) -> Result<(), String> {
     crate::companion::hide(app);
-    let window = app.get_webview_window(label).ok_or("Окно недоступно")?;
+    let window = app
+        .get_webview_window(label)
+        .ok_or_else(|| crate::tr!("Окно недоступно"))?;
     window.unminimize().map_err(|e| e.to_string())?;
     window.show().map_err(|e| e.to_string())?;
     window.set_focus().map_err(|e| e.to_string())
@@ -45,17 +47,29 @@ pub fn open_about(app: AppHandle, check: bool) -> Result<(), String> {
     }
     Ok(())
 }
-pub fn setup(app: &AppHandle) -> tauri::Result<()> {
-    let about = MenuItem::with_id(app, "app-about", "О Task Manager", true, None::<&str>)?;
-    let updates = MenuItem::with_id(
+fn install_menu(app: &AppHandle) -> tauri::Result<()> {
+    let about = MenuItem::with_id(
         app,
-        "app-updates",
-        "Проверить обновления…",
+        "app-about",
+        crate::tr!("О Task Manager"),
         true,
         None::<&str>,
     )?;
-    let settings = MenuItem::with_id(app, "app-settings", "Настройки…", true, Some("CmdOrCtrl+,"))?;
-    let quit = Stock::quit(app, Some("Выйти из Task Manager"))?;
+    let updates = MenuItem::with_id(
+        app,
+        "app-updates",
+        crate::tr!("Проверить обновления…"),
+        true,
+        None::<&str>,
+    )?;
+    let settings = MenuItem::with_id(
+        app,
+        "app-settings",
+        crate::tr!("Настройки…"),
+        true,
+        Some("CmdOrCtrl+,"),
+    )?;
+    let quit = Stock::quit(app, Some(crate::tr!("Выйти из Task Manager").as_str()))?;
     let application = Submenu::with_items(
         app,
         "Task Manager",
@@ -65,40 +79,58 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     #[cfg(target_os = "macos")]
     application.append_items(&[
         &Stock::separator(app)?,
-        &Stock::services(app, Some("Службы"))?,
+        &Stock::services(app, Some(crate::tr!("Службы").as_str()))?,
         &Stock::separator(app)?,
-        &Stock::hide(app, Some("Скрыть Task Manager"))?,
-        &Stock::hide_others(app, Some("Скрыть остальные"))?,
-        &Stock::show_all(app, Some("Показать все"))?,
+        &Stock::hide(app, Some(crate::tr!("Скрыть Task Manager").as_str()))?,
+        &Stock::hide_others(app, Some(crate::tr!("Скрыть остальные").as_str()))?,
+        &Stock::show_all(app, Some(crate::tr!("Показать все").as_str()))?,
     ])?;
     application.append_items(&[&Stock::separator(app)?, &quit])?;
     let edit = Submenu::with_items(
         app,
-        "Правка",
+        crate::tr!("Правка"),
         true,
         &[
-            &Stock::undo(app, Some("Отменить"))?,
-            &Stock::redo(app, Some("Повторить"))?,
+            &Stock::undo(app, Some(crate::tr!("Отменить").as_str()))?,
+            &Stock::redo(app, Some(crate::tr!("Повторить##redo").as_str()))?,
             &Stock::separator(app)?,
-            &Stock::cut(app, Some("Вырезать"))?,
-            &Stock::copy(app, Some("Копировать"))?,
-            &Stock::paste(app, Some("Вставить"))?,
-            &Stock::select_all(app, Some("Выбрать всё"))?,
+            &Stock::cut(app, Some(crate::tr!("Вырезать").as_str()))?,
+            &Stock::copy(app, Some(crate::tr!("Копировать").as_str()))?,
+            &Stock::paste(app, Some(crate::tr!("Вставить").as_str()))?,
+            &Stock::select_all(app, Some(crate::tr!("Выбрать всё").as_str()))?,
         ],
     )?;
-    let list = MenuItem::with_id(app, "view-list", "Список процессов", true, None::<&str>)?;
-    let tree = MenuItem::with_id(app, "view-tree", "Дерево процессов", true, None::<&str>)?;
-    let appearance = MenuItem::with_id(app, "view-appearance", "Оформление…", true, None::<&str>)?;
+    let list = MenuItem::with_id(
+        app,
+        "view-list",
+        crate::tr!("Список процессов"),
+        true,
+        None::<&str>,
+    )?;
+    let tree = MenuItem::with_id(
+        app,
+        "view-tree",
+        crate::tr!("Дерево процессов"),
+        true,
+        None::<&str>,
+    )?;
+    let appearance = MenuItem::with_id(
+        app,
+        "view-appearance",
+        crate::tr!("Оформление…"),
+        true,
+        None::<&str>,
+    )?;
     let overview = MenuItem::with_id(
         app,
         "view-overview",
-        "Обзор в строке меню",
+        crate::tr!("Обзор в строке меню"),
         true,
         None::<&str>,
     )?;
     let view = Submenu::with_items(
         app,
-        "Вид",
+        crate::tr!("Вид##menu"),
         true,
         &[
             &list,
@@ -110,17 +142,30 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     )?;
     let window = Submenu::with_items(
         app,
-        "Окно",
+        crate::tr!("Окно"),
         true,
         &[
-            &Stock::minimize(app, Some("Свернуть"))?,
-            &Stock::close_window(app, Some("Закрыть окно"))?,
+            &Stock::minimize(app, Some(crate::tr!("Свернуть##window").as_str()))?,
+            &Stock::close_window(app, Some(crate::tr!("Закрыть окно").as_str()))?,
         ],
     )?;
     app.set_menu(Menu::with_items(
         app,
         &[&application, &edit, &view, &window],
     )?)?;
+    Ok(())
+}
+
+/// Rebuilds the menu bar in the current language (main thread only).
+pub fn refresh_menu(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let _ = install_menu(&handle);
+    });
+}
+
+pub fn setup(app: &AppHandle) -> tauri::Result<()> {
+    install_menu(app)?;
     app.on_menu_event(|app, event| {
         let _ = match event.id.as_ref() {
             "app-settings" => open_settings(app.clone(), None),

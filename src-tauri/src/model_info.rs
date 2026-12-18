@@ -571,7 +571,7 @@ fn read_folder(root: &Path, model: &mut LoadedModel) {
     } else if ext_count("pt") + ext_count("pth") + ext_count("bin") + ext_count("ckpt") > 0 {
         "PyTorch".into()
     } else {
-        "веса модели".into()
+        crate::tr!("веса модели")
     };
     if root.join("model_index.json").is_file() {
         model.format = format!("{} (Diffusers)", model.format);
@@ -742,7 +742,9 @@ fn read_card(card: &str, model: &mut LoadedModel) {
     let score = |p: &str| {
         let lower = p.to_lowercase();
         let mut score = 0;
-        if lower.contains("model") || lower.contains("модел") {
+        // Russian model cards say «модель». i18n-ignore below.
+        let mentions_model = lower.contains("model") || lower.contains("модел"); // i18n-ignore
+        if mentions_model {
             score += 1;
         }
         if lower.contains(" is a ")
@@ -809,19 +811,19 @@ fn first_sentences(text: &str, limit: usize) -> String {
 
 fn task_name(tag: &str) -> String {
     match tag {
-        "text-generation" => "генерация текста".into(),
-        "image-text-to-text" => "понимает текст и картинки, отвечает текстом".into(),
-        "any-to-any" => "мультимодальная: текст, картинки, звук".into(),
-        "automatic-speech-recognition" => "распознавание речи".into(),
-        "text-to-speech" | "text-to-audio" => "синтез речи и звука".into(),
-        "text-to-image" => "генерация картинок".into(),
-        "image-to-image" => "обработка картинок".into(),
-        "text-to-video" | "image-to-video" => "генерация видео".into(),
-        "feature-extraction" | "sentence-similarity" => "эмбеддинги: поиск по смыслу".into(),
-        "text-classification" | "zero-shot-classification" => "классификация текста".into(),
-        "image-classification" => "распознавание картинок".into(),
-        "translation" => "перевод".into(),
-        "summarization" => "пересказ текста".into(),
+        "text-generation" => crate::tr!("генерация текста"),
+        "image-text-to-text" => crate::tr!("понимает текст и картинки, отвечает текстом"),
+        "any-to-any" => crate::tr!("мультимодальная: текст, картинки, звук"),
+        "automatic-speech-recognition" => crate::tr!("распознавание речи"),
+        "text-to-speech" | "text-to-audio" => crate::tr!("синтез речи и звука"),
+        "text-to-image" => crate::tr!("генерация картинок"),
+        "image-to-image" => crate::tr!("обработка картинок"),
+        "text-to-video" | "image-to-video" => crate::tr!("генерация видео"),
+        "feature-extraction" | "sentence-similarity" => crate::tr!("эмбеддинги: поиск по смыслу"),
+        "text-classification" | "zero-shot-classification" => crate::tr!("классификация текста"),
+        "image-classification" => crate::tr!("распознавание картинок"),
+        "translation" => crate::tr!("перевод"),
+        "summarization" => crate::tr!("пересказ текста"),
         other => other.replace('-', " "),
     }
 }
@@ -833,34 +835,34 @@ fn task_from_architecture(arch: &str) -> Option<String> {
         || lower.contains("speechrecognition")
         || lower.contains("ctc")
     {
-        "распознавание речи"
+        crate::tr!("распознавание речи")
     } else if lower.contains("tts") || lower.contains("texttospeech") || lower.contains("kokoro") {
-        "синтез речи"
+        crate::tr!("синтез речи")
     } else if lower.contains("unet")
         || lower.contains("diffusion")
         || lower.contains("transformer2d")
         || lower.contains("flux")
     {
-        "генерация картинок"
+        crate::tr!("генерация картинок")
     } else if lower.contains("embedding")
         || lower.ends_with("model") && (lower.contains("bert") || lower.contains("e5"))
     {
-        "эмбеддинги: поиск по смыслу"
+        crate::tr!("эмбеддинги: поиск по смыслу")
     } else if lower.contains("conditionalgeneration")
         && (lower.contains("vl") || lower.contains("omni") || lower.contains("vision"))
     {
-        "понимает текст и картинки, отвечает текстом"
+        crate::tr!("понимает текст и картинки, отвечает текстом")
     } else if lower.contains("causallm")
         || lower.contains("conditionalgeneration")
         || ["llama", "qwen", "gemma", "mistral", "phi", "gpt"]
             .iter()
             .any(|f| lower.starts_with(f))
     {
-        "генерация текста"
+        crate::tr!("генерация текста")
     } else {
         return None;
     };
-    Some(task.to_string())
+    Some(task)
 }
 
 /// The language model's settings sit at the top or under a sub-config.
@@ -944,7 +946,7 @@ fn read_config(config: &Value, model: &mut LoadedModel) {
             .and_then(Value::as_u64);
         let label = match method {
             None if config.get("quantization").is_some() => "MLX".to_string(),
-            None => "сжатая".to_string(),
+            None => crate::tr!("сжатая"),
             Some("fp8") => "FP8".into(),
             Some("mxfp4") => "MXFP4".into(),
             Some("bitsandbytes") => "bitsandbytes".into(),
@@ -952,9 +954,11 @@ fn read_config(config: &Value, model: &mut LoadedModel) {
             Some(m) => m.to_uppercase(),
         };
         model.precision = Some(match (bits, group) {
-            (Some(b), Some(g)) => format!("{b} бит ({label}, группа {g})"),
-            (Some(b), None) => format!("{b} бит ({label})"),
-            (None, Some(g)) => format!("{label}, группа {g}"),
+            (Some(b), Some(g)) => {
+                crate::tr!("{b} бит ({label}, группа {g})", b = b, label = label, g = g)
+            }
+            (Some(b), None) => crate::tr!("{b} бит ({label})", b = b, label = label),
+            (None, Some(g)) => crate::tr!("{label}, группа {g}", label = label, g = g),
             (None, None) => label,
         });
     } else if let Some(dtype) = dtype {
@@ -964,7 +968,7 @@ fn read_config(config: &Value, model: &mut LoadedModel) {
             "float32" => "FP32",
             other => other,
         };
-        model.precision = Some(format!("{short}, без сжатия"));
+        model.precision = Some(crate::tr!("{short}, без сжатия", short = short));
     }
 }
 
@@ -1054,7 +1058,7 @@ fn quant_in_name(text: &str) -> Option<String> {
         }
         if let Some(bits) = part.strip_suffix("BIT") {
             if bits.chars().all(|c| c.is_ascii_digit()) && !bits.is_empty() {
-                return Some(format!("{bits} бит"));
+                return Some(crate::tr!("{bits} бит", bits = bits));
             }
         }
     }

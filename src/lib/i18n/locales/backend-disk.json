@@ -1,0 +1,153 @@
+{
+  "Не удалось определить домашнюю папку": {
+    "en": "Couldn't determine the home folder",
+    "zh": "无法确定主文件夹"
+  },
+  "Сохранённый анализ пропал": {
+    "en": "The saved analysis is gone",
+    "zh": "已保存的分析结果丢失"
+  },
+  "Обновление остановлено": { "en": "Update stopped", "zh": "更新已停止" },
+  "Сканирование остановлено": { "en": "Scan stopped", "zh": "扫描已停止" },
+  "Диск ещё не просканирован": {
+    "en": "The disk hasn't been scanned yet",
+    "zh": "尚未扫描磁盘"
+  },
+  "Папка не найдена в анализе": {
+    "en": "Folder not found in the analysis",
+    "zh": "分析结果中找不到该文件夹"
+  },
+  "Домашняя папка": { "en": "Home folder", "zh": "主文件夹" },
+  "Кэш программ": { "en": "App caches", "zh": "应用缓存" },
+  "Программа заново создаст кэш при необходимости. Перед удалением лучше закрыть её.": {
+    "en": "The app will recreate its cache when needed. It's best to quit the app before deleting.",
+    "zh": "应用会在需要时重新创建缓存。删除前最好先退出该应用。"
+  },
+  "Журналы": { "en": "Logs", "zh": "日志" },
+  "Старые журналы работы программ.": {
+    "en": "Old app logs.",
+    "zh": "应用的旧日志。"
+  },
+  "Промежуточные файлы сборки Xcode, пересоздаются при сборке.": {
+    "en": "Intermediate Xcode build files, recreated on build.",
+    "zh": "Xcode 中间构建文件，构建时会重新生成。"
+  },
+  "Архивы сборок Xcode для публикации. Удаляйте, если они не нужны.": {
+    "en": "Xcode build archives for distribution. Delete them if you don't need them.",
+    "zh": "用于发布的 Xcode 构建归档。如不需要可删除。"
+  },
+  "Символы отладки для подключавшихся iPhone, загрузятся снова.": {
+    "en": "Debug symbols for previously connected iPhones, downloaded again when needed.",
+    "zh": "曾连接过的 iPhone 的调试符号，需要时会重新下载。"
+  },
+  "Символы отладки для часов, загрузятся снова.": {
+    "en": "Debug symbols for Apple Watch, downloaded again when needed.",
+    "zh": "Apple Watch 的调试符号，需要时会重新下载。"
+  },
+  "Кэш симуляторов Xcode.": {
+    "en": "Xcode simulator cache.",
+    "zh": "Xcode 模拟器缓存。"
+  },
+  "Кэш пакетов npm, загрузится снова.": {
+    "en": "npm package cache, downloaded again when needed.",
+    "zh": "npm 包缓存，需要时会重新下载。"
+  },
+  "Хранилище пакетов pnpm, загрузится снова.": {
+    "en": "pnpm package store, downloaded again when needed.",
+    "zh": "pnpm 包存储，需要时会重新下载。"
+  },
+  "Кэш пакетов Bun.": { "en": "Bun package cache.", "zh": "Bun 包缓存。" },
+  "Кэш Gradle.": { "en": "Gradle cache.", "zh": "Gradle 缓存。" },
+  "Исходники пакетов Rust, загрузятся снова.": {
+    "en": "Rust package sources, downloaded again when needed.",
+    "zh": "Rust 包源码，需要时会重新下载。"
+  },
+  "Модули Go, загрузятся снова.": {
+    "en": "Go modules, downloaded again when needed.",
+    "zh": "Go 模块，需要时会重新下载。"
+  },
+  "Пакеты Maven, загрузятся снова.": {
+    "en": "Maven packages, downloaded again when needed.",
+    "zh": "Maven 包，需要时会重新下载。"
+  },
+  "Разработка": { "en": "Development", "zh": "开发" },
+  "Папка .cache": { "en": ".cache folder", "zh": ".cache 文件夹" },
+  "Кэши инструментов командной строки. Здесь бывают скачанные модели: проверьте, прежде чем удалять.": {
+    "en": "Command-line tool caches. Downloaded models can live here: check before deleting.",
+    "zh": "命令行工具的缓存。这里可能有已下载的模型，删除前请先检查。"
+  },
+  "Зависимости проекта JavaScript, вернутся после npm install.": {
+    "en": "JavaScript project dependencies, restored by npm install.",
+    "zh": "JavaScript 项目依赖，运行 npm install 后会恢复。"
+  },
+  "Сборка проекта Rust, вернётся после cargo build.": {
+    "en": "Rust project build output, restored by cargo build.",
+    "zh": "Rust 项目构建产物，运行 cargo build 后会恢复。"
+  },
+  "Виртуальное окружение Python, его можно создать заново.": {
+    "en": "Python virtual environment, can be recreated.",
+    "zh": "Python 虚拟环境，可以重新创建。"
+  },
+  "Папки сборки проектов": {
+    "en": "Project build folders",
+    "zh": "项目构建文件夹"
+  },
+  "Разрешите Task Manager управлять Finder: Системные настройки → Конфиденциальность и безопасность → Автоматизация.": {
+    "en": "Allow Task Manager to control Finder: System Settings → Privacy & Security → Automation.",
+    "zh": "请允许 Task Manager 控制 Finder：系统设置 → 隐私与安全性 → 自动化。"
+  },
+  "Finder не очистил корзину: {text}": {
+    "en": "Finder didn't empty the Trash: {text}",
+    "zh": "Finder 未能清倒废纸篓：{text}"
+  },
+  "Недопустимый путь": { "en": "Invalid path", "zh": "无效路径" },
+  "Файл уже не существует": {
+    "en": "The file no longer exists",
+    "zh": "文件已不存在"
+  },
+  "Это часть программы: удаляйте программу целиком": {
+    "en": "This is part of an app: delete the whole app instead",
+    "zh": "这是应用的一部分，请删除整个应用"
+  },
+  "Домашнюю папку удалить нельзя": {
+    "en": "The home folder can't be deleted",
+    "zh": "不能删除主文件夹"
+  },
+  "Это системная папка пользователя": {
+    "en": "This is a standard user folder",
+    "zh": "这是用户的系统文件夹"
+  },
+  "Эту папку библиотеки удалять нельзя": {
+    "en": "This Library folder can't be deleted",
+    "zh": "不能删除此资源库文件夹"
+  },
+  "Программы Apple удалять нельзя": {
+    "en": "Apple apps can't be deleted",
+    "zh": "不能删除 Apple 应用"
+  },
+  "Удалять можно только файлы в домашней папке и программы": {
+    "en": "Only files in the home folder and apps can be deleted",
+    "zh": "只能删除主文件夹中的文件和应用"
+  },
+  "Не удалось переместить в корзину": {
+    "en": "Couldn't move to Trash",
+    "zh": "无法移到废纸篓"
+  },
+  "Корзина поддерживается только на macOS": {
+    "en": "Trash is only supported on macOS",
+    "zh": "仅 macOS 支持废纸篓"
+  },
+  "Нет прав. Попробуйте переместить в корзину через Finder": {
+    "en": "Permission denied. Try moving it to the Trash in Finder",
+    "zh": "没有权限。请尝试在 Finder 中移到废纸篓"
+  },
+  "Слишком много объектов за раз": {
+    "en": "Too many items at once",
+    "zh": "一次选择的项目过多"
+  },
+  "Файл не найден": { "en": "File not found", "zh": "找不到文件" },
+  "другая версия": { "en": "different version", "zh": "版本不同" },
+  "порядок узлов": { "en": "node order", "zh": "节点顺序错误" },
+  "файл вне дерева": { "en": "file outside the tree", "zh": "文件不在树中" },
+  "слишком длинное имя": { "en": "name too long", "zh": "名称过长" }
+}

@@ -8,6 +8,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { Check, Search } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   let glassySupported = false;
   export let onselect: () => void = () => {};
   export let embedded = false;
@@ -22,7 +23,9 @@
   });
   $: groups = [
     ...THEME_GROUPS,
-    ...(glassySupported ? [{ label: "Стеклянные", themes: ["glassy"] }] : []),
+    ...(glassySupported
+      ? [{ label: t("Стеклянные"), themes: ["glassy"] }]
+      : []),
   ];
   $: filtered = groups
     .map((group) => ({
@@ -43,8 +46,8 @@
   <Search
     class="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"
   /><Input
-    aria-label="Найти тему"
-    placeholder="Найти тему…"
+    aria-label={t("Найти тему")}
+    placeholder={t("Найти тему…")}
     bind:value={query}
     class="pl-9"
   />
@@ -74,6 +77,6 @@
           >{/each}
       </div>
     </div>{:else}<p class="p-3 text-center text-sm text-muted-foreground">
-      Подходящих тем нет.
+      {t("Подходящих тем нет.")}
     </p>{/each}
 </div>

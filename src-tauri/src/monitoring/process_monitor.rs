@@ -198,7 +198,7 @@ impl ProcessMonitor {
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .map(|d| d.as_secs())
-            .map_err(|e| format!("Не удалось получить системное время: {}", e))
+            .map_err(|e| crate::tr!("Не удалось получить системное время: {e}", e = e))
     }
 
     /// Collects raw process data from the system

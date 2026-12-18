@@ -8,6 +8,7 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { ExternalLink, RefreshCw } from "@lucide/svelte";
   import { isNewerVersion } from "$lib/utils/app-version.js";
+  import { t } from "$lib/i18n";
   let version = "";
   let latestVersion = "";
   let checking = false;
@@ -73,16 +74,21 @@
     <div>
       <h2 class="font-semibold">Task Manager {version ? `v${version}` : ""}</h2>
       <p class="mt-1 text-xs text-muted-foreground">
-        {APP_INFO.name} · автор: {APP_INFO.developer}
+        {t("{name} · автор: {developer}", {
+          name: APP_INFO.name,
+          developer: APP_INFO.developer,
+        })}
       </p>
     </div>
-    <Badge variant="secondary" class="ml-auto font-normal">Открытый код</Badge>
+    <Badge variant="secondary" class="ml-auto font-normal"
+      >{t("Открытый код")}</Badge
+    >
   </div>
   <pre
     class="overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-[8px] leading-tight text-primary">{ASCII_ART}</pre>
   <div class="space-y-2 text-xs">
     <div class="flex justify-between">
-      <span class="text-muted-foreground">Стек</span><span
+      <span class="text-muted-foreground">{t("Стек")}</span><span
         >{APP_INFO.stack.join(" · ")}</span
       >
     </div>
@@ -93,7 +99,7 @@
       href={APP_INFO.github}
       target="_blank"
       rel="noopener noreferrer"
-      >Исходный код на GitHub<ExternalLink class="size-3" /></Button
+      >{t("Исходный код на GitHub")}<ExternalLink class="size-3" /></Button
     >
   </div>
   <div
@@ -101,24 +107,24 @@
   >
     <span class="text-xs text-muted-foreground"
       >{checking
-        ? "Проверка последней версии…"
+        ? t("Проверка последней версии…")
         : failed
-          ? "Не удалось проверить обновления"
+          ? t("Не удалось проверить обновления")
           : hasUpdate
-            ? `Доступна версия ${latestVersion}`
+            ? t("Доступна версия {version}", { version: latestVersion })
             : latestVersion
-              ? "У вас последняя стабильная версия"
-              : "Сведения о версии приложения"}</span
+              ? t("У вас последняя стабильная версия")
+              : t("Сведения о версии приложения")}</span
     >{#if hasUpdate}<Button
         variant="outline"
         size="sm"
         href="https://github.com/abdenasser/neohtop/releases/latest"
         target="_blank"
-        rel="noopener noreferrer">Открыть релиз<ExternalLink /></Button
+        rel="noopener noreferrer">{t("Открыть релиз")}<ExternalLink /></Button
       >{:else if failed}<Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Повторить проверку обновлений"
+        aria-label={t("Повторить проверку обновлений")}
         onclick={checkLatestVersion}><RefreshCw /></Button
       >{/if}
   </div>

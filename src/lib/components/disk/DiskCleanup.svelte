@@ -41,6 +41,7 @@
   import FileRow from "./FileRow.svelte";
   import AppList from "./AppList.svelte";
   import { Selection } from "./selection.svelte";
+  import { t, tn, locale } from "$lib/i18n";
 
   let {
     open = $bindable(false),
@@ -56,23 +57,23 @@
 
   type Tab = "large" | "stale" | "apps" | "folders" | "junk";
   const TABS: { id: Tab; label: string; icon: typeof Files }[] = [
-    { id: "large", label: "Крупные файлы", icon: Files },
-    { id: "stale", label: "Давно не открывались", icon: Clock },
-    { id: "apps", label: "Программы", icon: AppWindow },
-    { id: "folders", label: "Папки", icon: FolderTree },
-    { id: "junk", label: "Кэши и мусор", icon: Brush },
+    { id: "large", label: t("Крупные файлы"), icon: Files },
+    { id: "stale", label: t("Давно не открывались"), icon: Clock },
+    { id: "apps", label: t("Программы"), icon: AppWindow },
+    { id: "folders", label: t("Папки"), icon: FolderTree },
+    { id: "junk", label: t("Кэши и мусор"), icon: Brush },
   ];
   const MIN_SIZES = [
-    { value: 10, label: "от 10 МБ" },
-    { value: 100, label: "от 100 МБ" },
-    { value: 500, label: "от 500 МБ" },
-    { value: 1024, label: "от 1 ГБ" },
+    { value: 10, label: t("от 10 МБ") },
+    { value: 100, label: t("от 100 МБ") },
+    { value: 500, label: t("от 500 МБ") },
+    { value: 1024, label: t("от 1 ГБ") },
   ];
   const PERIODS = [
-    { value: 90, label: "больше 3 месяцев" },
-    { value: 180, label: "больше полугода" },
-    { value: 365, label: "больше года" },
-    { value: 730, label: "больше 2 лет" },
+    { value: 90, label: t("больше 3 месяцев") },
+    { value: 180, label: t("больше полугода") },
+    { value: 365, label: t("больше года") },
+    { value: 730, label: t("больше 2 лет") },
   ];
   const LIMIT = 400;
 
@@ -260,21 +261,24 @@
     class="flex h-[88vh] max-h-[900px] flex-col gap-0 overflow-hidden p-0 sm:max-w-[min(1120px,94vw)]"
   >
     <Dialog.Header class="gap-3 border-b border-border px-6 pt-5 pb-4 pr-14">
-      <Dialog.Title class="text-lg">Место на диске</Dialog.Title>
+      <Dialog.Title class="text-lg">{t("Место на диске")}</Dialog.Title>
       <Dialog.Description
-        >Крупные и забытые файлы, программы и кэши. Выберите лишнее и
-        переместите в корзину или удалите навсегда.</Dialog.Description
+        >{t(
+          "Крупные и забытые файлы, программы и кэши. Выберите лишнее и переместите в корзину или удалите навсегда.",
+        )}</Dialog.Description
       >
       <div class="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
         <div class="space-y-1.5">
           <div class="flex items-baseline gap-2 text-sm tabular-nums">
             <span class="text-xl font-semibold">{formatBytes(diskFree)}</span
             ><span class="text-muted-foreground"
-              >свободно из {formatBytes(diskTotal)}</span
+              >{t("свободно из {size}", { size: formatBytes(diskTotal) })}</span
             >
             {#if progress?.total}<span
                 class="ml-auto text-xs text-muted-foreground"
-                >домашняя папка {formatBytes(progress.total)}</span
+                >{t("домашняя папка {size}", {
+                  size: formatBytes(progress.total),
+                })}</span
               >{/if}
           </div>
           <div class="relative h-2 overflow-hidden rounded-full bg-muted">
@@ -291,38 +295,50 @@
             {#if progress?.running}
               <LoaderCircle
                 class="mr-1 inline size-3 animate-spin"
-              />{#if progress.phase === "full"}Сканирую домашнюю папку целиком: {progress.files.toLocaleString(
-                  "ru",
-                )}
-                файлов, {formatBytes(progress.bytes)}{progress.current
+              />{#if progress.phase === "full"}{t(
+                  "Сканирую домашнюю папку целиком: {count} файлов, {size}",
+                  {
+                    count: progress.files.toLocaleString(locale()),
+                    size: formatBytes(progress.bytes),
+                  },
+                )}{progress.current
                   ? ` · ~/${progress.current}`
-                  : ""}{:else if progress.phase === "update"}Перечитываю
-                изменённые папки: {progress.changed.toLocaleString(
-                  "ru",
-                )}{:else if progress.phase === "changes"}Узнаю у macOS, что
-                изменилось с прошлого раза{:else}Открываю сохранённый анализ{/if}
+                  : ""}{:else if progress.phase === "update"}{t(
+                  "Перечитываю изменённые папки: {count}",
+                  { count: progress.changed.toLocaleString(locale()) },
+                )}{:else if progress.phase === "changes"}{t(
+                  "Узнаю у macOS, что изменилось с прошлого раза",
+                )}{:else}{t("Открываю сохранённый анализ")}{/if}
             {:else if progress?.finished_at}
-              Данные на {new Date(progress.finished_at * 1000).toLocaleString(
-                "ru",
-                { dateStyle: "short", timeStyle: "short" },
-              )}{progress.last === "updated"
+              {t("Данные на {date}", {
+                date: new Date(progress.finished_at * 1000).toLocaleString(
+                  locale(),
+                  { dateStyle: "short", timeStyle: "short" },
+                ),
+              })}{progress.last === "updated"
                 ? progress.changed
-                  ? `, дообновлено ${progress.changed.toLocaleString("ru")} изменённых папок`
-                  : ", изменений с прошлого раза нет"
-                : ""}. Яркая часть полосы: домашняя папка, бледная: система и
-              остальное.
+                  ? t(", дообновлено {count} изменённых папок", {
+                      count: progress.changed.toLocaleString(locale()),
+                    })
+                  : t(", изменений с прошлого раза нет")
+                : ""}{t(
+                ". Яркая часть полосы: домашняя папка, бледная: система и остальное.",
+              )}
             {:else}
-              Домашняя папка ещё не просканирована.
+              {t("Домашняя папка ещё не просканирована.")}
             {/if}
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <span class="text-xs text-muted-foreground tabular-nums"
-            >Корзина: {trash === undefined
-              ? "…"
-              : trash === null
-                ? "размер скрыт macOS"
-                : formatBytes(trash)}</span
+            >{t("Корзина: {size}", {
+              size:
+                trash === undefined
+                  ? "…"
+                  : trash === null
+                    ? t("размер скрыт macOS")
+                    : formatBytes(trash),
+            })}</span
           >
           <Button
             variant="outline"
@@ -330,22 +346,23 @@
             disabled={emptying || trash === 0}
             onclick={emptyTrash}
             >{#if emptying}<LoaderCircle class="animate-spin" />{:else}<Trash
-              />{/if}Очистить корзину</Button
+              />{/if}{t("Очистить корзину")}</Button
           >
           {#if progress?.running}<Button
               variant="outline"
               size="sm"
-              onclick={cancelScan}><Square />Остановить</Button
+              onclick={cancelScan}><Square />{t("Остановить")}</Button
             >{:else}<Button
               variant="outline"
               size="sm"
-              title="Перечитать только папки, изменённые с прошлого раза"
-              onclick={() => startScan()}><RefreshCw />Обновить</Button
+              title={t("Перечитать только папки, изменённые с прошлого раза")}
+              onclick={() => startScan()}><RefreshCw />{t("Обновить")}</Button
             >{#if scanned}<Button
                 variant="ghost"
                 size="sm"
-                title="Пройти всю домашнюю папку заново, около минуты"
-                onclick={() => startScan(true)}>Сканировать заново</Button
+                title={t("Пройти всю домашнюю папку заново, около минуты")}
+                onclick={() => startScan(true)}
+                >{t("Сканировать заново")}</Button
               >{/if}{/if}
         </div>
       </div>
@@ -355,13 +372,13 @@
       class="flex flex-wrap items-center gap-1 border-b border-border px-4 py-2"
       role="tablist"
     >
-      {#each TABS as t (t.id)}
+      {#each TABS as item (item.id)}
         <Button
           role="tab"
-          aria-selected={tab === t.id}
-          variant={tab === t.id ? "secondary" : "ghost"}
+          aria-selected={tab === item.id}
+          variant={tab === item.id ? "secondary" : "ghost"}
           size="sm"
-          onclick={() => (tab = t.id)}><t.icon />{t.label}</Button
+          onclick={() => (tab = item.id)}><item.icon />{item.label}</Button
         >
       {/each}
       <div class="relative ml-auto w-56">
@@ -370,7 +387,7 @@
         />
         <Input
           class="h-8 pl-8"
-          placeholder="Поиск по имени и пути"
+          placeholder={t("Поиск по имени и пути")}
           bind:value={query}
         />
       </div>
@@ -384,17 +401,19 @@
           {#if progress?.running}
             <LoaderCircle class="size-6 animate-spin" />
             <p>
-              Ищу, что занимает место. Первое сканирование большой домашней
-              папки занимает около минуты, дальше результат сохраняется и
-              дообновляется за секунды.
+              {t(
+                "Ищу, что занимает место. Первое сканирование большой домашней папки занимает около минуты, дальше результат сохраняется и дообновляется за секунды.",
+              )}
             </p>
             <p class="text-xs">
-              macOS может спросить доступ к папкам «Документы», «Рабочий стол» и
-              «Загрузки»: разрешите, иначе их файлы не попадут в список.
+              {t(
+                "macOS может спросить доступ к папкам «Документы», «Рабочий стол» и «Загрузки»: разрешите, иначе их файлы не попадут в список.",
+              )}
             </p>
           {:else}
-            <p>{$scanError ?? "Сканирование ещё не запускалось."}</p>
-            <Button onclick={() => startScan()}><RefreshCw />Сканировать</Button
+            <p>{$scanError ?? t("Сканирование ещё не запускалось.")}</p>
+            <Button onclick={() => startScan()}
+              ><RefreshCw />{t("Сканировать")}</Button
             >
           {/if}
         </div>
@@ -406,14 +425,14 @@
           <Checkbox
             checked={allPicked(rows.slice(0, LIMIT))}
             onCheckedChange={(on) => pickAll(rows.slice(0, LIMIT), on === true)}
-            aria-label="Выбрать все в списке"
+            aria-label={t("Выбрать все в списке")}
           />
           {#if tab === "stale"}
             <NativeSelect.Root
               class="h-8 w-48"
               value={String(staleDays)}
               onchange={(e) => (staleDays = Number(e.currentTarget.value))}
-              aria-label="Сколько не открывались"
+              aria-label={t("Сколько не открывались")}
             >
               {#each PERIODS as p}<option value={String(p.value)}
                   >{p.label}</option
@@ -424,23 +443,25 @@
             class="h-8 w-32"
             value={String(minSize)}
             onchange={(e) => (minSize = Number(e.currentTarget.value))}
-            aria-label="Минимальный размер"
+            aria-label={t("Минимальный размер")}
           >
             {#each MIN_SIZES as s}<option value={String(s.value)}
                 >{s.label}</option
               >{/each}
           </NativeSelect.Root>
           <span class="ml-auto text-xs text-muted-foreground tabular-nums"
-            >{rows.length.toLocaleString("ru")} файлов · {formatBytes(
+            >{tn(rows.length, "{n} файл|{n} файла|{n} файлов")} · {formatBytes(
               rows.reduce((s, f) => s + f.size, 0),
-            )}{rows.length > LIMIT ? ` · показаны первые ${LIMIT}` : ""}</span
+            )}{rows.length > LIMIT
+              ? t(" · показаны первые {count}", { count: LIMIT })
+              : ""}</span
           >
         </div>
         {#if !rows.length}
           <p class="p-6 text-center text-sm text-muted-foreground">
             {tab === "stale"
-              ? "Нет больших файлов, которые давно не открывались."
-              : "Ничего не найдено."}
+              ? t("Нет больших файлов, которые давно не открывались.")
+              : t("Ничего не найдено.")}
           </p>
         {/if}
         <div class="space-y-0.5">
@@ -451,8 +472,8 @@
               detail={shortPath(parentOf(f.path), home)}
               size={f.size}
               meta={tab === "stale"
-                ? `открыт ${ago(f.used)}`
-                : `изменён ${ago(f.modified)}`}
+                ? t("открыт {ago}", { ago: ago(f.used) })
+                : t("изменён {ago}", { ago: ago(f.modified) })}
               checked={selection.has(f.path)}
               onCheck={(on) =>
                 selection.set(
@@ -477,14 +498,14 @@
             variant="ghost"
             size="icon-sm"
             disabled={!folder.parent}
-            aria-label="Наверх"
+            aria-label={t("Наверх")}
             onclick={() => (folderPath = folder?.parent ?? null)}
             ><ArrowLeft /></Button
           >
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label="Домашняя папка"
+            aria-label={t("Домашняя папка")}
             onclick={() => (folderPath = null)}><House /></Button
           >
           <p
@@ -520,7 +541,7 @@
               name={f.name}
               size={f.size}
               share={folder.size ? f.size / folder.size : null}
-              meta={`изменён ${ago(f.modified)}`}
+              meta={t("изменён {ago}", { ago: ago(f.modified) })}
               checked={selection.has(f.path)}
               onCheck={(on) =>
                 selection.set(
@@ -534,7 +555,7 @@
               class="flex items-center gap-3 px-2 py-2 text-xs text-muted-foreground"
             >
               <span class="w-4"></span><span class="flex-1"
-                >Мелкие файлы и папки</span
+                >{t("Мелкие файлы и папки")}</span
               ><span class="w-20 text-right tabular-nums"
                 >{formatBytes(folder.other)}</span
               ><span class="w-6"></span>
@@ -544,7 +565,7 @@
       {:else if tab === "junk"}
         {#if !junkGroups.length}
           <p class="p-6 text-center text-sm text-muted-foreground">
-            Кэшей и папок сборки заметного размера не нашлось.
+            {t("Кэшей и папок сборки заметного размера не нашлось.")}
           </p>
         {/if}
         {#each junkGroups as [category, items] (category)}
@@ -553,7 +574,7 @@
               <Checkbox
                 checked={allPicked(items)}
                 onCheckedChange={(on) => pickAll(items, on === true)}
-                aria-label={`Выбрать всё: ${category}`}
+                aria-label={t("Выбрать всё: {category}", { category })}
               />
               <h3 class="text-sm font-semibold">{category}</h3>
               <span class="ml-auto text-xs text-muted-foreground tabular-nums"
@@ -589,16 +610,23 @@
           : 'bg-muted/40'}"
       >
         {#if report.ok}<p>
-            {report.permanent ? "Удалено навсегда" : "Перемещено в корзину"}: {report.ok},
-            {formatBytes(report.freed)}.{report.permanent
+            {report.permanent
+              ? t("Удалено навсегда: {count}, {size}.", {
+                  count: report.ok,
+                  size: formatBytes(report.freed),
+                })
+              : t("Перемещено в корзину: {count}, {size}.", {
+                  count: report.ok,
+                  size: formatBytes(report.freed),
+                })}{report.permanent
               ? ""
-              : " Место освободится после очистки корзины."}
+              : t(" Место освободится после очистки корзины.")}
           </p>{/if}
         {#each report.errors.slice(0, 4) as e}<p class="text-destructive">
             <TriangleAlert class="mr-1 inline size-3" />{e}
           </p>{/each}
         {#if report.errors.length > 4}<p class="text-destructive">
-            И ещё {report.errors.length - 4} ошибок.
+            {t("И ещё {count} ошибок.", { count: report.errors.length - 4 })}
           </p>{/if}
       </div>
     {/if}
@@ -608,13 +636,16 @@
     >
       <span class="text-sm tabular-nums"
         >{selection.count
-          ? `Выбрано: ${selection.count} · ${formatBytes(selection.size)}`
-          : "Ничего не выбрано"}</span
+          ? t("Выбрано: {count} · {size}", {
+              count: selection.count,
+              size: formatBytes(selection.size),
+            })
+          : t("Ничего не выбрано")}</span
       >
       {#if selection.count}<Button
           variant="ghost"
           size="sm"
-          onclick={() => selection.clear()}>Снять выбор</Button
+          onclick={() => selection.clear()}>{t("Снять выбор")}</Button
         >{/if}
       <div class="ml-auto flex gap-2">
         <Button
@@ -622,14 +653,14 @@
           size="sm"
           disabled={!selection.count || working || selection.hasApps}
           title={selection.hasApps
-            ? "Программы удаляются только через корзину"
+            ? t("Программы удаляются только через корзину")
             : undefined}
-          onclick={() => (confirm = "delete")}>Удалить навсегда</Button
+          onclick={() => (confirm = "delete")}>{t("Удалить навсегда")}</Button
         >
         <Button
           size="sm"
           disabled={!selection.count || working}
-          onclick={() => (confirm = "trash")}><Trash />В корзину</Button
+          onclick={() => (confirm = "trash")}><Trash />{t("В корзину")}</Button
         >
       </div>
     </div>
@@ -646,14 +677,18 @@
     <AlertDialog.Header>
       <AlertDialog.Title
         >{confirm === "delete"
-          ? `Удалить навсегда ${selection.count} шт.?`
-          : `Переместить в корзину ${selection.count} шт.?`}</AlertDialog.Title
+          ? t("Удалить навсегда {count} шт.?", { count: selection.count })
+          : t("Переместить в корзину {count} шт.?", {
+              count: selection.count,
+            })}</AlertDialog.Title
       >
       <AlertDialog.Description>
         {formatBytes(selection.size)}.
         {confirm === "delete"
-          ? "Файлы будут стёрты сразу, восстановить их не получится."
-          : "Их можно вернуть из корзины, пока она не очищена. Место освободится после очистки корзины."}
+          ? t("Файлы будут стёрты сразу, восстановить их не получится.")
+          : t(
+              "Их можно вернуть из корзины, пока она не очищена. Место освободится после очистки корзины.",
+            )}
       </AlertDialog.Description>
     </AlertDialog.Header>
     <ul
@@ -669,19 +704,19 @@
         </li>
       {/each}
       {#if selection.count > 50}<li class="text-muted-foreground">
-          и ещё {selection.count - 50}
+          {t("и ещё {count}", { count: selection.count - 50 })}
         </li>{/if}
     </ul>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel disabled={working}>Отмена</AlertDialog.Cancel>
+      <AlertDialog.Cancel disabled={working}>{t("Отмена")}</AlertDialog.Cancel>
       <Button
         variant={confirm === "delete" ? "destructive" : "default"}
         disabled={working}
         onclick={() => run(confirm === "delete")}
         >{#if working}<LoaderCircle class="animate-spin" />{/if}{confirm ===
         "delete"
-          ? "Удалить навсегда"
-          : "В корзину"}</Button
+          ? t("Удалить навсегда")
+          : t("В корзину")}</Button
       >
     </AlertDialog.Footer>
   </AlertDialog.Content>

@@ -5,6 +5,7 @@
 <script lang="ts">
   import { Dialog as SheetPrimitive } from "bits-ui";
   import { XIcon } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { cn, type WithoutChildrenOrChild } from "$lib/shadcn-utils.js";
   import SheetOverlay from "./sheet-overlay.svelte";
@@ -51,7 +52,7 @@
             {...props}
           >
             <XIcon />
-            <span class="sr-only">Закрыть</span>
+            <span class="sr-only">{t("Закрыть")}</span>
           </Button>
         {/snippet}
       </SheetPrimitive.Close>

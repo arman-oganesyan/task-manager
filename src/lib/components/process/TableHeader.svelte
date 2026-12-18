@@ -4,6 +4,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Table from "$lib/components/ui/table/index.js";
   import { ArrowDown, ArrowUp, ArrowDownUp } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   export let columns: Column[];
   export let sortConfig: { field: keyof Process; direction: "asc" | "desc" };
   export let onToggleSort: (field: keyof Process) => void;
@@ -34,15 +35,19 @@
           class={`h-8 max-w-full px-1 text-xs ${sortConfig.field === column.id ? "text-primary" : "text-muted-foreground"}`}
           onclick={() => onToggleSort(column.id)}
           title={treeView && column.id === "memory_usage"
-            ? "Сумма физической памяти по каждому семейству; общие страницы могут учитываться повторно."
+            ? t(
+                "Сумма физической памяти по каждому семейству; общие страницы могут учитываться повторно.",
+              )
             : treeView && column.id === "cpu_usage"
-              ? "Суммарная загрузка CPU семейства; по ядрам может превышать 100%."
-              : `Сортировать: ${column.label}`}
+              ? t(
+                  "Суммарная загрузка CPU семейства; по ядрам может превышать 100%.",
+                )
+              : t("Сортировать: {column}", { column: column.label })}
           ><span
             >{treeView && column.id === "cpu_usage"
-              ? "CPU семейства"
+              ? t("CPU семейства")
               : treeView && column.id === "memory_usage"
-                ? "ОЗУ семейства"
+                ? t("ОЗУ семейства")
                 : column.label}</span
           >{#if sortConfig.field === column.id}{#if sortConfig.direction === "asc"}<ArrowUp
                 class="size-3"
@@ -51,7 +56,7 @@
             />{/if}</Button
         ></Table.Head
       >{/each}<Table.Head class="actions-heading w-28 pr-4 text-right"
-      >Действия</Table.Head
+      >{t("Действия")}</Table.Head
     ></Table.Row
   ></Table.Header
 >

@@ -66,7 +66,7 @@ fn configure(app: &AppHandle, enabled: bool, keep_running: bool) -> Result<(), S
         TrayIconBuilder::with_id(TRAY_ID)
             .icon(tray_icon())
             .icon_as_template(true)
-            .tooltip("Task Manager: обзор системы")
+            .tooltip(crate::tr!("Task Manager: обзор системы"))
             .on_tray_icon_event(|tray, event| {
                 if let TrayIconEvent::Click {
                     rect,
@@ -105,6 +105,13 @@ fn configure(app: &AppHandle, enabled: bool, keep_running: bool) -> Result<(), S
         .map_err(|e| e.to_string())?
         .keep_running = enabled && keep_running;
     Ok(())
+}
+
+/// Updates native text that was set before the language changed.
+pub fn refresh_language(app: &AppHandle) {
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        let _ = tray.set_tooltip(Some(crate::tr!("Task Manager: обзор системы")));
+    }
 }
 
 pub fn hide(app: &AppHandle) {
@@ -149,7 +156,7 @@ fn placement(
 fn show(app: &AppHandle, rect: Option<Rect>) -> Result<(), String> {
     let window = app
         .get_webview_window("overview")
-        .ok_or("Окно обзора недоступно")?;
+        .ok_or_else(|| crate::tr!("Окно обзора недоступно"))?;
     let rect = rect.or_else(|| {
         app.tray_by_id(TRAY_ID)
             .and_then(|tray| tray.rect().ok().flatten())
@@ -168,7 +175,7 @@ fn show(app: &AppHandle, rect: Option<Rect>) -> Result<(), String> {
                 .and_then(|w| w.current_monitor().ok().flatten())
         })
         .or_else(|| window.primary_monitor().ok().flatten())
-        .ok_or("Нет доступного экрана")?;
+        .ok_or_else(|| crate::tr!("Нет доступного экрана"))?;
     let scale = monitor.scale_factor();
     let size = tauri::LogicalSize::new(400.0, 600.0).to_physical::<u32>(scale);
     window
@@ -207,7 +214,7 @@ pub fn open_main(app: &AppHandle) -> Result<(), String> {
     set_dock_visible(app, true);
     let window = app
         .get_webview_window("main")
-        .ok_or("Главное окно недоступно")?;
+        .ok_or_else(|| crate::tr!("Главное окно недоступно"))?;
     window.unminimize().map_err(|e| e.to_string())?;
     window.show().map_err(|e| e.to_string())?;
     window.set_focus().map_err(|e| e.to_string())
@@ -258,7 +265,7 @@ pub async fn configure_companion(
     receiver
         .recv()
         .await
-        .ok_or("Настройка помощника была прервана")?
+        .ok_or_else(|| crate::tr!("Настройка помощника была прервана"))?
 }
 #[tauri::command]
 pub async fn show_companion(app: AppHandle) -> Result<(), String> {
@@ -286,13 +293,13 @@ pub async fn open_main_window(
             .map_err(|e| e.to_string())?
             .frame
             .clone()
-            .ok_or("Данных о процессах пока нет")?;
+            .ok_or_else(|| crate::tr!("Данных о процессах пока нет"))?;
         if !frame
             .processes
             .iter()
             .any(|p| p.pid == target.pid && p.start_time == target.start_time)
         {
-            return Err("Этот процесс больше недоступен".into());
+            return Err(crate::tr!("Этот процесс больше недоступен"));
         }
         open_main(&app)?;
         app.emit_to("main", "open-process", target)
@@ -305,7 +312,7 @@ pub async fn open_main_window(
 #[tauri::command]
 pub async fn open_resource_details(app: AppHandle, kind: String) -> Result<(), String> {
     if !["cpu", "memory", "gpu", "network", "storage", "system"].contains(&kind.as_str()) {
-        return Err(format!("Неизвестный раздел: {kind}"));
+        return Err(crate::tr!("Неизвестный раздел: {kind}", kind = kind));
     }
     open_main(&app)?;
     app.emit_to("main", "app-command", format!("open-details:{kind}"))

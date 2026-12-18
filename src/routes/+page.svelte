@@ -1,5 +1,6 @@
 <script lang="ts">
   import { trackUsage } from "$lib/utils/telemetry";
+  import { t } from "$lib/i18n";
   import AnalyticsNotice from "$lib/components/AnalyticsNotice.svelte";
   import SettingsWindow from "$lib/components/SettingsWindow.svelte";
   import AppInfo from "$lib/components/AppInfo.svelte";
@@ -377,7 +378,7 @@
           totalResults={processView === "tree"
             ? tree.rootCount
             : cachedFilteredProcesses.length}
-          resultLabel={processView === "tree" ? "семейств" : "процессов"}
+          resultLabel={processView === "tree" ? t("семейств") : t("процессов")}
         />{/if}
     </main>
   </div>

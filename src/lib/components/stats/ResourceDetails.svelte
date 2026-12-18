@@ -1,5 +1,6 @@
 <script lang="ts">
   import { trackUsage } from "$lib/utils/telemetry";
+  import { t, locale } from "$lib/i18n";
   import type { Snippet } from "svelte";
   import * as Sheet from "$lib/components/ui/sheet/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -13,33 +14,33 @@
   const panels = {
     cpu: {
       title: "CPU",
-      label: "Подробности о CPU",
-      description: "Общая загрузка и активность каждого ядра.",
+      label: t("Подробности о CPU"),
+      description: t("Общая загрузка и активность каждого ядра."),
     },
     memory: {
-      title: "Память",
-      label: "Подробности о памяти",
-      description: "Физическая ОЗУ, выделение и подкачка.",
+      title: t("Память"),
+      label: t("Подробности о памяти"),
+      description: t("Физическая ОЗУ, выделение и подкачка."),
     },
     storage: {
-      title: "Диск",
-      label: "Подробности о диске",
-      description: "Подключённые тома и их свободная ёмкость.",
+      title: t("Диск"),
+      label: t("Подробности о диске"),
+      description: t("Подключённые тома и их свободная ёмкость."),
     },
     system: {
-      title: "Система",
-      label: "Подробности о системе",
-      description: "Операционная система, время работы и нагрузка.",
+      title: t("Система"),
+      label: t("Подробности о системе"),
+      description: t("Операционная система, время работы и нагрузка."),
     },
     network: {
-      title: "Сеть",
-      label: "Подробности о сети",
-      description: "Трафик по сетевым интерфейсам этого компьютера.",
+      title: t("Сеть"),
+      label: t("Подробности о сети"),
+      description: t("Трафик по сетевым интерфейсам этого компьютера."),
     },
     gpu: {
-      title: "Графика",
-      label: "Подробности о GPU",
-      description: "Показания драйвера этого компьютера.",
+      title: t("Графика"),
+      label: t("Подробности о GPU"),
+      description: t("Показания драйвера этого компьютера."),
     },
   };
   let {
@@ -106,16 +107,18 @@
       <Sheet.Description>{panel.description}</Sheet.Description>
       <div class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
         {#if unavailable}<Badge variant="destructive"
-            >Обновление недоступно</Badge
-          >{:else if isFrozen}<Badge variant="secondary">Пауза</Badge
+            >{t("Обновление недоступно")}</Badge
+          >{:else if isFrozen}<Badge variant="secondary">{t("Пауза")}</Badge
           >{:else}<span
             class="size-1.5 rounded-full bg-[var(--status-running)]"
             aria-hidden="true"
           ></span>{/if}
         <span
           >{capturedAt
-            ? `Показания на ${new Date(capturedAt).toLocaleTimeString()}`
-            : "Ожидание показаний"}</span
+            ? t("Показания на {time}", {
+                time: new Date(capturedAt).toLocaleTimeString(locale()),
+              })
+            : t("Ожидание показаний")}</span
         >
       </div>
     </Sheet.Header>
@@ -141,16 +144,18 @@
         variant="outline"
         size="sm"
         aria-label={isFrozen
-          ? "Возобновить мониторинг"
-          : "Приостановить мониторинг"}
+          ? t("Возобновить мониторинг")
+          : t("Приостановить мониторинг")}
         onclick={() => processStore.setIsFrozen(!isFrozen)}
-        >{#if isFrozen}<Play />Продолжить{:else}<Pause />Пауза{/if}</Button
+        >{#if isFrozen}<Play />{t("Продолжить")}{:else}<Pause />{t(
+            "Пауза",
+          )}{/if}</Button
       >
       <Sheet.Close
         >{#snippet child({ props })}<Button
             {...props}
             variant="secondary"
-            size="sm">Готово</Button
+            size="sm">{t("Готово")}</Button
           >{/snippet}</Sheet.Close
       >
     </Sheet.Footer>

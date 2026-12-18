@@ -26,6 +26,7 @@
     "keepRunning": true,
     "defaultStatusFilter": "all",
     "processView": "flat",
-    "usageAnalytics": false
+    "usageAnalytics": false,
+    "language": "system"
   }
 }

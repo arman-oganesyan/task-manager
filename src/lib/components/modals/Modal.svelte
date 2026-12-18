@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Dialog from "$lib/components/ui/dialog/index.js";
+  import { t } from "$lib/i18n";
   export let show = false;
   export let maxWidth = "600px";
   export let title: string;
@@ -16,7 +17,7 @@
     style={`max-width:min(calc(100vw - 2rem),${maxWidth})`}
     ><Dialog.Header
       ><Dialog.Title>{title}</Dialog.Title><Dialog.Description class="sr-only"
-        >Подробности Task Manager</Dialog.Description
+        >{t("Подробности Task Manager")}</Dialog.Description
       ></Dialog.Header
     ><slot /></Dialog.Content
   ></Dialog.Root

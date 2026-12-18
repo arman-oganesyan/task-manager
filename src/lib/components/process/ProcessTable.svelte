@@ -6,6 +6,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Table from "$lib/components/ui/table/index.js";
   import { Search } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   export let onClearFilters: () => void = () => {};
 
   export let processes: Process[];
@@ -39,12 +40,15 @@
         }));
 </script>
 
-<section class="flex min-h-0 min-w-0 flex-1 flex-col" aria-label="Процессы">
+<section
+  class="flex min-h-0 min-w-0 flex-1 flex-col"
+  aria-label={t("Процессы")}
+>
   <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions (The labeled scroll region supports WebKit keyboard scrolling.) -->
   <div
     class="process-table-region focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     role="region"
-    aria-label="Таблица процессов"
+    aria-label={t("Таблица процессов")}
     tabindex="0"
     onkeydown={(event) => {
       if (
@@ -91,18 +95,21 @@
               ><Search class="mx-auto mb-3 size-6 text-muted-foreground" />
               <p class="text-sm font-medium">
                 {searchActive
-                  ? "Подходящих процессов нет"
-                  : "В этом снимке нет процессов"}
+                  ? t("Подходящих процессов нет")
+                  : t("В этом снимке нет процессов")}
               </p>
               <p class="mt-1 text-xs text-muted-foreground">
                 {searchActive
-                  ? "Попробуйте другое имя, PID или условие."
-                  : "Дождитесь следующего обновления или возобновите мониторинг."}
+                  ? t("Попробуйте другое имя, PID или условие.")
+                  : t(
+                      "Дождитесь следующего обновления или возобновите мониторинг.",
+                    )}
               </p>
               {#if searchActive}<Button
                   variant="link"
                   size="sm"
-                  onclick={onClearFilters}>Сбросить поиск и фильтры</Button
+                  onclick={onClearFilters}
+                  >{t("Сбросить поиск и фильтры")}</Button
                 >{/if}</Table.Cell
             ></Table.Row
           >{/each}</Table.Body

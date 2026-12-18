@@ -15,6 +15,7 @@
   import { formatBytes } from "$lib/utils";
   import { revealInFinder } from "$lib/stores/disk-cleanup";
   import type { Snippet } from "svelte";
+  import { t } from "$lib/i18n";
 
   let {
     path,
@@ -67,7 +68,7 @@
   <Checkbox
     {checked}
     onCheckedChange={(on) => onCheck(on === true)}
-    aria-label={`Выбрать ${name}`}
+    aria-label={t("Выбрать {name}", { name })}
   />
   <Icon class="size-4 shrink-0 text-muted-foreground" />
   <div class="min-w-0 flex-1">
@@ -101,8 +102,8 @@
     variant="ghost"
     size="icon-xs"
     class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-    title="Показать в Finder"
-    aria-label={`Показать ${name} в Finder`}
+    title={t("Показать в Finder")}
+    aria-label={t("Показать {name} в Finder", { name })}
     onclick={() => revealInFinder(path)}><FolderSearch /></Button
   >
 </div>

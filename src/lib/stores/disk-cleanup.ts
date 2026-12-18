@@ -2,6 +2,7 @@
 import { writable } from "svelte/store";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
+import { t, locale } from "$lib/i18n";
 
 export interface ScanProgress {
   running: boolean;
@@ -129,11 +130,11 @@ export function removeItems(paths: string[], permanent: boolean) {
 export const revealInFinder = (path: string) =>
   invoke("reveal_in_finder", { path });
 
-const relative = new Intl.RelativeTimeFormat("ru", { numeric: "auto" });
+const relative = new Intl.RelativeTimeFormat(locale(), { numeric: "auto" });
 
 /** "3 месяца назад" for a unix-seconds timestamp. */
 export function ago(seconds: number | null) {
-  if (!seconds) return "нет данных";
+  if (!seconds) return t("нет данных");
   const diff = seconds - Date.now() / 1000;
   const abs = Math.abs(diff);
   const steps: [number, Intl.RelativeTimeFormatUnit][] = [

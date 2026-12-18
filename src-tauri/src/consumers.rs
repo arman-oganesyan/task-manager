@@ -82,9 +82,9 @@ pub async fn resource_consumers(
                 let mut consumers = state.consumers.lock().map_err(|e| e.to_string())?;
                 let usage = consumers.gpu_usage();
                 if usage.is_none() {
-                    note = Some(
-                        "Видеокарта не сообщает время по процессам на этом компьютере.".into(),
-                    );
+                    note = Some(crate::tr!(
+                        "Видеокарта не сообщает время по процессам на этом компьютере."
+                    ));
                 }
                 usage
                     .unwrap_or_default()
@@ -113,12 +113,14 @@ pub async fn resource_consumers(
                             .collect()
                     }
                     None => {
-                        note = Some("Не удалось прочитать трафик по процессам (nettop).".into());
+                        note = Some(crate::tr!(
+                            "Не удалось прочитать трафик по процессам (nettop)."
+                        ));
                         HashMap::new()
                     }
                 }
             }
-            other => return Err(format!("Неизвестный ресурс: {other}")),
+            other => return Err(crate::tr!("Неизвестный ресурс: {other}", other = other)),
         };
 
         let mut ranked: Vec<(u32, f64, Option<f64>)> = values

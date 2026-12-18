@@ -19,6 +19,7 @@
     type AppItem,
   } from "$lib/stores/disk-cleanup";
   import type { Selection } from "./selection.svelte";
+  import { t, tn, locale } from "$lib/i18n";
 
   let {
     apps,
@@ -60,7 +61,7 @@
       sort === "size"
         ? b.size + known(b) - (a.size + known(a))
         : sort === "name"
-          ? a.name.localeCompare(b.name, "ru")
+          ? a.name.localeCompare(b.name, locale())
           : (a.last_used ?? 0) - (b.last_used ?? 0) || b.size - a.size,
     );
   });
@@ -83,8 +84,8 @@
   });
 
   function blocked(app: AppItem) {
-    if (app.system) return "Программа Apple";
-    if (app.running) return "Сейчас запущена: сначала закройте её";
+    if (app.system) return t("Программа Apple");
+    if (app.running) return t("Сейчас запущена: сначала закройте её");
     return null;
   }
 
@@ -115,20 +116,20 @@
     value={sort}
     onchange={(e) =>
       (sort = e.currentTarget.value as "size" | "unused" | "name")}
-    aria-label="Сортировка программ"
+    aria-label={t("Сортировка программ")}
   >
-    <option value="unused">Сначала давно не открывавшиеся</option>
-    <option value="size">Сначала самые большие</option>
-    <option value="name">По названию</option>
+    <option value="unused">{t("Сначала давно не открывавшиеся")}</option>
+    <option value="size">{t("Сначала самые большие")}</option>
+    <option value="name">{t("По названию")}</option>
   </NativeSelect.Root>
   <label class="flex items-center gap-2 text-sm">
     <Checkbox
       checked={onlyStale}
       onCheckedChange={(on) => (onlyStale = on === true)}
-    />Не открывались больше 3 месяцев
+    />{t("Не открывались больше 3 месяцев")}
   </label>
   <span class="ml-auto text-xs text-muted-foreground tabular-nums"
-    >{rows.length} программ · {formatBytes(
+    >{tn(rows.length, "{n} программа|{n} программы|{n} программ")} · {formatBytes(
       rows.reduce((s, a) => s + a.size, 0),
     )}</span
   >
@@ -136,7 +137,7 @@
 
 {#if loading && !apps.length}
   <div class="flex items-center gap-2 p-6 text-sm text-muted-foreground">
-    <LoaderCircle class="size-4 animate-spin" />Считаю размеры программ…
+    <LoaderCircle class="size-4 animate-spin" />{t("Считаю размеры программ…")}
   </div>
 {:else if error}
   <p class="p-6 text-sm text-destructive">{error}</p>
@@ -157,7 +158,7 @@
           disabled={!!reason}
           title={reason ?? undefined}
           onCheckedChange={(on) => pick(app, on === true)}
-          aria-label={`Выбрать ${app.name}`}
+          aria-label={t("Выбрать {name}", { name: app.name })}
         />
         {#if icons[app.path]}<img
             src={icons[app.path]}
@@ -173,7 +174,8 @@
                 class="text-xs font-normal text-muted-foreground"
                 >{app.version}</span
               >{/if}
-            {#if app.running}<Badge variant="secondary">Запущена</Badge>{/if}
+            {#if app.running}<Badge variant="secondary">{t("Запущена")}</Badge
+              >{/if}
             {#if app.system}<Badge variant="outline">Apple</Badge>{/if}
           </p>
           <p class="truncate text-xs text-muted-foreground">
@@ -186,15 +188,17 @@
             class="text-muted-foreground"
             onclick={() => (expanded[app.path] = !expanded[app.path])}
             >{#if expanded[app.path]}<ChevronDown />{:else}<ChevronRight
-              />{/if}Данные {extra ? formatBytes(extra) : ""}</Button
+              />{/if}{t("Данные {size}", {
+              size: extra ? formatBytes(extra) : "",
+            })}</Button
           >{/if}
         <span
           class="hidden w-36 shrink-0 text-right text-xs md:block {stale(app)
             ? 'text-[var(--chart-4)]'
             : 'text-muted-foreground'}"
           >{app.last_used
-            ? `открыта ${ago(app.last_used)}`
-            : "не открывалась"}</span
+            ? t("открыта {ago}", { ago: ago(app.last_used) })
+            : t("не открывалась")}</span
         >
         <span class="w-20 shrink-0 text-right text-sm font-medium tabular-nums"
           >{formatBytes(app.size)}</span
@@ -203,7 +207,7 @@
           variant="ghost"
           size="icon-xs"
           class="opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
-          title="Показать в Finder"
+          title={t("Показать в Finder")}
           onclick={() => revealInFinder(app.path)}><FolderSearch /></Button
         >
       </div>
@@ -229,7 +233,7 @@
                 >{shortPath(l.path, home)}</span
               >
               {#if !l.exact}<span class="text-muted-foreground"
-                  >совпадение по названию</span
+                  >{t("совпадение по названию")}</span
                 >{/if}
               <span class="w-20 text-right tabular-nums text-muted-foreground"
                 >{l.size === null ? "—" : formatBytes(l.size)}</span

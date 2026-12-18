@@ -45,7 +45,9 @@ impl Nvidia {
                 let id = device.uuid().ok()?;
                 Some(GpuDevice {
                     id,
-                    name: device.name().unwrap_or_else(|_| "Графика NVIDIA".into()),
+                    name: device
+                        .name()
+                        .unwrap_or_else(|_| crate::tr!("Графика NVIDIA")),
                     vendor: "NVIDIA".into(),
                     utilization: device
                         .utilization_rates()
@@ -61,7 +63,7 @@ impl Nvidia {
                     power_watts: device.power_usage().ok().map(|v| v as f64 / 1000.0),
                     core_clock_mhz: device.clock_info(Clock::Graphics).ok().map(u64::from),
                     cores: None,
-                    source: "Драйвер NVIDIA NVML".into(),
+                    source: crate::tr!("Драйвер NVIDIA NVML"),
                 })
             })
             .collect()

@@ -32,12 +32,11 @@ pub fn collect() -> Vec<GpuDevice> {
                 ),
                 name: String::from_utf16_lossy(&desc.Description[..end]),
                 vendor: match desc.VendorId {
-                    0x1002 => "AMD",
-                    0x8086 => "Intel",
-                    0x10de => "NVIDIA",
-                    _ => "Неизвестный",
-                }
-                .into(),
+                    0x1002 => "AMD".into(),
+                    0x8086 => "Intel".into(),
+                    0x10de => "NVIDIA".into(),
+                    _ => crate::tr!("Неизвестный"),
+                },
                 utilization: None,
                 memory_used: None,
                 memory_total: (desc.DedicatedVideoMemory > 0)
@@ -52,9 +51,9 @@ pub fn collect() -> Vec<GpuDevice> {
                 power_watts: None,
                 core_clock_mhz: None,
                 cores: None,
-                source:
+                source: crate::tr!(
                     "Список адаптеров Windows DXGI; живые счётчики для этого адаптера недоступны"
-                        .into(),
+                ),
             });
             if result.len() == 8 {
                 break;

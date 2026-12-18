@@ -3,6 +3,7 @@
 // background service (root, a "_role" account, a system path, or a process
 // whose command line we cannot read); "console": everything else, which in
 // practice is a script or terminal program started by the user.
+import { t } from "$lib/i18n";
 
 const AGENTS = new Set(["claude", "codex"]);
 const SYSTEM_PREFIXES = [
@@ -36,7 +37,7 @@ export function processKind(process) {
 }
 
 export const PROCESS_KIND_TITLE = {
-  agent: "Агент Claude или Codex",
-  system: "Служба macOS или фоновая служба",
-  console: "Скрипт или консольная программа",
+  agent: t("Агент Claude или Codex"),
+  system: t("Служба macOS или фоновая служба"),
+  console: t("Скрипт или консольная программа"),
 };

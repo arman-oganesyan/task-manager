@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Card from "$lib/components/ui/card/index.js";
+  import { t, locale } from "$lib/i18n";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { Users } from "@lucide/svelte";
   import type {
@@ -55,10 +56,10 @@
     "color-mix(in oklab, var(--muted-foreground) 45%, transparent)";
 
   const KIND: Record<ProcessGroupKind, string> = {
-    agent: "агент",
-    script: "скрипт",
-    app: "программа",
-    system: "система",
+    agent: t("агент"),
+    script: t("скрипт"),
+    app: t("программа"),
+    system: t("система"),
   };
 
   const total = $derived(limits?.total_cores ?? 0);
@@ -138,12 +139,19 @@
       ? [
           {
             value: limits.shared_cores,
-            label: `${cores(limits.shared_cores)} - если идут другие сессии`,
+            label: t("{cores} - если идут другие сессии", {
+              cores: cores(limits.shared_cores),
+            }),
             cls: "text-amber-400 border-amber-400/70",
           },
           {
             value: limits.max_cores,
-            label: `${cores(limits.max_cores)} - лимит${limits.source === "owner-guard" ? " owner-guard" : ""}`,
+            label:
+              limits.source === "owner-guard"
+                ? t("{cores} - лимит owner-guard", {
+                    cores: cores(limits.max_cores),
+                  })
+                : t("{cores} - лимит", { cores: cores(limits.max_cores) }),
             cls: "text-red-400 border-red-400/70",
           },
         ]
@@ -175,19 +183,19 @@
     hover = best;
   }
   const time = (t: number) =>
-    new Date(t).toLocaleTimeString("ru-RU", {
+    new Date(t).toLocaleTimeString(locale(), {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
     });
   const caption = $derived(
     isFrozen
-      ? "Пауза"
+      ? t("Пауза")
       : unavailable
-        ? "Нет новых данных"
+        ? t("Нет новых данных")
         : runs.length
-          ? `последние 2 мин · шкала 0-${total} ядер`
-          : "Собираю историю…",
+          ? t("последние 2 мин · шкала 0-{total} ядер", { total })
+          : t("Собираю историю…"),
   );
 </script>
 
@@ -195,34 +203,44 @@
   <Card.Header class="grid-cols-[1fr_auto] items-center gap-2">
     <Card.Title
       class="flex min-w-0 items-center gap-2 text-sm font-medium text-muted-foreground"
-      ><CollapseToggle {open} label="кто занимает процессор" {onToggle} /><Badge
+      ><CollapseToggle
+        {open}
+        label={t("кто занимает процессор")}
+        {onToggle}
+      /><Badge
         variant="secondary"
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-4)"
         aria-hidden="true"><Users /></Badge
-      >Кто занимает процессор{#if !open && groups[0]}<span
+      >{t("Кто занимает процессор")}{#if !open && groups[0]}<span
           class="truncate text-xs font-normal"
-          >· больше всех: {groups[0].label}, {cores(groups[0].cpu_cores)}</span
+          >{t("· больше всех: {name}, {cores}", {
+            name: groups[0].label,
+            cores: cores(groups[0].cpu_cores),
+          })}</span
         >{/if}</Card.Title
     >
     {#if limits}<div class="flex items-center gap-4 text-xs tabular-nums">
         {#if throttledCount}<span class="text-amber-400"
-            >притормаживается групп: {throttledCount}</span
+            >{t("притормаживается групп: {count}", {
+              count: throttledCount,
+            })}</span
           >{/if}
         <span class="text-muted-foreground"
-          >Агенты и скрипты: <b class={toneClass(coreLoadTone(ownLoad, limits))}
+          >{t("Агенты и скрипты:")}
+          <b class={toneClass(coreLoadTone(ownLoad, limits))}
             >{cores(ownLoad)}</b
           >
-          из {cores(limits.max_cores)}</span
+          {t("из {total}", { total: cores(limits.max_cores) })}</span
         ><span class="text-muted-foreground"
-          >Всего занято: <b class="text-foreground">{cores(allLoad)}</b> из {cores(
-            limits.total_cores,
-          )}</span
+          >{t("Всего занято:")}
+          <b class="text-foreground">{cores(allLoad)}</b>
+          {t("из {total}", { total: cores(limits.total_cores) })}</span
         ><button
           type="button"
           class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs hover:bg-muted"
           onclick={() => (limitsOpen = true)}
-          ><Gauge class="size-3.5" />Лимиты</button
+          ><Gauge class="size-3.5" />{t("Лимиты")}</button
         >
       </div>{/if}
   </Card.Header>
@@ -233,7 +251,7 @@
         <div
           class="relative h-40 w-full"
           role="img"
-          aria-label="Загрузка процессора по группам за последние 2 минуты"
+          aria-label={t("Загрузка процессора по группам за последние 2 минуты")}
           onpointermove={move}
           onpointerleave={() => (hover = null)}
         >
@@ -287,7 +305,7 @@
                 <span
                   class="size-2 rounded-full"
                   style={`background:${OTHER_COLOR}`}
-                ></span>Остальное<b class="ml-auto pl-2"
+                ></span>{t("Остальное")}<b class="ml-auto pl-2"
                   >{cores(hovered.layers[series.length])}</b
                 >
               </div>
@@ -300,10 +318,13 @@
         </div>
       </div>
 
-      <ol class="min-w-0 space-y-1.5" aria-label="Самые нагружающие группы">
+      <ol
+        class="min-w-0 space-y-1.5"
+        aria-label={t("Самые нагружающие группы")}
+      >
         {#each groups.slice(0, LIST_ROWS) as g (g.key)}<li
             class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 text-xs"
-            title={`${g.label}\nСамый тяжёлый процесс: ${g.detail}\nПроцессов: ${g.processes}`}
+            title={`${g.label}\n${t("Самый тяжёлый процесс: {detail}", { detail: g.detail })}\n${t("Процессов: {count}", { count: g.processes })}`}
           >
             <span
               class="size-2.5 rounded-full"
@@ -316,26 +337,36 @@
                   >{KIND[g.kind]}</span
                 >{#if limitStatus[g.key]?.throttled}<span
                     class="shrink-0 rounded bg-amber-400/15 px-1 text-[10px] text-amber-400"
-                    title={`Лимит ${cores(limitStatus[g.key].cpu_limit_cores ?? 0)}: группа работает ${Math.round(limitStatus[g.key].duty * 100)}% времени`}
-                    >тормозится</span
+                    title={t(
+                      "Лимит {cores}: группа работает {percent}% времени",
+                      {
+                        cores: cores(limitStatus[g.key].cpu_limit_cores ?? 0),
+                        percent: Math.round(limitStatus[g.key].duty * 100),
+                      },
+                    )}>{t("тормозится")}</span
                   >{/if}{#if limitStatus[g.key]?.unreachable}<span
                     class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
-                    title="Выше лимита, но эту нагрузку нельзя притормозить: процессы в терминале, системные программы или чужие паузы"
-                    >лимит недостижим</span
+                    title={t(
+                      "Выше лимита, но эту нагрузку нельзя притормозить: процессы в терминале, системные программы или чужие паузы",
+                    )}>{t("лимит недостижим")}</span
                   >{/if}{#if limitStatus[g.key]?.self_pausing}<span
                     class="shrink-0 rounded bg-muted px-1 text-[10px] text-muted-foreground"
-                    title="Группа сама ставит свои процессы на паузу; чтобы не мешать ей, лимит процессора не применяется 10 минут"
-                    >сама на паузе</span
+                    title={t(
+                      "Группа сама ставит свои процессы на паузу; чтобы не мешать ей, лимит процессора не применяется 10 минут",
+                    )}>{t("сама на паузе")}</span
                   >{/if}{#if limitStatus[g.key]?.mem_over}<span
                     class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
-                    title="Превышен лимит памяти">память</span
+                    title={t("Превышен лимит памяти")}>{t("память")}</span
                   >{/if}{#if limitStatus[g.key]?.gpu_over}<span
                     class="shrink-0 rounded bg-red-400/15 px-1 text-[10px] text-red-400"
-                    title={`Видеокарта ${limitStatus[g.key].gpu_pct?.toFixed(0)}%, лимит ${limitStatus[g.key].gpu_limit_pct}%`}
-                    >видеокарта</span
+                    title={t("Видеокарта {value}%, лимит {limit}%", {
+                      value: limitStatus[g.key].gpu_pct?.toFixed(0) ?? "",
+                      limit: limitStatus[g.key].gpu_limit_pct ?? "",
+                    })}>{t("видеокарта")}</span
                   >{/if}{#if limitStatus[g.key]?.excepted}<span
                     class="shrink-0 text-[10px] text-muted-foreground"
-                    title="В исключениях: не ограничивается">· исключение</span
+                    title={t("В исключениях: не ограничивается")}
+                    >{t("· исключение")}</span
                   >{/if}
               </div>
               <div class="mt-0.5 h-1 w-full rounded-full bg-muted">
@@ -348,7 +379,9 @@
             <div class="text-right tabular-nums leading-4">
               <b>{cores(g.cpu_cores)}</b>
               <div class="text-[10px] text-muted-foreground">
-                {formatBytes(g.memory)} · {g.processes} проц.
+                {formatBytes(g.memory)} · {t("{count} проц.", {
+                  count: g.processes,
+                })}
               </div>
             </div>
           </li>{/each}

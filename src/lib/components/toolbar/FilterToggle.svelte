@@ -1,5 +1,6 @@
 <script lang="ts">
   import { statusLabel } from "$lib/utils";
+  import { t } from "$lib/i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
   import { Checkbox } from "$lib/components/ui/checkbox/index.js";
@@ -17,10 +18,10 @@
   };
   $: count = Object.values(filters).filter((f) => f.enabled).length;
   const numeric = [
-    { id: "cpu" as const, label: "Загрузка CPU", unit: "%" },
-    { id: "gpu" as const, label: "Активность GPU", unit: "%" },
-    { id: "ram" as const, label: "Память", unit: "МБ" },
-    { id: "runtime" as const, label: "Время работы", unit: "мин" },
+    { id: "cpu" as const, label: t("Загрузка CPU"), unit: "%" },
+    { id: "gpu" as const, label: t("Активность GPU"), unit: "%" },
+    { id: "ram" as const, label: t("Память"), unit: t("МБ") },
+    { id: "runtime" as const, label: t("Время работы"), unit: t("мин") },
   ];
   const statuses = [
     "Running",
@@ -61,8 +62,10 @@
         variant="outline"
         size="sm"
         class="h-9"
-        aria-label={count ? `Фильтры, активно: ${count}` : "Фильтры"}
-        ><SlidersHorizontal />Фильтры{#if count}<Badge
+        aria-label={count
+          ? t("Фильтры, активно: {count}", { count })
+          : t("Фильтры")}
+        ><SlidersHorizontal />{t("Фильтры")}{#if count}<Badge
             class="ml-1 size-4 justify-center rounded-sm p-0 text-[10px]"
             >{count}</Badge
           >{/if}</Button
@@ -71,9 +74,9 @@
     align="start"
     class="w-96 max-w-[calc(100vw-2rem)] space-y-5"
     ><div>
-      <h2 class="text-sm font-medium">Фильтр процессов</h2>
+      <h2 class="text-sm font-medium">{t("Фильтр процессов")}</h2>
       <p class="mt-1 text-xs text-muted-foreground">
-        Условия можно сочетать с поиском по имени, команде или PID.
+        {t("Условия можно сочетать с поиском по имени, команде или PID.")}
       </p>
     </div>
     <div class="space-y-3">
@@ -86,7 +89,7 @@
             />{rule.label}</Label
           ><NativeSelect.Root
             bind:value={filters[rule.id].operator}
-            aria-label={`${rule.label}: сравнение`}
+            aria-label={t("{label}: сравнение", { label: rule.label })}
             disabled={!filters[rule.id].enabled}
             size="sm"
             ><option value=">">&gt;</option><option value="<">&lt;</option
@@ -99,13 +102,13 @@
             step="any"
             bind:value={filters[rule.id].value}
             disabled={!filters[rule.id].enabled}
-            aria-label={`${rule.label}: порог`}
+            aria-label={t("{label}: порог", { label: rule.label })}
             class="h-8 text-xs"
           /><span class="text-xs text-muted-foreground">{rule.unit}</span>
         </div>{/each}
     </div>
     <div class="space-y-3 border-t border-border pt-4">
-      <h3 class="text-xs font-medium">Статус</h3>
+      <h3 class="text-xs font-medium">{t("Статус")}</h3>
       <div class="grid grid-cols-2 gap-3">
         {#each statuses as status}<Label class="gap-2 text-xs font-normal"
             ><Checkbox
@@ -117,9 +120,11 @@
     </div>
     <div class="flex items-center justify-between border-t border-border pt-3">
       <span class="text-xs text-muted-foreground"
-        >{count ? `Активных условий: ${count}` : "Фильтры не применены"}</span
+        >{count
+          ? t("Активных условий: {count}", { count })
+          : t("Фильтры не применены")}</span
       ><Button variant="ghost" size="sm" disabled={!count} onclick={reset}
-        ><RotateCcw />Сбросить фильтры</Button
+        ><RotateCcw />{t("Сбросить фильтры")}</Button
       >
     </div></Popover.Content
   ></Popover.Root

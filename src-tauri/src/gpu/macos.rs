@@ -85,7 +85,7 @@ pub fn collect() -> Vec<GpuDevice> {
                 .to_string_lossy()
                 .into_owned()
         } else {
-            "Графический адаптер".into()
+            crate::tr!("Графический адаптер")
         };
         let name = property(entry.0, "model")
             .and_then(|v| v.downcast::<CFString>())
@@ -116,16 +116,15 @@ pub fn collect() -> Vec<GpuDevice> {
             id: format!("registry:{id:x}"),
             name: name.clone(),
             vendor: if apple {
-                "Apple"
+                "Apple".into()
             } else if name.to_lowercase().contains("intel") {
-                "Intel"
+                "Intel".into()
             } else if name.to_lowercase().contains("amd") || name.to_lowercase().contains("radeon")
             {
-                "AMD"
+                "AMD".into()
             } else {
-                "Неизвестный"
-            }
-            .into(),
+                crate::tr!("Неизвестный")
+            },
             utilization,
             memory_used,
             memory_total: None,
@@ -139,7 +138,7 @@ pub fn collect() -> Vec<GpuDevice> {
             power_watts: None,
             core_clock_mhz: None,
             cores,
-            source: "Статистика драйвера macOS IORegistry".into(),
+            source: crate::tr!("Статистика драйвера macOS IORegistry"),
         });
     }
     result

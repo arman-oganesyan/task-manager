@@ -24,8 +24,9 @@ pub async fn get_processes(
         drop(hub);
         if include_ports.unwrap_or(false) {
             if snapshot.paused {
-                snapshot.port_error =
-                    Some("Возобновите обновление, чтобы искать по локальным портам.".into());
+                snapshot.port_error = Some(crate::tr!(
+                    "Возобновите обновление, чтобы искать по локальным портам."
+                ));
             } else {
                 match crate::monitoring::collect_ports_by_pid() {
                     Ok(ports) => {
@@ -75,7 +76,7 @@ pub async fn get_process_icons(
 ) -> Result<Vec<crate::native_icons::IconReply>, String> {
     use crate::native_icons::{IconReply, MAX_BATCH};
     if requests.len() > MAX_BATCH {
-        return Err("Слишком много запросов значков".into());
+        return Err(crate::tr!("Слишком много запросов значков"));
     }
     let targets = {
         let sys = state.sys.lock().map_err(|e| e.to_string())?;

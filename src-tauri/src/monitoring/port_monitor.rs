@@ -14,8 +14,8 @@ use std::collections::HashMap;
 pub fn collect_ports_by_pid() -> Result<HashMap<u32, Vec<u16>>, String> {
     let mut ports_by_pid: HashMap<u32, Vec<u16>> = HashMap::new();
 
-    let sockets =
-        listeners::get_all().map_err(|e| format!("Не удалось прочитать локальные порты: {e}"))?;
+    let sockets = listeners::get_all()
+        .map_err(|e| crate::tr!("Не удалось прочитать локальные порты: {e}", e = e))?;
 
     for listener in sockets {
         let port = listener.socket.port();

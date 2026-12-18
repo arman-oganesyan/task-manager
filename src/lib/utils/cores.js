@@ -1,18 +1,13 @@
+import { tn } from "$lib/i18n";
+
 /**
- * CPU load expressed in cores, in Russian ("5,5 ядра", "1 ядро", "16 ядер").
+ * CPU load expressed in cores ("5,5 ядра", "1 ядро", "16 ядер" in Russian).
  * @param {number} value
  */
 export function cores(value) {
   const v = Math.max(0, Number(value) || 0);
   const rounded = Math.round(v * 10) / 10;
-  const text = rounded.toLocaleString("ru-RU", { maximumFractionDigits: 1 });
-  if (!Number.isInteger(rounded)) return `${text} ядра`;
-  const n = rounded % 100;
-  const last = n % 10;
-  if (n >= 11 && n <= 14) return `${text} ядер`;
-  if (last === 1) return `${text} ядро`;
-  if (last >= 2 && last <= 4) return `${text} ядра`;
-  return `${text} ядер`;
+  return tn(rounded, "{n} ядро|{n} ядра|{n} ядер");
 }
 
 /**

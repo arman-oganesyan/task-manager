@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Chart from "$lib/components/ui/chart/index.js";
+  import { t, locale } from "$lib/i18n";
   import { AreaChart, Area, LinearGradient, Points } from "layerchart";
   import type { ResourceSample } from "$lib/types";
   import { formatBytes } from "$lib/utils";
@@ -42,20 +43,24 @@
       ? [
           {
             key: "received" as Key,
-            label: "Получено",
+            label: t("Получено"),
             color: "var(--chart-1)",
           },
-          { key: "sent" as Key, label: "Отправлено", color: "var(--chart-4)" },
+          {
+            key: "sent" as Key,
+            label: t("Отправлено"),
+            color: "var(--chart-4)",
+          },
         ]
       : [
           {
             key: metric as Key,
             label:
               metric === "cpu"
-                ? "Процессор"
+                ? t("Процессор")
                 : metric === "gpu"
-                  ? "Видеокарта"
-                  : "Память",
+                  ? t("Видеокарта")
+                  : t("Память"),
             color:
               metric === "cpu"
                 ? "var(--chart-1)"
@@ -86,37 +91,37 @@
     history.filter((p) => series.some((s) => p[s.key] != null)).length,
   );
   const time = (stamp: number) =>
-    new Date(stamp).toLocaleTimeString("ru-RU", {
+    new Date(stamp).toLocaleTimeString(locale(), {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
     });
   const value = (n: number | null) =>
     n === null
-      ? "нет данных"
+      ? t("нет данных")
       : metric === "network"
         ? `${formatBytes(n)}/s`
         : `${n.toFixed(1)}%`;
   const describe = (p: ResourceSample | undefined) =>
     p
       ? `${time(p.timestamp)} · ${series.map((s) => `${s.label} ${value(p[s.key] ?? null)}`).join(" · ")}`
-      : "Собираю историю";
+      : t("Собираю историю");
   const caption = $derived(
     selectedStamp !== null
       ? metric === "network" && selected
         ? `↓ ${value(selected.received)} · ↑ ${value(selected.sent)}`
         : describe(selected)
       : isFrozen
-        ? "Пауза"
+        ? t("Пауза")
         : unavailable
-          ? "Нет новых данных"
+          ? t("Нет новых данных")
           : unsupported
-            ? "Драйвер не отдаёт счётчик"
+            ? t("Драйвер не отдаёт счётчик")
             : validCount < 2
-              ? "Собираю историю…"
+              ? t("Собираю историю…")
               : metric === "network"
-                ? `2 мин · 0-${formatBytes(ceiling)}/с`
-                : "2 мин · 0-100%",
+                ? t("2 мин · 0-{max}/с", { max: formatBytes(ceiling) })
+                : t("2 мин · 0-100%"),
   );
   function point(event: PointerEvent) {
     if (!history.length) return;
@@ -171,7 +176,10 @@
       class={`${expanded ? "h-28" : "h-12"} w-full rounded-sm aspect-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
       role="slider"
       tabindex={history.length ? 0 : -1}
-      aria-label={`${label}: история за 2 минуты. Стрелки влево и вправо листают замеры.`}
+      aria-label={t(
+        "{label}: история за 2 минуты. Стрелки влево и вправо листают замеры.",
+        { label },
+      )}
       aria-valuemin={0}
       aria-valuemax={Math.max(0, history.length - 1)}
       aria-valuenow={selectedIndex}
@@ -262,7 +270,10 @@
   </div>
   <div
     class="min-h-3 truncate text-[10px] leading-3 text-muted-foreground tabular-nums"
-    title={`${label}: ${caption}. История хранится только в памяти; паузы и пропуски остаются разрывами.`}
+    title={t(
+      "{label}: {caption}. История хранится только в памяти; паузы и пропуски остаются разрывами.",
+      { label, caption },
+    )}
   >
     {caption}
   </div>

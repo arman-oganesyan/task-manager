@@ -11,6 +11,7 @@ mod desktop;
 mod disk_cleanup;
 mod gpu;
 mod helper;
+mod i18n;
 mod inspect;
 mod limiter;
 mod model_info;
@@ -46,6 +47,7 @@ fn main() {
 
     tauri::Builder::default()
         .setup(|app| {
+            i18n::init(app.handle());
             let window = app.get_webview_window("main").unwrap();
             ui::setup_window_effects(&window).expect("Failed to apply window effects");
             desktop::setup(app.handle())?;
@@ -88,6 +90,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             telemetry::track_usage,
             telemetry::analytics_configured,
+            i18n::current_language,
             preferences::read_preferences,
             preferences::update_preferences,
             desktop::open_settings,

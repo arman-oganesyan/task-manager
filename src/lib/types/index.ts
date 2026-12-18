@@ -193,6 +193,7 @@ export interface AppConfig {
     menuBarEnabled: boolean;
     usageAnalytics: boolean;
     keepRunning: boolean;
+    language?: "system" | "ru" | "en" | "zh";
   };
 }
 

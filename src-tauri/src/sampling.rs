@@ -204,7 +204,7 @@ impl Hub {
             frame: self.frame.clone().ok_or_else(|| {
                 self.error
                     .clone()
-                    .unwrap_or_else(|| "Пока нет замеров".into())
+                    .unwrap_or_else(|| crate::tr!("Пока нет замеров"))
             })?,
             history: self.history.iter().cloned().collect(),
             paused: self.paused,

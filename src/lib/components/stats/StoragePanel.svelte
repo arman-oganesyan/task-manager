@@ -1,5 +1,6 @@
 <script lang="ts">
   import DiskCleanup from "$lib/components/disk/DiskCleanup.svelte";
+  import { t } from "$lib/i18n";
   import { diskCleanupOpen } from "$lib/stores/disk-cleanup";
   import { Button } from "$lib/components/ui/button/index.js";
   import { ArrowUpRight } from "@lucide/svelte";
@@ -33,12 +34,12 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-4)"
         aria-hidden="true"><HardDrive /></Badge
-      >Диск</Card.Title
+      >{t("Диск")}</Card.Title
     ><Button
       variant="ghost"
       size="icon-xs"
-      aria-label="Что занимает место на диске"
-      title="Что занимает место на диске"
+      aria-label={t("Что занимает место на диске")}
+      title={t("Что занимает место на диске")}
       onclick={(event) => {
         event.stopPropagation();
         diskCleanupOpen.set(true);
@@ -51,24 +52,27 @@
         {ready ? formatBytes(diskFreeBytes) : "—"}
       </div>
       <p class="text-xs leading-4 text-muted-foreground">
-        свободно из {ready
-          ? formatBytes(diskTotalBytes)
-          : "неизвестного объёма"}
+        {ready
+          ? t("свободно из {total}", { total: formatBytes(diskTotalBytes) })
+          : t("свободно из неизвестного объёма")}
       </p>
     </div>
     <StatItem
-      label="Занято"
-      value={ready ? formatBytes(diskUsedBytes) : "Недоступно"}
+      label={t("Занято")}
+      value={ready ? formatBytes(diskUsedBytes) : t("Недоступно")}
     />
     <div class="mt-auto space-y-2 pb-0.5">
       <Progress
         value={percentage}
         class="h-2"
         style="--primary:var(--chart-4)"
-        aria-label="Занятая ёмкость диска"
+        aria-label={t("Занятая ёмкость диска")}
         aria-valuetext={percentage === null
-          ? "Недоступно"
-          : `занято ${percentage.toFixed(1)}%; свободно ${formatBytes(diskFreeBytes)}`}
+          ? t("Недоступно")
+          : t("занято {percent}%; свободно {free}", {
+              percent: percentage.toFixed(1),
+              free: formatBytes(diskFreeBytes),
+            })}
       />
       <div
         class="flex justify-between gap-2 text-[10px] text-muted-foreground tabular-nums"
@@ -78,12 +82,18 @@
             class="size-1.5 rounded-full bg-[var(--chart-4)]"
             aria-hidden="true"
           ></span>{percentage === null
-            ? "Недоступно"
-            : `занято ${formatUsagePercentage(diskUsedBytes, diskTotalBytes)}`}</span
+            ? t("Недоступно")
+            : t("занято {value}", {
+                value:
+                  formatUsagePercentage(diskUsedBytes, diskTotalBytes) ??
+                  t("Н/Д"),
+              })}</span
         ><span
           >{percentage === null
             ? ""
-            : `свободно ${(100 - percentage).toFixed(1)}%`}</span
+            : t("свободно {percent}%", {
+                percent: (100 - percentage).toFixed(1),
+              })}</span
         >
       </div>
     </div></Card.Content

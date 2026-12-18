@@ -3,6 +3,7 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Table from "$lib/components/ui/table/index.js";
   import { Pin, Info, X } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   export let process: Process;
   export let isPinned: boolean;
   export let onTogglePin: (command: string) => void;
@@ -16,23 +17,25 @@
       variant="ghost"
       size="icon-xs"
       class={isPinned ? "text-primary" : "text-muted-foreground"}
-      aria-label={`${isPinned ? "Открепить" : "Закрепить"} ${process.name}`}
-      title={isPinned ? "Открепить" : "Закрепить"}
+      aria-label={isPinned
+        ? t("Открепить {name}", { name: process.name })
+        : t("Закрепить {name}", { name: process.name })}
+      title={isPinned ? t("Открепить") : t("Закрепить")}
       onclick={() => onTogglePin(process.command)}
       ><Pin class={isPinned ? "fill-primary/20" : ""} /></Button
     ><Button
       variant="ghost"
       size="icon-xs"
       class="text-muted-foreground"
-      aria-label={`Подробности: ${process.name}`}
-      title="Показать подробности"
+      aria-label={t("Подробности: {name}", { name: process.name })}
+      title={t("Показать подробности")}
       onclick={() => onShowDetails(process)}><Info /></Button
     ><Button
       variant="ghost"
       size="icon-xs"
       class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-      aria-label={`Завершить ${process.name}`}
-      title="Завершить процесс"
+      aria-label={t("Завершить {name}", { name: process.name })}
+      title={t("Завершить процесс")}
       onclick={() => onKillProcess(process)}><X /></Button
     >
   </div></Table.Cell

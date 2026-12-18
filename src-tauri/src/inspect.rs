@@ -85,7 +85,7 @@ struct Seen {
 
 #[derive(Serialize, Clone)]
 pub struct Browser {
-    pub name: &'static str,
+    pub name: String,
     pub bundle_id: &'static str,
 }
 
@@ -121,7 +121,7 @@ const BROWSERS: &[(&str, &str, &str, bool)] = &[
     ("Vivaldi.app", "Vivaldi", "com.vivaldi.Vivaldi", false),
     (
         "Yandex.app",
-        "Яндекс Браузер",
+        "Yandex Browser",
         "ru.yandex.desktop.yandex-browser",
         false,
     ),
@@ -169,7 +169,19 @@ fn browser_for_path(path: &str) -> Option<Browser> {
     BROWSERS
         .iter()
         .find(|(folder, ..)| *folder == bundle)
-        .map(|(_, name, bundle_id, _)| Browser { name, bundle_id })
+        .map(|(_, name, bundle_id, _)| Browser {
+            name: browser_name(name),
+            bundle_id,
+        })
+}
+
+/// BROWSERS keeps the English brand; only Yandex has a localized name.
+fn browser_name(name: &str) -> String {
+    if name == "Yandex Browser" {
+        crate::tr!("Яндекс Браузер")
+    } else {
+        name.to_string()
+    }
 }
 
 #[derive(Serialize)]
@@ -213,15 +225,16 @@ const TABS_SCRIPT: &str = r#"function run(argv) {
 /// it needs Accessibility). Only the Window menu is searched first: walking
 /// every menu item costs one Apple event each.
 const TASK_MANAGER_SCRIPT: &str = r#"function run(argv) {
-  const pattern = /диспетчер задач|диспетчер браузера|task manager/i;
+  // Menu titles of the browser in Russian, English or Chinese.
+  const pattern = /диспетчер задач|диспетчер браузера|task manager|任务管理器/i; // i18n-ignore
   Application(argv[0]).activate();
   delay(0.4);
   const se = Application("System Events");
   const proc = se.applicationProcesses.whose({ bundleIdentifier: argv[0] })[0];
   const bars = proc.menuBars[0].menuBarItems();
   const ordered = bars
-    .filter((b) => /окно|window/i.test(b.name() || ""))
-    .concat(bars.filter((b) => !/окно|window/i.test(b.name() || "")));
+    .filter((b) => /окно|window|窗口/i.test(b.name() || "")) // i18n-ignore
+    .concat(bars.filter((b) => !/окно|window|窗口/i.test(b.name() || ""))); // i18n-ignore
   for (const bar of ordered) {
     let names, items;
     try {
@@ -266,12 +279,12 @@ const TAB_SCRIPT: &str = r#"function run(argv) {
   throw new Error("NO_TAB");
 }"#;
 
-fn browser_entry(bundle_id: &str) -> Result<(&'static str, &'static str, bool), String> {
+fn browser_entry(bundle_id: &str) -> Result<(String, &'static str, bool), String> {
     BROWSERS
         .iter()
         .find(|(_, _, id, _)| *id == bundle_id)
-        .map(|&(_, name, id, safari)| (name, id, safari))
-        .ok_or_else(|| "Этот браузер не поддерживается.".to_string())
+        .map(|&(_, name, id, safari)| (browser_name(name), id, safari))
+        .ok_or_else(|| crate::tr!("Этот браузер не поддерживается."))
 }
 
 /// Application(...) would launch a browser that is not running.
@@ -287,7 +300,7 @@ fn ensure_running(app: &tauri::AppHandle, bundle_id: &str, name: &str) -> Result
     if running {
         Ok(())
     } else {
-        Err(format!("{name} не запущен."))
+        Err(crate::tr!("{name} не запущен.", name = name))
     }
 }
 
@@ -340,17 +353,21 @@ fn automation_denied(err: &str) -> bool {
 #[tauri::command]
 pub async fn browser_tabs(bundle_id: String, app: tauri::AppHandle) -> Result<Vec<Tab>, String> {
     let (name, bundle_id, safari) = browser_entry(&bundle_id)?;
-    ensure_running(&app, bundle_id, name)?;
+    ensure_running(&app, bundle_id, &name)?;
     tauri::async_runtime::spawn_blocking(move || {
         let kind = if safari { "safari" } else { "chrome" };
         match run_jxa(TABS_SCRIPT, &[bundle_id, kind], Duration::from_secs(90)) {
             Ok(raw) => parse_tabs(&raw),
-            Err(JxaError::Timeout) => Err("macOS не ответил на запрос разрешения.".into()),
-            Err(JxaError::Failed(err)) if automation_denied(&err) => Err(format!(
-                "Нет разрешения читать вкладки {name}. Включите его: Системные настройки → \
-                 Конфиденциальность и безопасность → Автоматизация → Task Manager → {name}."
+            Err(JxaError::Timeout) => Err(crate::tr!("macOS не ответил на запрос разрешения.")),
+            Err(JxaError::Failed(err)) if automation_denied(&err) => Err(crate::tr!(
+                "Нет разрешения читать вкладки {name}. Включите его: Системные настройки → Конфиденциальность и безопасность → Автоматизация → Task Manager → {name}.",
+                name = name
             )),
-            Err(JxaError::Failed(err)) => Err(format!("{name} не отдал список вкладок: {err}")),
+            Err(JxaError::Failed(err)) => Err(crate::tr!(
+                "{name} не отдал список вкладок: {err}",
+                name = name,
+                err = err
+            )),
         }
     })
     .await
@@ -358,8 +375,8 @@ pub async fn browser_tabs(bundle_id: String, app: tauri::AppHandle) -> Result<Ve
 }
 
 fn parse_tabs(raw: &str) -> Result<Vec<Tab>, String> {
-    let rows: Vec<(Option<i64>, u32, bool, String, String)> =
-        serde_json::from_str(raw.trim()).map_err(|e| format!("Непонятный ответ браузера: {e}"))?;
+    let rows: Vec<(Option<i64>, u32, bool, String, String)> = serde_json::from_str(raw.trim())
+        .map_err(|e| crate::tr!("Непонятный ответ браузера: {e}", e = e))?;
     Ok(rows
         .into_iter()
         .map(|(id, window, active, title, url)| Tab {
@@ -385,33 +402,33 @@ pub async fn browser_task_manager(
             .args(["-b", "com.apple.ActivityMonitor"])
             .status()
             .map_err(|e| e.to_string())?;
-        return Ok(
+        return Ok(crate::tr!(
             "Открыт «Мониторинг системы»: процессы вкладок Safari подписаны адресами сайтов."
-                .into(),
-        );
+        ));
     }
-    ensure_running(&app, bundle_id, name)?;
+    ensure_running(&app, bundle_id, &name)?;
     tauri::async_runtime::spawn_blocking(move || {
         match run_jxa(TASK_MANAGER_SCRIPT, &[bundle_id], Duration::from_secs(90)) {
-            Ok(item) => Ok(format!("Открыт «{item}» в {name}.")),
-            Err(JxaError::Timeout) => Err("macOS не ответил на запрос разрешения.".into()),
+            Ok(item) => Ok(crate::tr!("Открыт «{item}» в {name}.", item = item, name = name)),
+            Err(JxaError::Timeout) => Err(crate::tr!("macOS не ответил на запрос разрешения.")),
             Err(JxaError::Failed(err))
                 if err.contains("-1719") || err.contains("assistive") || err.contains("-25211") =>
             {
-                Err(format!(
-                "Чтобы открыть диспетчер задач {name}, Task Manager нужен «Универсальный доступ»: \
-                 Системные настройки → Конфиденциальность и безопасность → Универсальный доступ → \
-                 включите Task Manager и нажмите кнопку ещё раз."
+                Err(crate::tr!(
+                "Чтобы открыть диспетчер задач {name}, Task Manager нужен «Универсальный доступ»: Системные настройки → Конфиденциальность и безопасность → Универсальный доступ → включите Task Manager и нажмите кнопку ещё раз.",
+                name = name
             ))
             }
-            Err(JxaError::Failed(err)) if automation_denied(&err) => Err(format!(
-                "Нет разрешения управлять «System Events» или {name}: Системные настройки → \
-                 Конфиденциальность и безопасность → Автоматизация → Task Manager."
+            Err(JxaError::Failed(err)) if automation_denied(&err) => Err(crate::tr!(
+                "Нет разрешения управлять «System Events» или {name}: Системные настройки → Конфиденциальность и безопасность → Автоматизация → Task Manager.",
+                name = name
             )),
             Err(JxaError::Failed(err)) if err.contains("NO_MENU_ITEM") => {
-                Err(format!("В меню {name} не нашёлся пункт «Диспетчер задач»."))
+                Err(crate::tr!("В меню {name} не нашёлся пункт «Диспетчер задач».", name = name))
             }
-            Err(JxaError::Failed(err)) => Err(format!("Не удалось открыть диспетчер задач: {err}")),
+            Err(JxaError::Failed(err)) => {
+                Err(crate::tr!("Не удалось открыть диспетчер задач: {err}", err = err))
+            }
         }
     })
     .await
@@ -448,9 +465,11 @@ pub async fn browser_tab_metrics(
 ) -> Result<TabMetricsReply, String> {
     let (name, bundle_id, safari) = browser_entry(&bundle_id)?;
     if safari {
-        return Err("Safari замеряет вкладки сам: откройте «Мониторинг системы».".into());
+        return Err(crate::tr!(
+            "Safari замеряет вкладки сам: откройте «Мониторинг системы»."
+        ));
     }
-    ensure_running(&app, bundle_id, name)?;
+    ensure_running(&app, bundle_id, &name)?;
     let ids: Vec<i64> = ids.into_iter().take(100).collect();
     tauri::async_runtime::spawn_blocking(move || {
         let blocked: Mutex<Option<String>> = Mutex::new(None);
@@ -463,25 +482,24 @@ pub async fn browser_tab_metrics(
                 for id in chunk {
                     let blocked = &blocked;
                     let results = &results;
+                    let name = &name;
                     scope.spawn(move || {
                         let id_text = id.to_string();
                         let reply = run_jxa(TAB_SCRIPT, &[bundle_id, &id_text, TAB_PROBE], Duration::from_secs(4));
                         let metrics = match reply {
                             Ok(raw) => parse_tab_metrics(*id, &raw),
-                            Err(JxaError::Failed(err)) if err.contains("JavaScript") || err.contains("Apple Events") || err.contains("Apple-событ") => {
+                            Err(JxaError::Failed(err)) if err.contains("JavaScript") || err.contains("Apple Events") || err.contains("Apple-событ") /* i18n-ignore: macOS error text */ => {
                                 if let Ok(mut b) = blocked.lock() {
-                                    *b = Some(format!(
-                                        "{name} пока не разрешает читать страницы. Сделайте {name} активным окном и в строке \
-                                         меню вверху экрана выберите «Вид» → «Разработчикам» → «Разрешить \
-                                         JavaScript из событий Apple» (в английском интерфейсе: View → Developer → \
-                                         Allow JavaScript from Apple Events). Затем снова нажмите «Замерить вкладки»."
+                                    *b = Some(crate::tr!(
+                                        "{name} пока не разрешает читать страницы. Сделайте {name} активным окном и в строке меню вверху экрана выберите «Вид» → «Разработчикам» → «Разрешить JavaScript из событий Apple» (в английском интерфейсе: View → Developer → Allow JavaScript from Apple Events). Затем снова нажмите «Замерить вкладки».",
+                                        name = name
                                     ));
                                 }
                                 return;
                             }
                             Err(JxaError::Failed(err)) if automation_denied(&err) => {
                                 if let Ok(mut b) = blocked.lock() {
-                                    *b = Some(format!("Нет разрешения управлять {name}."));
+                                    *b = Some(crate::tr!("Нет разрешения управлять {name}.", name = name));
                                 }
                                 return;
                             }
@@ -550,7 +568,7 @@ pub struct Remote {
     /// Host name when reverse DNS knows one, otherwise the address.
     pub host: String,
     pub address: String,
-    pub service: Option<&'static str>,
+    pub service: Option<String>,
     pub connections: u32,
     pub rx_rate: f64,
     pub tx_rate: f64,
@@ -560,7 +578,7 @@ pub struct Remote {
     pub peer: Option<Peer>,
     /// The connection came in to a port this process listens on.
     pub incoming: bool,
-    pub note: Option<&'static str>,
+    pub note: Option<String>,
 }
 
 #[derive(Serialize, Clone)]
@@ -569,15 +587,26 @@ pub struct Peer {
     pub name: String,
 }
 
-#[derive(Serialize, Clone, Copy, PartialEq, Debug)]
+#[derive(Clone, Copy, PartialEq, Debug)]
 pub enum ServerKind {
-    #[serde(rename = "oMLX")]
     Omlx,
     Ollama,
-    #[serde(rename = "LM Studio")]
     LmStudio,
-    #[serde(rename = "OpenAI-совместимый сервер")]
     OpenAi,
+}
+
+/// Serialized as the label the card shows, in the interface language.
+impl Serialize for ServerKind {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        match self {
+            ServerKind::Omlx => serializer.serialize_str("oMLX"),
+            ServerKind::Ollama => serializer.serialize_str("Ollama"),
+            ServerKind::LmStudio => serializer.serialize_str("LM Studio"),
+            ServerKind::OpenAi => {
+                serializer.serialize_str(&crate::tr!("OpenAI-совместимый сервер"))
+            }
+        }
+    }
 }
 
 #[derive(Serialize)]
@@ -790,11 +819,13 @@ impl Inspector {
         if fds.is_empty() && !activity.own {
             activity.needs_helper = !crate::helper::running();
             activity.notes.push(if activity.needs_helper {
-                "Это процесс другого пользователя или системная служба: macOS не даёт \
-                 читать его файлы без прав администратора."
-                    .into()
+                crate::tr!(
+                    "Это процесс другого пользователя или системная служба: macOS не даёт читать его файлы без прав администратора."
+                )
             } else {
-                "Помощник с правами администратора не смог прочитать файлы этого процесса.".into()
+                crate::tr!(
+                    "Помощник с правами администратора не смог прочитать файлы этого процесса."
+                )
             });
         }
 
@@ -1116,9 +1147,9 @@ impl Inspector {
                 tokens_per_sec: None,
                 total_requests: None,
                 can_unload: false,
-                note: Some(format!(
-                    "Загружено моделей: {}. Какие именно, oMLX сообщает только с API-ключом из его настроек (~/.omlx/settings.json), а его прочитать не удалось.",
-                    pool.get("loaded_count").and_then(|v| v.as_u64()).unwrap_or(0)
+                note: Some(crate::tr!(
+                    "Загружено моделей: {count}. Какие именно, oMLX сообщает только с API-ключом из его настроек (~/.omlx/settings.json), а его прочитать не удалось.",
+                    count = pool.get("loaded_count").and_then(|v| v.as_u64()).unwrap_or(0)
                 )),
             });
         };
@@ -1207,7 +1238,8 @@ fn catalog_entries(
                 id,
                 size: None,
                 kind: m.get("model_type").and_then(|v| v.as_str()).map(model_kind),
-                detail: context.map(|c| format!("контекст до {} тыс. токенов", c / 1024)),
+                detail: context
+                    .map(|c| crate::tr!("контекст до {count} тыс. токенов", count = c / 1024)),
             })
         })
         .collect()
@@ -1215,15 +1247,14 @@ fn catalog_entries(
 
 fn model_kind(raw: &str) -> String {
     match raw {
-        "llm" => "текст",
-        "vlm" => "текст и изображения",
-        "audio_stt" => "распознавание речи",
-        "audio_tts" => "синтез речи",
-        "embedding" | "embeddings" => "эмбеддинги",
-        "reranker" => "ранжирование",
-        other => other,
+        "llm" => crate::tr!("текст"),
+        "vlm" => crate::tr!("текст и изображения"),
+        "audio_stt" => crate::tr!("распознавание речи"),
+        "audio_tts" => crate::tr!("синтез речи"),
+        "embedding" | "embeddings" => crate::tr!("эмбеддинги"),
+        "reranker" => crate::tr!("ранжирование"),
+        other => other.to_string(),
     }
-    .to_string()
 }
 
 fn sort_models(models: &mut [ModelEntry]) {
@@ -1424,7 +1455,7 @@ pub async fn model_unload(
 ) -> Result<String, String> {
     use tauri::Manager;
     if !alive(&app, pid, start_time) {
-        return Err("Процесс уже завершился.".into());
+        return Err(crate::tr!("Процесс уже завершился."));
     }
     let (kind, base) = app
         .state::<Inspector>()
@@ -1433,11 +1464,11 @@ pub async fn model_unload(
         .map_err(|e| e.to_string())?
         .get(&pid)
         .cloned()
-        .ok_or("Сервер моделей ещё не опрошен.")?;
-    let client = client().ok_or("Не удалось создать HTTP-клиент.")?;
+        .ok_or_else(|| crate::tr!("Сервер моделей ещё не опрошен."))?;
+    let client = client().ok_or_else(|| crate::tr!("Не удалось создать HTTP-клиент."))?;
     let response = match kind {
         ServerKind::Omlx => {
-            let key = omlx_key().ok_or("Нет API-ключа oMLX.")?;
+            let key = omlx_key().ok_or_else(|| crate::tr!("Нет API-ключа oMLX."))?;
             client
                 .post(format!("{base}/v1/models/{}/unload", path_segment(&model)))
                 .bearer_auth(key)
@@ -1451,22 +1482,28 @@ pub async fn model_unload(
                 .send()
                 .await
         }
-        _ => return Err("Этот сервер не умеет выгружать модели по запросу.".into()),
+        _ => {
+            return Err(crate::tr!(
+                "Этот сервер не умеет выгружать модели по запросу."
+            ))
+        }
     }
-    .map_err(|e| format!("Сервер не ответил: {e}"))?;
+    .map_err(|e| crate::tr!("Сервер не ответил: {e}", e = e))?;
     let status = response.status();
     if status.as_u16() == 202 {
-        return Ok(format!(
-            "{model} выгрузится, как только закончатся текущие запросы."
+        return Ok(crate::tr!(
+            "{model} выгрузится, как только закончатся текущие запросы.",
+            model = model
         ));
     }
     if status.is_success() {
-        return Ok(format!("{model} выгружена из памяти."));
+        return Ok(crate::tr!("{model} выгружена из памяти.", model = model));
     }
     let body = response.text().await.unwrap_or_default();
-    Err(format!(
-        "Сервер ответил {status}: {}",
-        body.chars().take(200).collect::<String>()
+    Err(crate::tr!(
+        "Сервер ответил {status}: {body}",
+        status = status,
+        body = body.chars().take(200).collect::<String>()
     ))
 }
 
@@ -1523,29 +1560,34 @@ pub async fn process_control(
     };
     let family = descendants(pid, &parents);
     if !alive(&app, pid, start_time) {
-        return Err("Процесс уже завершился.".into());
+        return Err(crate::tr!("Процесс уже завершился."));
     }
     if is_protected(pid, &name) {
-        return Err(
+        return Err(crate::tr!(
             "Этот процесс нужен macOS или самому Task Manager: его нельзя останавливать отсюда."
-                .into(),
-        );
+        ));
     }
     // Unreadable means another user's process: proc_pidinfo refuses those.
     let current = crate::limiter::process_state(pid)
         .filter(|s| s.start == start_time && s.own)
-        .ok_or("Процесс другого пользователя или системная служба: для этого нужны права администратора.")?;
+        .ok_or_else(|| {
+            crate::tr!(
+                "Процесс другого пользователя или системная служба: для этого нужны права администратора."
+            )
+        })?;
     let (signal, tree) = match action.as_str() {
         "pause" => {
             if current.has_tty {
-                return Err("Процесс запущен в терминале: пауза отсюда сломает терминал. Нажмите там Ctrl+Z.".into());
+                return Err(crate::tr!(
+                    "Процесс запущен в терминале: пауза отсюда сломает терминал. Нажмите там Ctrl+Z."
+                ));
             }
             (libc::SIGSTOP, true)
         }
         "resume" => (libc::SIGCONT, true),
         "quit" => (libc::SIGTERM, false),
         "kill" => (libc::SIGKILL, false),
-        other => return Err(format!("Неизвестное действие: {other}")),
+        other => return Err(crate::tr!("Неизвестное действие: {other}", other = other)),
     };
     let mut targets = vec![pid];
     if tree {
@@ -1562,21 +1604,25 @@ pub async fn process_control(
         }
     }
     if done == 0 {
-        return Err(format!(
-            "macOS не дал отправить сигнал: {}",
-            std::io::Error::last_os_error()
+        return Err(crate::tr!(
+            "macOS не дал отправить сигнал: {e}",
+            e = std::io::Error::last_os_error()
         ));
     }
     let extra = if targets.len() > 1 {
-        format!(" вместе с дочерними процессами ({})", done - 1)
+        crate::tr!(" вместе с дочерними процессами ({count})", count = done - 1)
     } else {
         String::new()
     };
     Ok(match action.as_str() {
-        "pause" => format!("{name} на паузе{extra}."),
-        "resume" => format!("{name} продолжает работу{extra}."),
-        "quit" => format!("{name}: отправлен запрос на завершение."),
-        _ => format!("{name} завершён принудительно."),
+        "pause" => crate::tr!("{name} на паузе{extra}.", name = name, extra = extra),
+        "resume" => crate::tr!(
+            "{name} продолжает работу{extra}.",
+            name = name,
+            extra = extra
+        ),
+        "quit" => crate::tr!("{name}: отправлен запрос на завершение.", name = name),
+        _ => crate::tr!("{name} завершён принудительно.", name = name),
     })
 }
 
@@ -1928,29 +1974,31 @@ fn loopback_owners() -> HashMap<String, u32> {
     out
 }
 
-fn service(port: u16) -> Option<&'static str> {
+fn service(port: u16) -> Option<String> {
     Some(match port {
-        443 => "HTTPS",
-        80 | 8080 => "HTTP",
-        53 => "DNS",
-        853 => "DNS по TLS",
-        22 => "SSH",
-        993 | 143 => "почта (IMAP)",
-        465 | 587 | 25 => "почта (SMTP)",
-        5228 => "уведомления Google",
-        5223 => "уведомления Apple",
-        3478 | 19302..=19309 => "звонки",
+        443 => "HTTPS".into(),
+        80 | 8080 => "HTTP".into(),
+        53 => "DNS".into(),
+        853 => crate::tr!("DNS по TLS"),
+        22 => "SSH".into(),
+        993 | 143 => crate::tr!("почта (IMAP)"),
+        465 | 587 | 25 => crate::tr!("почта (SMTP)"),
+        5228 => crate::tr!("уведомления Google"),
+        5223 => crate::tr!("уведомления Apple"),
+        3478 | 19302..=19309 => crate::tr!("звонки"),
         _ => return None,
     })
 }
 
-fn address_note(ip: IpAddr) -> Option<&'static str> {
+fn address_note(ip: IpAddr) -> Option<String> {
     match ip {
         IpAddr::V4(v4) if v4.octets()[0] == 198 && (v4.octets()[1] & 0xfe) == 18 => {
-            Some("адрес выдан VPN: настоящее имя сайта скрыто")
+            Some(crate::tr!("адрес выдан VPN: настоящее имя сайта скрыто"))
         }
-        IpAddr::V4(v4) if v4.is_private() => Some("локальная сеть"),
-        IpAddr::V6(v6) if (v6.segments()[0] & 0xffc0) == 0xfe80 => Some("локальная сеть"),
+        IpAddr::V4(v4) if v4.is_private() => Some(crate::tr!("локальная сеть")),
+        IpAddr::V6(v6) if (v6.segments()[0] & 0xffc0) == 0xfe80 => {
+            Some(crate::tr!("локальная сеть"))
+        }
         _ => None,
     }
 }

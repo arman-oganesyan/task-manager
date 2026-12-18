@@ -23,6 +23,7 @@
     Gauge,
     Activity as ActivityIcon,
   } from "@lucide/svelte";
+  import { t, tn, locale } from "$lib/i18n";
 
   type OpenFile = {
     path: string;
@@ -193,7 +194,9 @@
           timeout = setTimeout(
             () =>
               reject(
-                "Процесс не ответил за 15 секунд (возможно, система занята или не хватает памяти). Пробую ещё раз.",
+                t(
+                  "Процесс не ответил за 15 секунд (возможно, система занята или не хватает памяти). Пробую ещё раз.",
+                ),
               ),
             15000,
           );
@@ -366,7 +369,7 @@
     }
   }
 
-  const rate = (v: number) => `${formatBytes(v)}/с`;
+  const rate = (v: number) => t("{size}/с", { size: formatBytes(v) });
   const fileName = (path: string) => path.split("/").pop() || path;
   const folderOf = (path: string) => {
     const home = path.match(/^\/Users\/[^/]+/)?.[0];
@@ -400,27 +403,39 @@
           ? `${n / 1048576}M`
           : `${n / 1024}K`
         : null;
-    return `${n.toLocaleString("ru-RU")} токенов${short ? ` (${short})` : ""}`;
+    return `${t("до {count} токенов", { count: n.toLocaleString(locale()) })}${short ? ` (${short})` : ""}`;
   }
   function billions(n: number) {
     return n >= 1e9
-      ? `≈${(n / 1e9).toFixed(n >= 1e10 ? 0 : 1)} млрд параметров`
-      : `≈${Math.round(n / 1e6)} млн параметров`;
+      ? t("≈{value} млрд параметров", {
+          value: (n / 1e9).toFixed(n >= 1e10 ? 0 : 1),
+        })
+      : t("≈{value} млн параметров", { value: Math.round(n / 1e6) });
   }
   function modelState(m: LoadedModel) {
     switch (m.source) {
       case "open":
         return m.files_total > 1
-          ? `читает веса: открыто частей ${m.files_open} из ${m.files_total}`
-          : "файл весов открыт";
+          ? t("читает веса: открыто частей {open} из {total}", {
+              open: m.files_open,
+              total: m.files_total,
+            })
+          : t("файл весов открыт");
       case "earlier":
-        return "веса прочитаны, файлы закрыты: модель в памяти процесса";
+        return t("веса прочитаны, файлы закрыты: модель в памяти процесса");
       case "command":
-        return "указана в команде запуска; файлы весов сейчас не открыты";
+        return t("указана в команде запуска; файлы весов сейчас не открыты");
       case "env":
-        return `указана в переменной ${m.source_detail ?? "окружения"}; файлы весов сейчас не открыты`;
+        return m.source_detail
+          ? t("указана в переменной {name}; файлы весов сейчас не открыты", {
+              name: m.source_detail,
+            })
+          : t("указана в переменной окружения; файлы весов сейчас не открыты");
       default:
-        return `указана в коде программы (${m.source_detail ?? "скрипт"}); загружена ли она сейчас, по файлам не видно: смотрите, сколько памяти занимает процесс`;
+        return t(
+          "указана в коде программы ({source}); загружена ли она сейчас, по файлам не видно: смотрите, сколько памяти занимает процесс",
+          { source: m.source_detail ?? t("скрипт") },
+        );
     }
   }
   const documents = $derived(
@@ -467,53 +482,62 @@
     { title: string; text: string; button: string }
   > = {
     pause: {
-      title: "Приостановить процесс?",
-      text: "Процесс и его дочерние процессы остановятся: перестанут занимать процессор и видеокарту, но память останется занятой. Сетевые соединения могут оборваться по таймауту.",
-      button: "Приостановить",
+      title: t("Приостановить процесс?"),
+      text: t(
+        "Процесс и его дочерние процессы остановятся: перестанут занимать процессор и видеокарту, но память останется занятой. Сетевые соединения могут оборваться по таймауту.",
+      ),
+      button: t("Приостановить"),
     },
     resume: {
-      title: "Продолжить работу?",
-      text: "Процесс и его дочерние процессы продолжат с того места, где остановились.",
-      button: "Продолжить",
+      title: t("Продолжить работу?"),
+      text: t(
+        "Процесс и его дочерние процессы продолжат с того места, где остановились.",
+      ),
+      button: t("Продолжить"),
     },
     quit: {
-      title: "Завершить процесс?",
-      text: "Процессу отправляется просьба завершиться. Обычно программа успевает закрыться сама, но несохранённые данные могут пропасть.",
-      button: "Завершить",
+      title: t("Завершить процесс?"),
+      text: t(
+        "Процессу отправляется просьба завершиться. Обычно программа успевает закрыться сама, но несохранённые данные могут пропасть.",
+      ),
+      button: t("Завершить"),
     },
     kill: {
-      title: "Завершить принудительно?",
-      text: "Процесс будет остановлен немедленно, без возможности сохранить данные. Используйте, если обычное завершение не помогло.",
-      button: "Завершить принудительно",
+      title: t("Завершить принудительно?"),
+      text: t(
+        "Процесс будет остановлен немедленно, без возможности сохранить данные. Используйте, если обычное завершение не помогло.",
+      ),
+      button: t("Завершить принудительно"),
     },
   };
 </script>
 
-<section class="space-y-4" aria-label="Что делает процесс">
+<section class="space-y-4" aria-label={t("Что делает процесс")}>
   <div class="flex flex-wrap items-center gap-2">
-    {#if activity?.stopped}<Badge variant="secondary">На паузе</Badge>{/if}
+    {#if activity?.stopped}<Badge variant="secondary">{t("На паузе")}</Badge
+      >{/if}
     {#if activity && activity.alive && !activity.protected && activity.own}
       {#if activity.stopped}<Button
           size="sm"
           variant="outline"
           disabled={busy}
-          onclick={() => control("resume")}><Play />Продолжить</Button
+          onclick={() => control("resume")}><Play />{t("Продолжить")}</Button
         >{:else}<Button
           size="sm"
           variant="outline"
           disabled={busy || activity.has_tty}
           title={activity.has_tty
-            ? "Запущен в терминале: поставьте на паузу там, клавишами Ctrl+Z"
-            : "Остановить процесс, не завершая его"}
+            ? t("Запущен в терминале: поставьте на паузу там, клавишами Ctrl+Z")
+            : t("Остановить процесс, не завершая его")}
           onclick={() => (confirm = { kind: "action", action: "pause" })}
-          ><Pause />Приостановить</Button
+          ><Pause />{t("Приостановить")}</Button
         >{/if}
       <Button
         size="sm"
         variant="outline"
         disabled={busy}
         onclick={() => (confirm = { kind: "action", action: "quit" })}
-        ><Square />Завершить</Button
+        ><Square />{t("Завершить")}</Button
       >
       <Button
         size="sm"
@@ -521,16 +545,18 @@
         class="text-destructive"
         disabled={busy}
         onclick={() => (confirm = { kind: "action", action: "kill" })}
-        ><Skull />Принудительно</Button
+        ><Skull />{t("Принудительно")}</Button
       >
     {:else if activity?.protected}<p class="text-xs text-muted-foreground">
-        Этот процесс нужен macOS или самому Task Manager, поэтому кнопок
-        управления нет.
+        {t(
+          "Этот процесс нужен macOS или самому Task Manager, поэтому кнопок управления нет.",
+        )}
       </p>{:else if activity && !activity.own && activity.alive}<p
         class="text-xs text-muted-foreground"
       >
-        Процесс другого пользователя: управлять им можно только с правами
-        администратора.
+        {t(
+          "Процесс другого пользователя: управлять им можно только с правами администратора.",
+        )}
       </p>{/if}
   </div>
 
@@ -546,9 +572,11 @@
   {#if !activity}<p
       class="flex items-center gap-2 py-2 text-sm text-muted-foreground"
     >
-      <LoaderCircle class="size-4 animate-spin" />Смотрю, чем занят процесс…
+      <LoaderCircle class="size-4 animate-spin" />{t(
+        "Смотрю, чем занят процесс…",
+      )}
     </p>{:else if !activity.alive}<p class="text-sm text-muted-foreground">
-      Процесс уже завершился.
+      {t("Процесс уже завершился.")}
     </p>{:else}
     {#each activity.notes as note}<p
         class="rounded-md border border-dashed border-border px-3 py-2 text-xs text-muted-foreground"
@@ -561,14 +589,14 @@
           variant="outline"
           disabled={helperBusy}
           onclick={installHelper}
-          >{#if helperBusy}<LoaderCircle class="animate-spin" />{/if}Дать доступ
-          к системным процессам</Button
+          >{#if helperBusy}<LoaderCircle class="animate-spin" />{/if}{t(
+            "Дать доступ к системным процессам",
+          )}</Button
         >
         <p class="text-[11px] text-muted-foreground">
-          Установит помощника с правами администратора, который только читает:
-          открытые файлы и сеть процессов других пользователей. Ничего не
-          завершает и не меняет. macOS попросит пароль администратора, удалить
-          помощника можно в настройках.
+          {t(
+            "Установит помощника с правами администратора, который только читает: открытые файлы и сеть процессов других пользователей. Ничего не завершает и не меняет. macOS попросит пароль администратора, удалить помощника можно в настройках.",
+          )}
         </p>
         {#if helperError}<p class="text-xs text-destructive">
             {helperError}
@@ -579,10 +607,12 @@
       <div class="space-y-3 rounded-lg border border-border p-3">
         <div class="flex items-center gap-2">
           <Brain class="size-4 text-primary" />
-          <h4 class="text-sm font-semibold">Модели: {server.kind}</h4>
+          <h4 class="text-sm font-semibold">
+            {t("Модели: {kind}", { kind: server.kind })}
+          </h4>
           <span class="ml-auto text-[11px] text-muted-foreground"
             >{server.address}{server.version
-              ? ` · версия ${server.version}`
+              ? ` · ${t("версия {version}", { version: server.version })}`
               : ""}</span
           >
         </div>
@@ -590,23 +620,26 @@
             class="grid grid-cols-2 gap-x-4 gap-y-2 text-xs sm:grid-cols-4"
           >
             {#if server.memory_used != null}<div>
-                <p class="text-muted-foreground">Память моделей</p>
+                <p class="text-muted-foreground">{t("Память моделей")}</p>
                 <p class="font-medium tabular-nums">
-                  {formatBytes(server.memory_used)}{server.memory_limit
-                    ? ` из ${formatBytes(server.memory_limit)}`
-                    : ""}
+                  {server.memory_limit
+                    ? t("{used} из {limit}", {
+                        used: formatBytes(server.memory_used),
+                        limit: formatBytes(server.memory_limit),
+                      })
+                    : formatBytes(server.memory_used)}
                 </p>
               </div>{/if}
             {#if server.active != null}<div>
-                <p class="text-muted-foreground">Обрабатывает сейчас</p>
+                <p class="text-muted-foreground">{t("Обрабатывает сейчас")}</p>
                 <p class="font-medium tabular-nums">
-                  {server.active} запр.{server.waiting
-                    ? ` · в очереди ${server.waiting}`
+                  {t("{count} запр.", { count: server.active })}{server.waiting
+                    ? ` · ${t("в очереди {count}", { count: server.waiting })}`
                     : ""}
                 </p>
               </div>{/if}
             {#if server.requests_per_min != null}<div>
-                <p class="text-muted-foreground">Запросов в минуту</p>
+                <p class="text-muted-foreground">{t("Запросов в минуту")}</p>
                 <p class="font-medium tabular-nums">
                   {server.requests_per_min.toFixed(
                     server.requests_per_min < 10 ? 1 : 0,
@@ -614,9 +647,11 @@
                 </p>
               </div>{/if}
             {#if server.tokens_per_sec != null}<div>
-                <p class="text-muted-foreground">Генерирует</p>
+                <p class="text-muted-foreground">{t("Генерирует")}</p>
                 <p class="font-medium tabular-nums">
-                  {server.tokens_per_sec.toFixed(0)} ток./с
+                  {t("{count} ток./с", {
+                    count: server.tokens_per_sec.toFixed(0),
+                  })}
                 </p>
               </div>{/if}
           </div>{/if}
@@ -634,7 +669,7 @@
                   </p>
                   <p class="text-[11px] text-muted-foreground">
                     {[
-                      "загружена",
+                      t("загружена"),
                       model.kind,
                       model.size ? formatBytes(model.size) : null,
                       model.detail,
@@ -649,19 +684,19 @@
                     disabled={busy}
                     onclick={() =>
                       (confirm = { kind: "unload", model: model.id })}
-                    >Выгрузить</Button
+                    >{t("Выгрузить")}</Button
                   >{/if}
               </li>{/each}
           </ul>{:else if server.models.some((m) => m.loaded === false)}<p
             class="text-xs text-muted-foreground"
           >
-            Сейчас ни одна модель не загружена.
+            {t("Сейчас ни одна модель не загружена.")}
           </p>{/if}
         {#if otherModels.length}<details class="text-xs">
             <summary class="cursor-pointer text-muted-foreground"
               >{server.models.some((m) => m.loaded === null)
-                ? "Модели, которые отдаёт сервер"
-                : "Установлены, но не загружены"} ({otherModels.length})</summary
+                ? t("Модели, которые отдаёт сервер")
+                : t("Установлены, но не загружены")} ({otherModels.length})</summary
             >
             <ul class="mt-1 space-y-0.5 pl-2">
               {#each otherModels as model (model.id)}<li data-selectable>
@@ -674,8 +709,9 @@
             </ul>
           </details>{/if}
         <p class="text-[11px] text-muted-foreground">
-          Тексты запросов сервер не сообщает: видно только, какие модели
-          работают и сколько.
+          {t(
+            "Тексты запросов сервер не сообщает: видно только, какие модели работают и сколько.",
+          )}
         </p>
       </div>{/if}
 
@@ -701,7 +737,9 @@
             >{/if}
           {#if model.precision}<Badge
               variant={model.quantized ? "default" : "outline"}
-              >{model.quantized ? "квантизация: " : ""}{model.precision}</Badge
+              >{model.quantized
+                ? t("квантизация: {precision}", { precision: model.precision })
+                : model.precision}</Badge
             >{/if}
           <Badge variant="outline">{model.format}</Badge>
         </div>
@@ -712,43 +750,60 @@
             {model.description}
           </p>{/if}
         <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-xs">
-          {#if model.base_model}<dt class="text-muted-foreground">Основа</dt>
+          {#if model.base_model}<dt class="text-muted-foreground">
+              {t("Основа")}
+            </dt>
             <dd class="min-w-0 break-words" data-selectable>
               {model.base_model}
             </dd>{/if}
           {#if model.repo && model.repo !== model.name}<dt
               class="text-muted-foreground"
             >
-              Репозиторий
+              {t("Репозиторий")}
             </dt>
             <dd class="min-w-0 break-words" data-selectable>
               {model.repo}
             </dd>{/if}
           {#if model.architecture}<dt class="text-muted-foreground">
-              Архитектура
+              {t("Архитектура")}
             </dt>
             <dd class="min-w-0 break-words" data-selectable>
               {model.architecture}
             </dd>{/if}
-          {#if model.experts}<dt class="text-muted-foreground">Эксперты</dt>
+          {#if model.experts}<dt class="text-muted-foreground">
+              {t("Эксперты")}
+            </dt>
             <dd>
-              {model.experts}{model.experts_active
-                ? `, на каждый токен работают ${model.experts_active}`
-                : ""}
+              {model.experts_active
+                ? t("{total}, на каждый токен работают {active}", {
+                    total: model.experts,
+                    active: model.experts_active,
+                  })
+                : model.experts}
             </dd>{/if}
-          {#if model.layers}<dt class="text-muted-foreground">Слоёв</dt>
+          {#if model.layers}<dt class="text-muted-foreground">{t("Слоёв")}</dt>
             <dd>{model.layers}</dd>{/if}
-          {#if model.context}<dt class="text-muted-foreground">Контекст</dt>
-            <dd>до {tokens(model.context)}</dd>{/if}
-          {#if model.license}<dt class="text-muted-foreground">Лицензия</dt>
+          {#if model.context}<dt class="text-muted-foreground">
+              {t("Контекст")}
+            </dt>
+            <dd>{tokens(model.context)}</dd>{/if}
+          {#if model.license}<dt class="text-muted-foreground">
+              {t("Лицензия")}
+            </dt>
             <dd>{model.license}</dd>{/if}
-          {#if model.disk_size}<dt class="text-muted-foreground">На диске</dt>
+          {#if model.disk_size}<dt class="text-muted-foreground">
+              {t("На диске")}
+            </dt>
             <dd>
-              {formatBytes(model.disk_size)}{model.files_total > 1
-                ? ` в ${model.files_total} файлах`
-                : ""}
+              {model.files_total > 1
+                ? tn(
+                    model.files_total,
+                    "{size} в {n} файле|{size} в {n} файлах|{size} в {n} файлах",
+                    { size: formatBytes(model.disk_size) },
+                  )
+                : formatBytes(model.disk_size)}
             </dd>{/if}
-          <dt class="text-muted-foreground">Сейчас</dt>
+          <dt class="text-muted-foreground">{t("Сейчас")}</dt>
           <dd>{modelState(model)}</dd>
         </dl>
         <p
@@ -764,7 +819,9 @@
       <div class="space-y-2 rounded-lg border border-border p-3">
         <div class="flex items-center gap-2">
           <AppWindow class="size-4 text-primary" />
-          <h4 class="text-sm font-semibold">Вкладки {browser.name}</h4>
+          <h4 class="text-sm font-semibold">
+            {t("Вкладки {browser}", { browser: browser.name })}
+          </h4>
           {#if tabs}<span class="text-xs text-muted-foreground"
               >{tabs.length}</span
             >{/if}
@@ -774,20 +831,26 @@
               class="ml-auto"
               disabled={tabsLoading}
               onclick={() => loadTabs(browser.bundle_id)}
-              >{#if tabsLoading}<LoaderCircle
-                  class="animate-spin"
-                />{/if}Обновить</Button
+              >{#if tabsLoading}<LoaderCircle class="animate-spin" />{/if}{t(
+                "Обновить",
+              )}</Button
             >{/if}
         </div>
         <p class="text-xs text-muted-foreground">
-          {browser.name} не сообщает другим программам, сколько процессора и видеокарты
-          берёт каждая вкладка: точные цифры есть только в его
           {browser.name.startsWith("Safari")
-            ? "процессах в «Мониторинге системы»"
-            : "собственном диспетчере задач"}.
+            ? t(
+                "{browser} не сообщает другим программам, сколько процессора и видеокарты берёт каждая вкладка: точные цифры есть только в его процессах в «Мониторинге системы».",
+                { browser: browser.name },
+              )
+            : t(
+                "{browser} не сообщает другим программам, сколько процессора и видеокарты берёт каждая вкладка: точные цифры есть только в его собственном диспетчере задач.",
+                { browser: browser.name },
+              )}
           {browser.name.startsWith("Safari")
             ? ""
-            : "«Замерить вкладки» спрашивает сами страницы: сколько памяти держат их скрипты и что сейчас играет."}
+            : t(
+                "«Замерить вкладки» спрашивает сами страницы: сколько памяти держат их скрипты и что сейчас играет.",
+              )}
         </p>
         <div class="flex flex-wrap gap-2">
           <Button
@@ -797,8 +860,10 @@
             onclick={() => openTaskManager(browser.bundle_id)}
             >{#if browserBusy}<LoaderCircle class="animate-spin" />{:else}<Gauge
               />{/if}{browser.name.startsWith("Safari")
-              ? "Открыть «Мониторинг системы»"
-              : `Диспетчер задач ${browser.name}`}</Button
+              ? t("Открыть «Мониторинг системы»")
+              : t("Диспетчер задач {browser}", {
+                  browser: browser.name,
+                })}</Button
           >
           {#if !browser.name.startsWith("Safari")}<Button
               size="sm"
@@ -808,8 +873,8 @@
               >{#if measuring}<LoaderCircle
                   class="animate-spin"
                 />{:else}<ActivityIcon />{/if}{metrics
-                ? "Замерить ещё раз"
-                : "Замерить вкладки"}</Button
+                ? t("Замерить ещё раз")
+                : t("Замерить вкладки")}</Button
             >{/if}
         </div>
         {#if browserMessage}<p class="text-xs text-muted-foreground">
@@ -819,7 +884,7 @@
             {measureError}
           </p>{/if}
         {#if measuring}<p class="text-[11px] text-muted-foreground">
-            Опрашиваю вкладки по одной, это займёт несколько секунд…
+            {t("Опрашиваю вкладки по одной, это займёт несколько секунд…")}
           </p>{/if}
         {#if tabsError}<p class="text-xs text-destructive">{tabsError}</p>{/if}
         {#if tabs === null}<Button
@@ -827,15 +892,18 @@
             variant="outline"
             disabled={tabsLoading}
             onclick={() => loadTabs(browser.bundle_id)}
-            >{#if tabsLoading}<LoaderCircle class="animate-spin" />{/if}Показать
-            открытые вкладки</Button
+            >{#if tabsLoading}<LoaderCircle class="animate-spin" />{/if}{t(
+              "Показать открытые вкладки",
+            )}</Button
           >
           <p class="text-[11px] text-muted-foreground">
             {tabsLoading
-              ? "Если macOS спросит разрешение, нажмите «Разрешить»."
-              : "В первый раз macOS спросит, можно ли Task Manager читать вкладки этого браузера."}
+              ? t("Если macOS спросит разрешение, нажмите «Разрешить».")
+              : t(
+                  "В первый раз macOS спросит, можно ли Task Manager читать вкладки этого браузера.",
+                )}
           </p>{:else if !tabs.length}<p class="text-xs text-muted-foreground">
-            Открытых вкладок нет.
+            {t("Открытых вкладок нет.")}
           </p>{:else}<ul class="space-y-1">
             {#each shownTabs as tab, i (i + tab.url)}{@const m = metrics?.get(
                 tab.id ?? -1,
@@ -853,7 +921,7 @@
                   ></div>{/if}
                 <div class="relative flex items-baseline justify-between gap-2">
                   <p class="min-w-0 truncate text-sm" data-selectable>
-                    {tab.title || hostOf(tab.url) || "Без названия"}
+                    {tab.title || hostOf(tab.url) || t("Без названия")}
                   </p>
                   {#if m?.heap}<span
                       class="shrink-0 text-xs tabular-nums text-muted-foreground"
@@ -865,22 +933,23 @@
                 >
                   <span class="truncate"
                     >{hostOf(tab.url)}{tab.active
-                      ? ` · открыта в окне ${tab.window}`
+                      ? ` · ${t("открыта в окне {window}", { window: tab.window })}`
                       : ""}</span
                   >
                   {#if m?.video}<Badge
                       variant={m.hidden ? "secondary" : "default"}
                       class="h-4 px-1.5 text-[10px]"
-                      >{m.hidden ? "видео в фоне" : "играет видео"}</Badge
+                      >{m.hidden ? t("видео в фоне") : t("играет видео")}</Badge
                     >{/if}
                   {#if m?.audio}<Badge
                       variant="secondary"
-                      class="h-4 px-1.5 text-[10px]">звук</Badge
+                      class="h-4 px-1.5 text-[10px]">{t("звук")}</Badge
                     >{/if}
                   {#if m && !m.silent && !m.video && !m.hidden}<span
-                      >· на экране</span
+                      >· {t("на экране")}</span
                     >{/if}
-                  {#if m?.silent}<span>· не ответила (спит или служебная)</span
+                  {#if m?.silent}<span
+                      >· {t("не ответила (спит или служебная)")}</span
                     >{/if}
                 </p>
               </li>{/each}
@@ -890,19 +959,22 @@
               variant="ghost"
               onclick={() => (showAllTabs = !showAllTabs)}
               >{showAllTabs
-                ? "Свернуть"
-                : `Показать все (${sortedTabs.length})`}</Button
+                ? t("Свернуть")
+                : t("Показать все ({count})", {
+                    count: sortedTabs.length,
+                  })}</Button
             >{/if}
           {#if metrics}<p class="text-[11px] text-muted-foreground">
-              Замер в {new Date(measuredAt).toLocaleTimeString()}. Память
-              показана только для скриптов страницы, без картинок и видео. Видео
-              внутри встроенных плееров с других сайтов не видно.
+              {t(
+                "Замер в {time}. Память показана только для скриптов страницы, без картинок и видео. Видео внутри встроенных плееров с других сайтов не видно.",
+                { time: new Date(measuredAt).toLocaleTimeString(locale()) },
+              )}
             </p>{/if}{/if}
       </div>{/if}
 
     {#if writing.length}<div class="space-y-1.5">
         <h4 class="flex items-center gap-2 text-sm font-semibold">
-          <Download class="size-4" />Скачивает и записывает
+          <Download class="size-4" />{t("Скачивает и записывает")}
         </h4>
         <ul class="space-y-1">
           {#each writing as file (file.path)}<li
@@ -921,8 +993,8 @@
               </div>
               <p class="truncate text-[11px] text-muted-foreground">
                 {file.kind === "download"
-                  ? "незаконченная загрузка"
-                  : "файл растёт"} · {folderOf(file.path)}
+                  ? t("незаконченная загрузка")
+                  : t("файл растёт")} · {folderOf(file.path)}
               </p>
             </li>{/each}
         </ul>
@@ -930,14 +1002,16 @@
 
     <div class="space-y-1.5">
       <h4 class="flex items-center gap-2 text-sm font-semibold">
-        <Globe class="size-4" />Сеть
+        <Globe class="size-4" />{t("Сеть")}
         {#if activity.rx_rate + activity.tx_rate > 0}<span
             class="ml-auto text-xs font-normal tabular-nums text-muted-foreground"
             >↓ {rate(activity.rx_rate)} · ↑ {rate(activity.tx_rate)}</span
           >{/if}
       </h4>
       {#if activity.listening.length}<p class="text-xs text-muted-foreground">
-          Принимает подключения на {activity.listening.join(", ")}
+          {t("Принимает подключения на {addresses}", {
+            addresses: activity.listening.join(", "),
+          })}
         </p>{/if}
       {#if remotes.length}<ul class="space-y-1">
           {#each remotes as remote (remote.address + (remote.peer?.pid ?? "") + remote.incoming)}<li
@@ -952,14 +1026,19 @@
                 <div class="flex items-baseline justify-between gap-2">
                   <span class="truncate text-sm" data-selectable
                     >{remote.peer
-                      ? `${remote.incoming ? "Обращается" : "Обращается к"} ${remote.peer.name}`
+                      ? remote.incoming
+                        ? t("Обращается {name}", { name: remote.peer.name })
+                        : t("Обращается к {name}", { name: remote.peer.name })
                       : remote.host}</span
                   >
                   <span
                     class="shrink-0 text-xs tabular-nums text-muted-foreground"
                     >{remote.rx_rate + remote.tx_rate > 0
                       ? `↓ ${rate(remote.rx_rate)} · ↑ ${rate(remote.tx_rate)}`
-                      : `всего ↓ ${formatBytes(remote.rx_total)} · ↑ ${formatBytes(remote.tx_total)}`}</span
+                      : t("всего ↓ {rx} · ↑ {tx}", {
+                          rx: formatBytes(remote.rx_total),
+                          tx: formatBytes(remote.tx_total),
+                        })}</span
                   >
                 </div>
                 <p class="truncate text-[11px] text-muted-foreground">
@@ -972,7 +1051,7 @@
                         : null,
                     remote.service,
                     remote.connections > 1
-                      ? `соединений: ${remote.connections}`
+                      ? t("соединений: {count}", { count: remote.connections })
                       : null,
                     remote.note,
                   ]
@@ -987,19 +1066,21 @@
             variant="ghost"
             onclick={() => (showAllRemotes = !showAllRemotes)}
             >{showAllRemotes
-              ? "Свернуть"
-              : `Показать все (${activity.remotes.length})`}</Button
+              ? t("Свернуть")
+              : t("Показать все ({count})", {
+                  count: activity.remotes.length,
+                })}</Button
           >{/if}
       {:else}<p class="text-xs text-muted-foreground">
           {activity.own || activity.remotes.length
-            ? "Открытых сетевых соединений нет."
-            : "Соединения этого процесса не видны без прав администратора."}
+            ? t("Открытых сетевых соединений нет.")
+            : t("Соединения этого процесса не видны без прав администратора.")}
         </p>{/if}
     </div>
 
     {#if models.length || documents.length}<div class="space-y-1.5">
         <h4 class="flex items-center gap-2 text-sm font-semibold">
-          <FileText class="size-4" />Открытые файлы
+          <FileText class="size-4" />{t("Открытые файлы")}
         </h4>
         <ul class="space-y-1">
           {#each [...models, ...documents] as file (file.path)}<li
@@ -1009,13 +1090,15 @@
               <span class="min-w-0 truncate text-sm" data-selectable
                 >{fileName(file.path)}<span
                   class="ml-2 text-[11px] text-muted-foreground"
-                  >{file.kind === "model" ? "веса модели · " : ""}{folderOf(
-                    file.path,
-                  )}</span
+                  >{file.kind === "model"
+                    ? `${t("веса модели")} · `
+                    : ""}{folderOf(file.path)}</span
                 ></span
               >
               <span class="shrink-0 text-xs tabular-nums text-muted-foreground"
-                >{file.access === "read" ? "" : "запись · "}{file.size != null
+                >{file.access === "read"
+                  ? ""
+                  : `${t("запись")} · `}{file.size != null
                   ? formatBytes(file.size)
                   : ""}</span
               >
@@ -1027,7 +1110,7 @@
         <button
           class="flex w-full items-center gap-2 text-left text-sm font-semibold"
           onclick={() => (showData = !showData)}
-          ><FolderOpen class="size-4" />Служебные файлы программы<span
+          ><FolderOpen class="size-4" />{t("Служебные файлы программы")}<span
             class="font-normal text-muted-foreground">({data.length})</span
           ><ChevronDown
             class={`ml-auto size-4 transition-transform ${showData ? "rotate-180" : ""}`}
@@ -1044,7 +1127,9 @@
                   ></span
                 >
                 <span class="shrink-0 tabular-nums text-muted-foreground"
-                  >{file.access === "read" ? "" : "запись · "}{file.size != null
+                  >{file.access === "read"
+                    ? ""
+                    : `${t("запись")} · `}{file.size != null
                     ? formatBytes(file.size)
                     : ""}</span
                 >
@@ -1054,10 +1139,10 @@
 
     <p class="text-[11px] text-muted-foreground">
       {activity.cwd && activity.cwd !== "/"
-        ? `Рабочая папка: ${activity.cwd.replace(/^\/Users\/[^/]+/, "~")}. `
+        ? `${t("Рабочая папка: {path}.", { path: activity.cwd.replace(/^\/Users\/[^/]+/, "~") })} `
         : ""}{activity.hidden_files
-        ? `Скрыто системных и программных файлов: ${activity.hidden_files}. `
-        : ""}Обновляется каждые 3 секунды.
+        ? `${t("Скрыто системных и программных файлов: {count}.", { count: activity.hidden_files })} `
+        : ""}{t("Обновляется каждые 3 секунды.")}
     </p>
   {/if}
 </section>
@@ -1077,7 +1162,7 @@
         >
       </AlertDialog.Header>
       <AlertDialog.Footer>
-        <AlertDialog.Cancel disabled={busy}>Отмена</AlertDialog.Cancel>
+        <AlertDialog.Cancel disabled={busy}>{t("Отмена")}</AlertDialog.Cancel>
         <Button
           variant={confirm.action === "kill" || confirm.action === "quit"
             ? "destructive"
@@ -1091,18 +1176,22 @@
       </AlertDialog.Footer>
     {:else if confirm?.kind === "unload"}
       <AlertDialog.Header>
-        <AlertDialog.Title>Выгрузить модель?</AlertDialog.Title>
+        <AlertDialog.Title>{t("Выгрузить модель?")}</AlertDialog.Title>
         <AlertDialog.Description
-          >{confirm.model} освободит память. Текущие запросы к ней будут прерваны;
-          следующий запрос загрузит модель заново.</AlertDialog.Description
+          >{t(
+            "{model} освободит память. Текущие запросы к ней будут прерваны; следующий запрос загрузит модель заново.",
+            { model: confirm.model },
+          )}</AlertDialog.Description
         >
       </AlertDialog.Header>
       <AlertDialog.Footer>
-        <AlertDialog.Cancel disabled={busy}>Отмена</AlertDialog.Cancel>
+        <AlertDialog.Cancel disabled={busy}>{t("Отмена")}</AlertDialog.Cancel>
         <Button
           disabled={busy}
           onclick={() => confirm?.kind === "unload" && unload(confirm.model)}
-          >{#if busy}<LoaderCircle class="animate-spin" />{/if}Выгрузить</Button
+          >{#if busy}<LoaderCircle class="animate-spin" />{/if}{t(
+            "Выгрузить",
+          )}</Button
         >
       </AlertDialog.Footer>
     {/if}

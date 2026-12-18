@@ -143,9 +143,9 @@ fn run_as_admin(script: &str, prompt: &str) -> Result<(), String> {
     }
     let err = String::from_utf8_lossy(&output.stderr);
     if err.contains("-128") {
-        Err("Отменено: пароль администратора не введён.".into())
+        Err(crate::tr!("Отменено: пароль администратора не введён."))
     } else {
-        Err(format!("Не получилось: {}", err.trim()))
+        Err(crate::tr!("Не получилось: {err}", err = err.trim()))
     }
 }
 
@@ -169,14 +169,13 @@ pub async fn install_helper() -> Result<(), String> {
         let exe = std::env::current_exe().map_err(|e| e.to_string())?;
         let source = exe.with_file_name("tm-helper");
         if !source.is_file() {
-            return Err("В этой сборке нет помощника (tm-helper).".into());
+            return Err(crate::tr!("В этой сборке нет помощника (tm-helper)."));
         }
         let uid = unsafe { libc::getuid() };
-        let sha256 = sha256_of(&source).ok_or("Не удалось прочитать файл помощника.")?;
+        let sha256 = sha256_of(&source).ok_or_else(|| crate::tr!("Не удалось прочитать файл помощника."))?;
         run_as_admin(
             &install_script(&source.to_string_lossy(), &sha256, uid),
-            "Task Manager устанавливает помощника только для чтения: он покажет файлы и сеть \
-             системных процессов. Он ничего не завершает и не меняет.",
+            &crate::tr!("Task Manager устанавливает помощника только для чтения: он покажет файлы и сеть системных процессов. Он ничего не завершает и не меняет."),
         )?;
         // launchd may hold a restarted job back for up to 10 s.
         for _ in 0..150 {
@@ -185,7 +184,7 @@ pub async fn install_helper() -> Result<(), String> {
             }
             std::thread::sleep(Duration::from_millis(100));
         }
-        Err("Помощник установлен, но не отвечает.".into())
+        Err(crate::tr!("Помощник установлен, но не отвечает."))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -196,7 +195,7 @@ pub async fn uninstall_helper() -> Result<(), String> {
     tauri::async_runtime::spawn_blocking(|| {
         run_as_admin(
             &uninstall_script(),
-            "Task Manager удаляет своего помощника.",
+            &crate::tr!("Task Manager удаляет своего помощника."),
         )
     })
     .await

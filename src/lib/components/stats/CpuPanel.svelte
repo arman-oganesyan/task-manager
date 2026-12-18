@@ -1,5 +1,6 @@
 <script lang="ts">
   import ResourceDetails from "./ResourceDetails.svelte";
+  import { t } from "$lib/i18n";
   import type { SystemStats, CpuLimits } from "$lib/types";
   import { cores, coreLoadTone, toneClass } from "$lib/utils/cores.js";
   export let stats: SystemStats;
@@ -46,7 +47,7 @@
   const reading = (value: number) =>
     Number.isFinite(value)
       ? `${Math.max(0, Math.min(100, value)).toFixed(1)}%`
-      : "нет данных";
+      : t("нет данных");
   function moveCore(event: KeyboardEvent, index: number) {
     if (
       ![
@@ -106,7 +107,7 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-1)"
         aria-hidden="true"><Cpu /></Badge
-      >Процессор</Card.Title
+      >{t("Процессор")}</Card.Title
     >
     <div class="flex items-center gap-1">
       <Badge variant="secondary" class="text-[10px] font-normal tabular-nums"
@@ -134,15 +135,18 @@
       </div>
       <p class="text-xs leading-4 text-muted-foreground tabular-nums">
         {busyCores === null
-          ? "Средняя загрузка"
-          : `занято ≈ ${cores(busyCores)} из ${cores(limits?.total_cores ?? cpuUsage.length)}`}
+          ? t("Средняя загрузка")
+          : t("занято ≈ {busy} из {total}", {
+              busy: cores(busyCores),
+              total: cores(limits?.total_cores ?? cpuUsage.length),
+            })}
       </p>
     </div>
     {#if cpuUsage.length}<div
         class="grid max-h-12 shrink-0 gap-x-0.5 overflow-y-auto"
         style={`grid-template-columns:repeat(${cpuUsage.length <= 6 ? cpuUsage.length : cpuUsage.length <= 12 ? Math.ceil(cpuUsage.length / 2) : 8},minmax(0,1fr))`}
         role="group"
-        aria-label="Ядра процессора. Стрелки переключают ядро."
+        aria-label={t("Ядра процессора. Стрелки переключают ядро.")}
         data-core-meters
       >
         {#each cpuUsage as value, index}<Tooltip.Root
@@ -153,7 +157,10 @@
                   class="h-6 min-w-0 flex-col gap-0.5 rounded-sm px-0.5 py-0.5"
                   tabindex={activeCore === index ? 0 : -1}
                   data-core-index={index}
-                  aria-label={`Ядро ${index}, ${reading(value)}`}
+                  aria-label={t("Ядро {index}, {value}", {
+                    index,
+                    value: reading(value),
+                  })}
                   onfocus={(event) => {
                     if (typeof props.onfocus === "function")
                       props.onfocus(event);
@@ -177,17 +184,21 @@
                   ></Button
                 >{/snippet}</Tooltip.Trigger
             ><Tooltip.Content side="bottom" sideOffset={5}
-              ><span class="tabular-nums">Ядро {index} · {reading(value)}</span
+              ><span class="tabular-nums"
+                >{t("Ядро {index} · {value}", {
+                  index,
+                  value: reading(value),
+                })}</span
               ></Tooltip.Content
             ></Tooltip.Root
           >{/each}
       </div>{:else}<p class="text-xs text-muted-foreground">
-        Нет данных по ядрам.
+        {t("Нет данных по ядрам.")}
       </p>{/if}
     <ResourceTrend
       {history}
       metric="cpu"
-      label="Загрузка процессора"
+      label={t("Загрузка процессора")}
       {marks}
       {isFrozen}
       {unavailable}

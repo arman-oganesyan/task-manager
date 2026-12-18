@@ -1,0 +1,770 @@
+{
+  "AirDrop, Handoff и общий буфер обмена": {
+    "en": "AirDrop, Handoff and Universal Clipboard",
+    "zh": "AirDrop、Handoff 和通用剪贴板"
+  },
+  "App Store: скачивает и обновляет программы": {
+    "en": "App Store: downloads and updates apps",
+    "zh": "App Store：下载和更新应用"
+  },
+  "Bluetooth: клавиатуры, мыши, наушники": {
+    "en": "Bluetooth: keyboards, mice, headphones",
+    "zh": "蓝牙：键盘、鼠标、耳机"
+  },
+  "Bun: JavaScript-программа или сервер разработки": {
+    "en": "Bun: JavaScript program or dev server",
+    "zh": "Bun：JavaScript 程序或开发服务器"
+  },
+  "CPU семейства суммирует загрузку процессов. ОЗУ семейства суммирует физическую память; общие страницы могут учитываться повторно.": {
+    "en": "Family CPU sums the load of its processes. Family RAM sums physical memory; shared pages may be counted more than once.",
+    "zh": "家族 CPU 为各进程负载之和。家族内存为物理内存之和；共享页可能被重复计算。"
+  },
+  "Claude: агент или приложение Claude": {
+    "en": "Claude: Claude agent or app",
+    "zh": "Claude：Claude 代理或应用"
+  },
+  "Claude: вспомогательный процесс приложения (окна, сеть, расширения)": {
+    "en": "Claude: app helper process (windows, network, extensions)",
+    "zh": "Claude：应用辅助进程（窗口、网络、扩展）"
+  },
+  "Codex: агент OpenAI": {
+    "en": "Codex: OpenAI agent",
+    "zh": "Codex：OpenAI 代理"
+  },
+  "Deno: JavaScript-программа": {
+    "en": "Deno: JavaScript program",
+    "zh": "Deno：JavaScript 程序"
+  },
+  "Dock, Launchpad и переключение рабочих столов": {
+    "en": "Dock, Launchpad and desktop switching",
+    "zh": "Dock、启动台和桌面切换"
+  },
+  "Docker: виртуальная машина с контейнерами": {
+    "en": "Docker: virtual machine with containers",
+    "zh": "Docker：运行容器的虚拟机"
+  },
+  "Docker: контейнеры": {
+    "en": "Docker: containers",
+    "zh": "Docker：容器"
+  },
+  "Finder: окна файлов и рабочий стол": {
+    "en": "Finder: file windows and desktop",
+    "zh": "Finder：文件窗口和桌面"
+  },
+  "Gatekeeper: проверяет скачанные программы перед запуском": {
+    "en": "Gatekeeper: checks downloaded apps before they open",
+    "zh": "Gatekeeper：在打开前检查下载的应用"
+  },
+  "Git: работа с репозиторием": {
+    "en": "Git: repository operations",
+    "zh": "Git：仓库操作"
+  },
+  "LM Studio: локальная языковая модель": {
+    "en": "LM Studio: local language model",
+    "zh": "LM Studio：本地语言模型"
+  },
+  "Node.js: JavaScript-программа или сервер разработки": {
+    "en": "Node.js: JavaScript program or dev server",
+    "zh": "Node.js：JavaScript 程序或开发服务器"
+  },
+  "Ollama: локальная языковая модель": {
+    "en": "Ollama: local language model",
+    "zh": "Ollama：本地语言模型"
+  },
+  "Siri: обновляет базу знаний": {
+    "en": "Siri: updates its knowledge base",
+    "zh": "Siri：更新知识库"
+  },
+  "Spotlight: индексирует данные программ": {
+    "en": "Spotlight: indexes app data",
+    "zh": "Spotlight：索引应用数据"
+  },
+  "Spotlight: следит за изменениями файлов для поиска": {
+    "en": "Spotlight: watches file changes for search",
+    "zh": "Spotlight：监视文件变化以供搜索"
+  },
+  "Spotlight: строит поисковый индекс файлов": {
+    "en": "Spotlight: builds the file search index",
+    "zh": "Spotlight：构建文件搜索索引"
+  },
+  "Spotlight: читает содержимое файлов для поиска": {
+    "en": "Spotlight: reads file contents for search",
+    "zh": "Spotlight：读取文件内容以供搜索"
+  },
+  "Time Machine: готовит резервную копию": {
+    "en": "Time Machine: preparing a backup",
+    "zh": "Time Machine：正在准备备份"
+  },
+  "Time Machine: делает резервную копию": {
+    "en": "Time Machine: backing up",
+    "zh": "Time Machine：正在备份"
+  },
+  "VPN {app}: пропускает через себя трафик других программ, поэтому сам почти ничего не качает": {
+    "en": "{app} VPN: routes other apps' traffic through itself, so it downloads almost nothing on its own",
+    "zh": "{app} VPN：转发其他应用的流量，因此自身几乎不下载任何内容"
+  },
+  "Wi-Fi: подключение и поиск сетей": {
+    "en": "Wi-Fi: connecting and scanning for networks",
+    "zh": "Wi-Fi：连接和搜索网络"
+  },
+  "XProtect: антивирусная проверка macOS": {
+    "en": "XProtect: macOS malware scanning",
+    "zh": "XProtect：macOS 恶意软件检查"
+  },
+  "Xcode: сборка проекта": {
+    "en": "Xcode: building a project",
+    "zh": "Xcode：构建项目"
+  },
+  "iCloud Drive: синхронизирует файлы с облаком": {
+    "en": "iCloud Drive: syncs files with the cloud",
+    "zh": "iCloud Drive：与云端同步文件"
+  },
+  "iCloud: синхронизирует данные программ с облаком": {
+    "en": "iCloud: syncs app data with the cloud",
+    "zh": "iCloud：与云端同步应用数据"
+  },
+  "oMLX: сервер локальной языковой модели": {
+    "en": "oMLX: local language model server",
+    "zh": "oMLX：本地语言模型服务器"
+  },
+  "{days} д {hours} ч {minutes} мин": {
+    "en": "{days}d {hours}h {minutes}m",
+    "zh": "{days} 天 {hours} 小时 {minutes} 分钟"
+  },
+  "{description}: вспомогательный процесс": {
+    "en": "{description}: helper process",
+    "zh": "{description}：辅助进程"
+  },
+  "{label}: использование": {
+    "en": "{label}: usage",
+    "zh": "{label}：使用率"
+  },
+  "{label}: порог": {
+    "en": "{label}: threshold",
+    "zh": "{label}：阈值"
+  },
+  "{label}: сравнение": {
+    "en": "{label}: comparison",
+    "zh": "{label}：比较方式"
+  },
+  "{n} с": {
+    "en": "{n} s",
+    "zh": "{n} 秒"
+  },
+  "{n} ядро|{n} ядра|{n} ядер": {
+    "en": "{n} core|{n} cores",
+    "zh": "{n} 核"
+  },
+  "Активность GPU": {
+    "en": "GPU activity",
+    "zh": "GPU 活动"
+  },
+  "Активных условий: {count}": {
+    "en": "Active conditions: {count}",
+    "zh": "生效条件：{count}"
+  },
+  "Анализирует фото и видео (поиск по содержимому, Live Text)": {
+    "en": "Analyzes photos and videos (content search, Live Text)",
+    "zh": "分析照片和视频（内容搜索、Live Text）"
+  },
+  "Б": {
+    "en": "B",
+    "zh": "B"
+  },
+  "Браузер Arc": {
+    "en": "Arc browser",
+    "zh": "Arc 浏览器"
+  },
+  "Браузер Firefox": {
+    "en": "Firefox browser",
+    "zh": "Firefox 浏览器"
+  },
+  "Браузер Google Chrome": {
+    "en": "Google Chrome browser",
+    "zh": "Google Chrome 浏览器"
+  },
+  "Браузер Safari": {
+    "en": "Safari browser",
+    "zh": "Safari 浏览器"
+  },
+  "Весёлые": {
+    "en": "Playful",
+    "zh": "活泼"
+  },
+  "Вид": {
+    "en": "View",
+    "zh": "视图"
+  },
+  "Вид процессов": {
+    "en": "Process view",
+    "zh": "进程视图"
+  },
+  "Видеозвонки Zoom": {
+    "en": "Zoom video calls",
+    "zh": "Zoom 视频通话"
+  },
+  "Видимые столбцы": {
+    "en": "Visible columns",
+    "zh": "显示的列"
+  },
+  "Виртуальная машина": {
+    "en": "Virtual machine",
+    "zh": "虚拟机"
+  },
+  "Виртуальная машина (Apple Virtualization)": {
+    "en": "Virtual machine (Apple Virtualization)",
+    "zh": "虚拟机（Apple Virtualization）"
+  },
+  "Вкладка или веб-страница внутри Safari или другой программы": {
+    "en": "Tab or web page inside Safari or another app",
+    "zh": "Safari 或其他应用中的标签页或网页"
+  },
+  "Время работы": {
+    "en": "Uptime",
+    "zh": "运行时间"
+  },
+  "Время работы {operator} {value} мин": {
+    "en": "Uptime {operator} {value} min",
+    "zh": "运行时间 {operator} {value} 分钟"
+  },
+  "Все статусы": {
+    "en": "All statuses",
+    "zh": "所有状态"
+  },
+  "Вход в систему и экран блокировки": {
+    "en": "Login and lock screen",
+    "zh": "登录和锁屏"
+  },
+  "Входит в {owner}": {
+    "en": "Part of {owner}",
+    "zh": "属于 {owner}"
+  },
+  "Выполняется": {
+    "en": "Running",
+    "zh": "运行中"
+  },
+  "ГБ": {
+    "en": "GB",
+    "zh": "GB"
+  },
+  "Дерево": {
+    "en": "Tree",
+    "zh": "树状"
+  },
+  "Доступность": {
+    "en": "Accessibility",
+    "zh": "辅助功能"
+  },
+  "Загрузка CPU": {
+    "en": "CPU load",
+    "zh": "CPU 负载"
+  },
+  "Закрыть": {
+    "en": "Close",
+    "zh": "关闭"
+  },
+  "Запускает и перезапускает все службы macOS": {
+    "en": "Starts and restarts all macOS services",
+    "zh": "启动并重启所有 macOS 服务"
+  },
+  "Запущено отдельно: {owner}": {
+    "en": "Started separately: {owner}",
+    "zh": "单独启动：{owner}"
+  },
+  "Запущено сессией {owner}": {
+    "en": "Started by session {owner}",
+    "zh": "由会话 {owner} 启动"
+  },
+  "Звук: смешивает и выводит аудио всех программ": {
+    "en": "Sound: mixes and outputs audio from all apps",
+    "zh": "声音：混合并输出所有应用的音频"
+  },
+  "Значки в строке меню": {
+    "en": "Menu bar icons",
+    "zh": "菜单栏图标"
+  },
+  "Зомби": {
+    "en": "Zombie",
+    "zh": "僵尸"
+  },
+  "Имена, начинающиеся с kernel": {
+    "en": "Names starting with kernel",
+    "zh": "以 kernel 开头的名称"
+  },
+  "Имена, оканчивающиеся на d": {
+    "en": "Names ending in d",
+    "zh": "以 d 结尾的名称"
+  },
+  "Ищите по именам, командам, PID или локальным портам (:3000). Термины через запятую совпадают по любому из них. Поиск по имени также поддерживает регулярные выражения.": {
+    "en": "Search by name, command, PID or local port (:3000). Comma-separated terms match any of them. Name search also supports regular expressions.",
+    "zh": "按名称、命令、PID 或本地端口（:3000）搜索。用逗号分隔的多个词匹配其中任意一个。名称搜索也支持正则表达式。"
+  },
+  "КБ": {
+    "en": "KB",
+    "zh": "KB"
+  },
+  "Компилятор C/C++: собирает программу": {
+    "en": "C/C++ compiler: building a program",
+    "zh": "C/C++ 编译器：正在构建程序"
+  },
+  "Компилятор Rust: собирает программу": {
+    "en": "Rust compiler: building a program",
+    "zh": "Rust 编译器：正在构建程序"
+  },
+  "Компилятор Swift": {
+    "en": "Swift compiler",
+    "zh": "Swift 编译器"
+  },
+  "Компилятор Swift: собирает программу": {
+    "en": "Swift compiler: building a program",
+    "zh": "Swift 编译器：正在构建程序"
+  },
+  "Копирует или синхронизирует файлы": {
+    "en": "Copies or syncs files",
+    "zh": "复制或同步文件"
+  },
+  "Локальный TCP-слушатель или UDP-порт": {
+    "en": "Local TCP listener or UDP port",
+    "zh": "本地 TCP 监听或 UDP 端口"
+  },
+  "МБ": {
+    "en": "MB",
+    "zh": "MB"
+  },
+  "Мессенджер Slack": {
+    "en": "Slack messenger",
+    "zh": "Slack 即时通讯"
+  },
+  "Мессенджер Telegram": {
+    "en": "Telegram messenger",
+    "zh": "Telegram 即时通讯"
+  },
+  "Найти процесс по ID": {
+    "en": "Find a process by ID",
+    "zh": "按 ID 查找进程"
+  },
+  "Неизвестно": {
+    "en": "Unknown",
+    "zh": "未知"
+  },
+  "Несколько имён через запятую": {
+    "en": "Several names, comma-separated",
+    "zh": "用逗号分隔多个名称"
+  },
+  "Несколько сред выполнения": {
+    "en": "Several runtimes",
+    "zh": "多个运行时"
+  },
+  "Обязательный": {
+    "en": "Required",
+    "zh": "必需"
+  },
+  "Окно поиска Spotlight": {
+    "en": "Spotlight search window",
+    "zh": "Spotlight 搜索窗口"
+  },
+  "Окружения рабочего стола": {
+    "en": "Desktop environments",
+    "zh": "桌面环境"
+  },
+  "Определяет адреса сайтов (DNS) и устройства в локальной сети": {
+    "en": "Resolves website addresses (DNS) and local network devices",
+    "zh": "解析网站地址（DNS）和本地网络设备"
+  },
+  "Остановлен": {
+    "en": "Stopped",
+    "zh": "已停止"
+  },
+  "Отрисовка веб-страниц Safari и WebKit на видеокарте": {
+    "en": "GPU rendering of Safari and WebKit pages",
+    "zh": "在 GPU 上渲染 Safari 和 WebKit 网页"
+  },
+  "Очистить поиск": {
+    "en": "Clear search",
+    "zh": "清除搜索"
+  },
+  "Память": {
+    "en": "Memory",
+    "zh": "内存"
+  },
+  "Память {operator} {value} МБ": {
+    "en": "Memory {operator} {value} MB",
+    "zh": "内存 {operator} {value} MB"
+  },
+  "Параметры вида": {
+    "en": "View options",
+    "zh": "视图选项"
+  },
+  "Первая страница": {
+    "en": "First page",
+    "zh": "第一页"
+  },
+  "Перекодирует видео или звук": {
+    "en": "Transcodes video or audio",
+    "zh": "转码视频或音频"
+  },
+  "Подключение к удалённому серверу": {
+    "en": "Connection to a remote server",
+    "zh": "连接到远程服务器"
+  },
+  "Подходящие ветки развёрнуты · итоги включают скрытые дочерние процессы": {
+    "en": "Matching branches expanded · totals include hidden child processes",
+    "zh": "已展开匹配的分支 · 合计包括隐藏的子进程"
+  },
+  "Поиск процесса": {
+    "en": "Process search",
+    "zh": "进程搜索"
+  },
+  "Поиск процессов": {
+    "en": "Search processes",
+    "zh": "搜索进程"
+  },
+  "Поиск процессов…": {
+    "en": "Search processes…",
+    "zh": "搜索进程…"
+  },
+  "Поиск: {query}": {
+    "en": "Search: {query}",
+    "zh": "搜索：{query}"
+  },
+  "Последняя страница": {
+    "en": "Last page",
+    "zh": "最后一页"
+  },
+  "Постраничная навигация": {
+    "en": "Pagination",
+    "zh": "分页导航"
+  },
+  "Предыдущая страница": {
+    "en": "Previous page",
+    "zh": "上一页"
+  },
+  "Принимает push-уведомления Apple": {
+    "en": "Receives Apple push notifications",
+    "zh": "接收 Apple 推送通知"
+  },
+  "Проверяет и скачивает обновления macOS": {
+    "en": "Checks for and downloads macOS updates",
+    "zh": "检查并下载 macOS 更新"
+  },
+  "Проверяет сертификаты и подписи программ": {
+    "en": "Verifies certificates and app signatures",
+    "zh": "验证证书和应用签名"
+  },
+  "Программа {app}": {
+    "en": "{app} app",
+    "zh": "{app} 应用"
+  },
+  "Программа без описания": {
+    "en": "App without a description",
+    "zh": "无描述的程序"
+  },
+  "Программа на Java": {
+    "en": "Java program",
+    "zh": "Java 程序"
+  },
+  "Программа на Python": {
+    "en": "Python program",
+    "zh": "Python 程序"
+  },
+  "Программа на Ruby": {
+    "en": "Ruby program",
+    "zh": "Ruby 程序"
+  },
+  "Простаивает": {
+    "en": "Idle",
+    "zh": "空闲"
+  },
+  "Процессы": {
+    "en": "Processes",
+    "zh": "进程"
+  },
+  "Процессы контейнеров": {
+    "en": "Container processes",
+    "zh": "容器进程"
+  },
+  "Процессы, слушающие локальный порт": {
+    "en": "Processes listening on a local port",
+    "zh": "监听本地端口的进程"
+  },
+  "Пункт управления и значки строки меню": {
+    "en": "Control Center and menu bar icons",
+    "zh": "控制中心和菜单栏图标"
+  },
+  "Развернуть": {
+    "en": "Expand",
+    "zh": "展开"
+  },
+  "Развернуть: {label}": {
+    "en": "Expand: {label}",
+    "zh": "展开：{label}"
+  },
+  "Рассылает уведомления между программами": {
+    "en": "Delivers notifications between apps",
+    "zh": "在应用之间分发通知"
+  },
+  "Расширение программы {app}": {
+    "en": "{app} extension",
+    "zh": "{app} 扩展"
+  },
+  "Регулярные выражения": {
+    "en": "Regular expressions",
+    "zh": "正则表达式"
+  },
+  "Ретро": {
+    "en": "Retro",
+    "zh": "复古"
+  },
+  "Рисует всё, что на экране: окна, анимации, внешние мониторы": {
+    "en": "Draws everything on screen: windows, animations, external displays",
+    "zh": "绘制屏幕上的一切：窗口、动画、外接显示器"
+  },
+  "Сборка программы на Rust": {
+    "en": "Building a Rust program",
+    "zh": "构建 Rust 程序"
+  },
+  "Сбросить всё": {
+    "en": "Reset all",
+    "zh": "全部重置"
+  },
+  "Сбросить фильтры": {
+    "en": "Reset filters",
+    "zh": "重置筛选"
+  },
+  "Свернуть": {
+    "en": "Collapse",
+    "zh": "折叠"
+  },
+  "Свернуть всё": {
+    "en": "Collapse all",
+    "zh": "全部折叠"
+  },
+  "Свернуть: {label}": {
+    "en": "Collapse: {label}",
+    "zh": "折叠：{label}"
+  },
+  "Светлые": {
+    "en": "Light",
+    "zh": "浅色"
+  },
+  "Связь с вашими устройствами Apple рядом (Handoff, AirDrop)": {
+    "en": "Connects to your nearby Apple devices (Handoff, AirDrop)",
+    "zh": "与附近的 Apple 设备通信（Handoff、AirDrop）"
+  },
+  "Семейства приложений · суммарные CPU и память": {
+    "en": "App families · combined CPU and memory",
+    "zh": "应用家族 · CPU 和内存合计"
+  },
+  "Сетевые запросы веб-страниц Safari и WebKit": {
+    "en": "Network requests of Safari and WebKit pages",
+    "zh": "Safari 和 WebKit 网页的网络请求"
+  },
+  "Сетевые настройки macOS": {
+    "en": "macOS network settings",
+    "zh": "macOS 网络设置"
+  },
+  "Синтаксис поиска и примеры": {
+    "en": "Search syntax and examples",
+    "zh": "搜索语法和示例"
+  },
+  "Синхронизирует облачные папки (iCloud, Dropbox, Google Drive)": {
+    "en": "Syncs cloud folders (iCloud, Dropbox, Google Drive)",
+    "zh": "同步云文件夹（iCloud、Dropbox、Google Drive）"
+  },
+  "Системный журнал macOS": {
+    "en": "macOS system log",
+    "zh": "macOS 系统日志"
+  },
+  "Системный процесс": {
+    "en": "System process",
+    "zh": "系统进程"
+  },
+  "Скачивает голоса, словари и модели Apple": {
+    "en": "Downloads Apple voices, dictionaries and models",
+    "zh": "下载 Apple 语音、词典和模型"
+  },
+  "Скачивает или отправляет данные по сети": {
+    "en": "Downloads or uploads data over the network",
+    "zh": "通过网络下载或上传数据"
+  },
+  "Скачивает файлы из интернета": {
+    "en": "Downloads files from the internet",
+    "zh": "从互联网下载文件"
+  },
+  "Следующая страница": {
+    "en": "Next page",
+    "zh": "下一页"
+  },
+  "Служба macOS": {
+    "en": "macOS service",
+    "zh": "macOS 服务"
+  },
+  "Служба другого пользователя": {
+    "en": "Another user's service",
+    "zh": "其他用户的服务"
+  },
+  "Совпадений: {count} из {total} процессов": {
+    "en": "{count} of {total} processes match",
+    "zh": "{total} 个进程中有 {count} 个匹配"
+  },
+  "Список": {
+    "en": "List",
+    "zh": "列表"
+  },
+  "Спит": {
+    "en": "Sleeping",
+    "zh": "睡眠"
+  },
+  "Статус": {
+    "en": "Status",
+    "zh": "状态"
+  },
+  "Статус процесса": {
+    "en": "Process status",
+    "zh": "进程状态"
+  },
+  "Статус: {values}": {
+    "en": "Status: {values}",
+    "zh": "状态：{values}"
+  },
+  "Страница {page} из {total}": {
+    "en": "Page {page} of {total}",
+    "zh": "第 {page} 页，共 {total} 页"
+  },
+  "Строк": {
+    "en": "Rows",
+    "zh": "行数"
+  },
+  "Строк на странице": {
+    "en": "Rows per page",
+    "zh": "每页行数"
+  },
+  "ТБ": {
+    "en": "TB",
+    "zh": "TB"
+  },
+  "Тёмные": {
+    "en": "Dark",
+    "zh": "深色"
+  },
+  "Тёплые": {
+    "en": "Warm",
+    "zh": "暖色"
+  },
+  "Управление питанием и сном": {
+    "en": "Power and sleep management",
+    "zh": "电源和睡眠管理"
+  },
+  "Условия можно сочетать с поиском по имени, команде или PID.": {
+    "en": "Conditions can be combined with search by name, command or PID.",
+    "zh": "条件可以与按名称、命令或 PID 的搜索组合使用。"
+  },
+  "Фильтр процессов": {
+    "en": "Process filter",
+    "zh": "进程筛选"
+  },
+  "Фильтры": {
+    "en": "Filters",
+    "zh": "筛选"
+  },
+  "Фильтры не применены": {
+    "en": "No filters applied",
+    "zh": "未应用筛选"
+  },
+  "Фильтры, активно: {count}": {
+    "en": "Filters, {count} active",
+    "zh": "筛选，已启用 {count} 个"
+  },
+  "Фоновые загрузки macOS: обновления, iCloud, App Store, файлы программ": {
+    "en": "macOS background downloads: updates, iCloud, App Store, app files",
+    "zh": "macOS 后台下载：更新、iCloud、App Store、应用文件"
+  },
+  "Фото: обслуживает медиатеку": {
+    "en": "Photos: manages the library",
+    "zh": "照片：管理图库"
+  },
+  "Фото: распознаёт лица и объекты в медиатеке": {
+    "en": "Photos: recognizes faces and objects in the library",
+    "zh": "照片：识别图库中的人脸和物体"
+  },
+  "Холодные": {
+    "en": "Cool",
+    "zh": "冷色"
+  },
+  "Хранит настройки программ": {
+    "en": "Stores app preferences",
+    "zh": "存储应用偏好设置"
+  },
+  "Часть macOS": {
+    "en": "Part of macOS",
+    "zh": "macOS 的一部分"
+  },
+  "Экранное время": {
+    "en": "Screen Time",
+    "zh": "屏幕使用时间"
+  },
+  "Этот Task Manager": {
+    "en": "This Task Manager",
+    "zh": "本 Task Manager"
+  },
+  "Ядро macOS. Под нагрузкой часто означает охлаждение: система занимает процессор, чтобы он не перегрелся": {
+    "en": "macOS kernel. Under load it often means cooling: the system occupies the CPU to keep it from overheating",
+    "zh": "macOS 内核。负载高时通常表示正在降温：系统占用处理器以防止过热"
+  },
+  "вкладка или окно браузера": {
+    "en": "browser tab or window",
+    "zh": "浏览器标签页或窗口"
+  },
+  "запускает локальную модель llama.cpp": {
+    "en": "runs a local llama.cpp model",
+    "zh": "运行本地 llama.cpp 模型"
+  },
+  "запускает локальную модель на MLX": {
+    "en": "runs a local model on MLX",
+    "zh": "在 MLX 上运行本地模型"
+  },
+  "мин": {
+    "en": "min",
+    "zh": "分钟"
+  },
+  "отрисовка браузера на видеокарте": {
+    "en": "browser GPU rendering",
+    "zh": "浏览器 GPU 渲染"
+  },
+  "прогоняет тесты": {
+    "en": "running tests",
+    "zh": "正在运行测试"
+  },
+  "процессов": {
+    "en": "processes",
+    "zh": "个进程"
+  },
+  "процессы": {
+    "en": "processes",
+    "zh": "进程"
+  },
+  "работает с моделями Hugging Face (скачивание или загрузка)": {
+    "en": "working with Hugging Face models (download or loading)",
+    "zh": "处理 Hugging Face 模型（下载或加载）"
+  },
+  "расширение или плагин браузера": {
+    "en": "browser extension or plugin",
+    "zh": "浏览器扩展或插件"
+  },
+  "сборка или запуск приложения Tauri": {
+    "en": "building or running a Tauri app",
+    "zh": "构建或运行 Tauri 应用"
+  },
+  "сервер разработки сайта": {
+    "en": "website dev server",
+    "zh": "网站开发服务器"
+  },
+  "скрипт {script}": {
+    "en": "script {script}",
+    "zh": "脚本 {script}"
+  },
+  "⌘ / Ctrl F переводит фокус на поиск. Escape очищает его. Неверные выражения ищутся как обычный текст.": {
+    "en": "⌘ / Ctrl F focuses search. Escape clears it. Invalid expressions are searched as plain text.",
+    "zh": "⌘ / Ctrl F 聚焦搜索框，Escape 清空搜索。无效的表达式按普通文本搜索。"
+  }
+}

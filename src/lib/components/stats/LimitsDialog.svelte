@@ -1,5 +1,6 @@
 <script lang="ts">
   import * as Dialog from "$lib/components/ui/dialog/index.js";
+  import { t } from "$lib/i18n";
   import { Button } from "$lib/components/ui/button/index.js";
   import { invoke } from "@tauri-apps/api/core";
   import type {
@@ -25,9 +26,9 @@
 
   type Field = keyof LimitRule;
   const FIELDS: { key: Field; label: string }[] = [
-    { key: "cpu_pct", label: "Процессор" },
-    { key: "mem_pct", label: "Память" },
-    { key: "gpu_pct", label: "Видеокарта" },
+    { key: "cpu_pct", label: t("Процессор") },
+    { key: "mem_pct", label: t("Память") },
+    { key: "gpu_pct", label: t("Видеокарта") },
   ];
   const PRESETS = [90, 80, 70, 50];
 
@@ -65,12 +66,12 @@
   });
 
   function hint(field: Field, pct: number | null | undefined) {
-    if (pct == null) return "без лимита";
+    if (pct == null) return t("без лимита");
     if (field === "cpu_pct" && limits)
       return `≈ ${cores((pct / 100) * limits.total_cores)}`;
     if (field === "mem_pct" && memoryTotal)
       return `≈ ${formatBytes((pct / 100) * memoryTotal)}`;
-    return `${pct}% времени`;
+    return t("{pct}% времени", { pct });
   }
 
   function parse(value: string): number | null {
@@ -119,26 +120,26 @@
     style="max-width:min(calc(100vw - 2rem),860px)"
   >
     <Dialog.Header>
-      <Dialog.Title>Лимиты для групп</Dialog.Title>
+      <Dialog.Title>{t("Лимиты для групп")}</Dialog.Title>
       <Dialog.Description>
-        Проценты считаются от всего Mac. Процессор сверх лимита притормаживается
-        короткими паузами. Память и видеокарту macOS ограничить не даёт: при
-        превышении приходит предупреждение. Никогда не тормозятся: процессы
-        macOS, процессы в окне терминала, сам Task Manager и процессы,
-        запущенные с переменной NEOHTOP_NO_THROTTLE=1.
+        {t(
+          "Проценты считаются от всего Mac. Процессор сверх лимита притормаживается короткими паузами. Память и видеокарту macOS ограничить не даёт: при превышении приходит предупреждение. Никогда не тормозятся: процессы macOS, процессы в окне терминала, сам Task Manager и процессы, запущенные с переменной NEOHTOP_NO_THROTTLE=1.",
+        )}
       </Dialog.Description>
     </Dialog.Header>
 
     {#if !config}
-      <p class="text-sm text-muted-foreground">{error ?? "Загружаю…"}</p>
+      <p class="text-sm text-muted-foreground">{error ?? t("Загружаю…")}</p>
     {:else}
       <label class="flex items-center gap-2 text-sm font-medium">
         <input type="checkbox" bind:checked={config.enabled} class="size-4" />
-        Ограничения включены
+        {t("Ограничения включены")}
       </label>
 
       <section class="space-y-2">
-        <h3 class="text-sm font-semibold">Общий лимит для каждой группы</h3>
+        <h3 class="text-sm font-semibold">
+          {t("Общий лимит для каждой группы")}
+        </h3>
         <div class="grid grid-cols-3 gap-3">
           {#each FIELDS as f}
             <div class="rounded-lg border p-3">
@@ -147,7 +148,7 @@
                 <input
                   class="h-8 w-20 rounded-md border bg-transparent px-2 text-sm tabular-nums"
                   inputmode="decimal"
-                  placeholder="нет"
+                  placeholder={t("нет")}
                   value={config.default[f.key] ?? ""}
                   oninput={(e) =>
                     config &&
@@ -168,7 +169,7 @@
                   type="button"
                   class="rounded bg-muted px-1.5 py-0.5 text-[11px] hover:bg-muted/70"
                   onclick={() => config && (config.default[f.key] = null)}
-                  >нет</button
+                  >{t("нет")}</button
                 >
               </div>
             </div>
@@ -177,19 +178,24 @@
       </section>
 
       <section class="space-y-2">
-        <h3 class="text-sm font-semibold">Свои лимиты и исключения</h3>
+        <h3 class="text-sm font-semibold">
+          {t("Свои лимиты и исключения")}
+        </h3>
         <p class="text-xs text-muted-foreground">
-          Пустое поле: действует общий лимит. Исключения не ограничиваются
-          вообще.
+          {t(
+            "Пустое поле: действует общий лимит. Исключения не ограничиваются вообще.",
+          )}
         </p>
         <table class="w-full text-xs">
           <thead class="text-muted-foreground">
             <tr>
-              <th class="py-1 text-left font-normal">Группа</th>
+              <th class="py-1 text-left font-normal">{t("Группа")}</th>
               {#each FIELDS as f}<th class="w-24 py-1 text-left font-normal"
                   >{f.label}, %</th
                 >{/each}
-              <th class="w-24 py-1 text-center font-normal">Исключение</th>
+              <th class="w-24 py-1 text-center font-normal">
+                {t("Исключение")}
+              </th>
             </tr>
           </thead>
           <tbody>
@@ -202,8 +208,11 @@
                   </div>
                   <div class="text-[10px] text-muted-foreground tabular-nums">
                     {row.live
-                      ? `сейчас ${cores(row.live.cpu_cores)}, ${formatBytes(row.live.memory)}`
-                      : "сейчас не запущена"}
+                      ? t("сейчас {cores}, {memory}", {
+                          cores: cores(row.live.cpu_cores),
+                          memory: formatBytes(row.live.memory),
+                        })
+                      : t("сейчас не запущена")}
                   </div>
                 </td>
                 {#each FIELDS as f}<td class="py-1.5 pr-2">
@@ -212,7 +221,7 @@
                       inputmode="decimal"
                       disabled={excepted}
                       placeholder={config.default[f.key] == null
-                        ? "нет"
+                        ? t("нет")
                         : String(config.default[f.key])}
                       value={config.groups[row.key]?.[f.key] ?? ""}
                       oninput={(e) =>
@@ -225,7 +234,7 @@
                     class="size-4"
                     checked={excepted}
                     onchange={() => toggleException(row.key)}
-                    aria-label={`Исключение: ${row.label}`}
+                    aria-label={t("Исключение: {name}", { name: row.label })}
                   />
                 </td>
               </tr>
@@ -236,9 +245,11 @@
 
       {#if error}<p class="text-sm text-red-400">{error}</p>{/if}
       <Dialog.Footer>
-        <Button variant="ghost" onclick={() => (open = false)}>Отмена</Button>
+        <Button variant="ghost" onclick={() => (open = false)}
+          >{t("Отмена")}</Button
+        >
         <Button onclick={save} disabled={saving}
-          >{saving ? "Сохраняю…" : "Сохранить"}</Button
+          >{saving ? t("Сохраняю…") : t("Сохранить")}</Button
         >
       </Dialog.Footer>
     {/if}

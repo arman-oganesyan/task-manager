@@ -409,7 +409,10 @@ impl Tree {
         let mut magic = [0; 8];
         r.read_exact(&mut magic)?;
         if &magic != MAGIC {
-            return Err(io::Error::new(io::ErrorKind::InvalidData, "другая версия"));
+            return Err(io::Error::new(
+                io::ErrorKind::InvalidData,
+                crate::tr!("другая версия"),
+            ));
         }
         let root = PathBuf::from(String::from_utf8_lossy(&read_bytes(&mut r)?).into_owned());
         let event_id = read_u64(&mut r)?;
@@ -438,7 +441,10 @@ impl Tree {
             let name: Box<str> = String::from_utf8_lossy(&read_bytes(&mut r)?).into();
             if parent != NONE {
                 if parent as usize >= i {
-                    return Err(io::Error::new(io::ErrorKind::InvalidData, "порядок узлов"));
+                    return Err(io::Error::new(
+                        io::ErrorKind::InvalidData,
+                        crate::tr!("порядок узлов"),
+                    ));
                 }
                 tree.nodes[parent as usize].children.push(i as u32);
             }
@@ -460,7 +466,7 @@ impl Tree {
             if dir as usize >= count {
                 return Err(io::Error::new(
                     io::ErrorKind::InvalidData,
-                    "файл вне дерева",
+                    crate::tr!("файл вне дерева"),
                 ));
             }
             tree.big.entry(dir).or_default().push(BigFile {
@@ -494,7 +500,7 @@ fn read_bytes(r: &mut impl Read) -> io::Result<Vec<u8>> {
     if len > 64 * 1024 {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,
-            "слишком длинное имя",
+            crate::tr!("слишком длинное имя"),
         ));
     }
     let mut b = vec![0; len];

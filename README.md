@@ -1,7 +1,7 @@
 <div align="center">
   <img src="app-icon.png" alt="Task Manager" width="96" />
   <h1>Task Manager</h1>
-  <p><strong>A system monitor for macOS with a Russian interface</strong></p>
+  <p><strong>A system monitor for macOS</strong></p>
   <p>A fork of <a href="https://github.com/Abdenasser/neohtop">NeoHtop</a> (MIT), reworked for macOS and Apple Silicon.</p>
 </div>
 
@@ -18,7 +18,7 @@
 - **Disk cleanup.** What takes up space, with the analysis kept between launches.
 - **Menu bar overview.** Live readings at a glance; click a tile to open its details.
 
-The interface is in Russian.
+The interface is available in English, Russian and Simplified Chinese: by default it follows the macOS language, and you can change it in Settings → General → Language.
 
 ## Optional admin helper
 

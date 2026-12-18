@@ -1,0 +1,210 @@
+{
+  "Окно недоступно": {
+    "en": "Window unavailable",
+    "zh": "窗口不可用"
+  },
+  "О Task Manager": {
+    "en": "About Task Manager",
+    "zh": "关于 Task Manager"
+  },
+  "Проверить обновления…": {
+    "en": "Check for Updates…",
+    "zh": "检查更新…"
+  },
+  "Настройки…": {
+    "en": "Settings…",
+    "zh": "设置…"
+  },
+  "Выйти из Task Manager": {
+    "en": "Quit Task Manager",
+    "zh": "退出 Task Manager"
+  },
+  "Службы": {
+    "en": "Services",
+    "zh": "服务"
+  },
+  "Скрыть Task Manager": {
+    "en": "Hide Task Manager",
+    "zh": "隐藏 Task Manager"
+  },
+  "Скрыть остальные": {
+    "en": "Hide Others",
+    "zh": "隐藏其他"
+  },
+  "Показать все": {
+    "en": "Show All",
+    "zh": "全部显示"
+  },
+  "Правка": {
+    "en": "Edit",
+    "zh": "编辑"
+  },
+  "Отменить": {
+    "en": "Undo",
+    "zh": "撤销"
+  },
+  "Вырезать": {
+    "en": "Cut",
+    "zh": "剪切"
+  },
+  "Копировать": {
+    "en": "Copy",
+    "zh": "拷贝"
+  },
+  "Вставить": {
+    "en": "Paste",
+    "zh": "粘贴"
+  },
+  "Выбрать всё": {
+    "en": "Select All",
+    "zh": "全选"
+  },
+  "Список процессов": {
+    "en": "Process List",
+    "zh": "进程列表"
+  },
+  "Дерево процессов": {
+    "en": "Process Tree",
+    "zh": "进程树"
+  },
+  "Оформление…": {
+    "en": "Appearance…",
+    "zh": "外观…"
+  },
+  "Обзор в строке меню": {
+    "en": "Menu Bar Overview",
+    "zh": "菜单栏概览"
+  },
+  "Окно": {
+    "en": "Window",
+    "zh": "窗口"
+  },
+  "Закрыть окно": {
+    "en": "Close Window",
+    "zh": "关闭窗口"
+  },
+  "Папка настроек недоступна": {
+    "en": "Settings folder unavailable",
+    "zh": "设置文件夹不可用"
+  },
+  "Не удалось создать папку настроек: {e}": {
+    "en": "Couldn't create the settings folder: {e}",
+    "zh": "无法创建设置文件夹：{e}"
+  },
+  "Не удалось сохранить настройки: {e}": {
+    "en": "Couldn't save settings: {e}",
+    "zh": "无法保存设置：{e}"
+  },
+  "Не удалось заменить настройки: {e}": {
+    "en": "Couldn't replace settings: {e}",
+    "zh": "无法替换设置：{e}"
+  },
+  "Не удалось прочитать настройки: {e}": {
+    "en": "Couldn't read settings: {e}",
+    "zh": "无法读取设置：{e}"
+  },
+  "Настройки ещё загружаются. Повторите чуть позже.": {
+    "en": "Settings are still loading. Try again in a moment.",
+    "zh": "设置仍在加载，请稍后再试。"
+  },
+  "Окно обзора недоступно": {
+    "en": "Overview window unavailable",
+    "zh": "概览窗口不可用"
+  },
+  "Нет доступного экрана": {
+    "en": "No display available",
+    "zh": "没有可用的显示器"
+  },
+  "Главное окно недоступно": {
+    "en": "Main window unavailable",
+    "zh": "主窗口不可用"
+  },
+  "Настройка помощника была прервана": {
+    "en": "Helper setup was interrupted",
+    "zh": "辅助程序设置已中断"
+  },
+  "Данных о процессах пока нет": {
+    "en": "No process data yet",
+    "zh": "暂无进程数据"
+  },
+  "Этот процесс больше недоступен": {
+    "en": "This process is no longer available",
+    "zh": "该进程已不可用"
+  },
+  "Неизвестный раздел: {kind}": {
+    "en": "Unknown section: {kind}",
+    "zh": "未知分区：{kind}"
+  },
+  "Лимит должен быть от 1 до 100%": {
+    "en": "The limit must be between 1 and 100%",
+    "zh": "限制必须在 1% 到 100% 之间"
+  },
+  "превысила лимит памяти": {
+    "en": "exceeded its memory limit",
+    "zh": "超出了内存限制"
+  },
+  "превысила лимит видеокарты": {
+    "en": "exceeded its GPU limit",
+    "zh": "超出了 GPU 限制"
+  },
+  "Неизвестный": {
+    "en": "Unknown",
+    "zh": "未知"
+  },
+  "Список устройств Linux DRM; загрузка не предоставляется": {
+    "en": "Linux DRM device list; utilization not available",
+    "zh": "Linux DRM 设备列表；不提供使用率"
+  },
+  "Графический адаптер": {
+    "en": "Graphics adapter",
+    "zh": "图形适配器"
+  },
+  "Статистика драйвера macOS IORegistry": {
+    "en": "macOS IORegistry driver statistics",
+    "zh": "macOS IORegistry 驱动统计"
+  },
+  "Графика NVIDIA": {
+    "en": "NVIDIA graphics",
+    "zh": "NVIDIA 显卡"
+  },
+  "Драйвер NVIDIA NVML": {
+    "en": "NVIDIA NVML driver",
+    "zh": "NVIDIA NVML 驱动"
+  },
+  "Список адаптеров Windows DXGI; живые счётчики для этого адаптера недоступны": {
+    "en": "Windows DXGI adapter list; live counters aren't available for this adapter",
+    "zh": "Windows DXGI 适配器列表；此适配器没有实时计数器"
+  },
+  "Не удалось сохранить настройку статистики: {e}": {
+    "en": "Couldn't save the analytics setting: {e}",
+    "zh": "无法保存统计设置：{e}"
+  },
+  "Не удалось сбросить идентификатор статистики: {e}": {
+    "en": "Couldn't reset the analytics ID: {e}",
+    "zh": "无法重置统计标识符：{e}"
+  },
+  "Возобновите обновление, чтобы искать по локальным портам.": {
+    "en": "Resume updates to search by local ports.",
+    "zh": "请恢复更新以按本地端口搜索。"
+  },
+  "Слишком много запросов значков": {
+    "en": "Too many icon requests",
+    "zh": "图标请求过多"
+  },
+  "Пока нет замеров": {
+    "en": "No measurements yet",
+    "zh": "暂无测量数据"
+  },
+  "Повторить##redo": {
+    "en": "Redo",
+    "zh": "重做"
+  },
+  "Вид##menu": {
+    "en": "View",
+    "zh": "显示"
+  },
+  "Свернуть##window": {
+    "en": "Minimize",
+    "zh": "最小化"
+  }
+}

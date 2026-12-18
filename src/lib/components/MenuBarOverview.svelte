@@ -23,6 +23,7 @@
   import { formatBytes } from "$lib/utils";
   import { themeStore } from "$lib/stores/theme";
   import type { OverviewSnapshot } from "$lib/types";
+  import { t } from "$lib/i18n";
   let data: OverviewSnapshot | null = null;
   let error = "";
   let visible = false;
@@ -183,12 +184,12 @@
           <Card.Title>Task Manager</Card.Title>
           <p class="mt-0.5 text-xs text-muted-foreground">
             {data?.paused
-              ? "Обновление приостановлено"
+              ? t("Обновление приостановлено")
               : stale
-                ? `Последнее чтение ${age} с назад`
+                ? t("Последнее чтение {age} с назад", { age })
                 : data
-                  ? "Обзор системы в реальном времени"
-                  : "Чтение данных компьютера…"}
+                  ? t("Обзор системы в реальном времени")
+                  : t("Чтение данных компьютера…")}
           </p>
         </div>
       </div>
@@ -196,7 +197,7 @@
         variant="ghost"
         size="icon-sm"
         onclick={() => open()}
-        aria-label="Открыть Task Manager"><ArrowUpRight /></Button
+        aria-label={t("Открыть Task Manager")}><ArrowUpRight /></Button
       >
     </Card.Header>
     <Card.Content class="min-h-0 flex-1 overflow-y-auto pt-3 pb-3 gap-3">
@@ -205,15 +206,15 @@
           class="rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive"
         >
           {error}<Button variant="link" size="sm" onclick={read}
-            >Повторить</Button
+            >{t("Повторить")}</Button
           >
         </div>{/if}
       <div class="grid grid-cols-3 divide-x divide-border">
-        {#each [{ kind: "cpu", name: "CPU", value: cpu, icon: Cpu, color: "var(--chart-1)", detail: `ядер: ${data?.stats.cpu_usage.length ?? 0}` }, { kind: "memory", name: "Память", value: memory, icon: MemoryStick, color: "var(--chart-3)", detail: data ? `занято ${formatBytes(data.stats.memory_used)}` : "Чтение…" }, { kind: "gpu", name: "GPU", value: gpu?.utilization, icon: Gpu, color: "var(--chart-2)", detail: gpu?.name ?? "Недоступно" }] as metric}
+        {#each [{ kind: "cpu", name: "CPU", value: cpu, icon: Cpu, color: "var(--chart-1)", detail: t( "ядер: {count}", { count: data?.stats.cpu_usage.length ?? 0 }, ) }, { kind: "memory", name: t("Память"), value: memory, icon: MemoryStick, color: "var(--chart-3)", detail: data ? t( "занято {size}", { size: formatBytes(data.stats.memory_used) }, ) : t("Чтение…") }, { kind: "gpu", name: "GPU", value: gpu?.utilization, icon: Gpu, color: "var(--chart-2)", detail: gpu?.name ?? t("Недоступно") }] as metric}
           <button
             type="button"
             class="min-w-0 space-y-2 rounded-md px-3 py-1.5 text-left hover:bg-muted/60 first:ml-[-0.375rem] first:pl-1.5"
-            title={`Подробности: ${metric.name}`}
+            title={t("Подробности: {name}", { name: metric.name })}
             onclick={() => details(metric.kind)}
           >
             <div
@@ -233,9 +234,9 @@
               value={metric.value ?? 0}
               class="h-1.5"
               style={`--primary:${metric.color}`}
-              aria-label={`Загрузка: ${metric.name}`}
+              aria-label={t("Загрузка: {name}", { name: metric.name })}
               aria-valuetext={metric.value == null
-                ? "Недоступно"
+                ? t("Недоступно")
                 : pct(metric.value)}
             />
             <p
@@ -253,10 +254,10 @@
         <button
           type="button"
           class="-m-1.5 space-y-1.5 rounded-md p-1.5 text-left hover:bg-muted/60"
-          title="Подробности: сеть"
+          title={t("Подробности: сеть")}
           onclick={() => details("network")}
         >
-          <p class="text-muted-foreground">Сеть</p>
+          <p class="text-muted-foreground">{t("Сеть")}</p>
           <p class="flex items-center gap-1.5 font-medium tabular-nums">
             <ArrowDown class="size-3 text-[var(--chart-1)]" />{rate(
               data?.stats.network_rx_bytes,
@@ -271,28 +272,30 @@
         <button
           type="button"
           class="-m-1.5 space-y-1.5 rounded-md p-1.5 text-left hover:bg-muted/60"
-          title="Что занимает место на диске"
+          title={t("Что занимает место на диске")}
           onclick={() => invoke("open_disk_cleanup")}
         >
           <p class="flex items-center gap-1.5 text-muted-foreground">
-            <HardDrive class="size-3" />Свободно на диске
+            <HardDrive class="size-3" />{t("Свободно на диске")}
           </p>
           <p class="font-medium tabular-nums">
             {data ? formatBytes(data.stats.disk_free_bytes) : "—"}
           </p>
           <p class="text-muted-foreground">
             {data
-              ? `из ${formatBytes(data.stats.disk_total_bytes)}`
-              : "Чтение…"}
+              ? t("из {size}", {
+                  size: formatBytes(data.stats.disk_total_bytes),
+                })
+              : t("Чтение…")}
           </p>
         </button>
       </div>
-      <section aria-label="Процессы с наибольшей загрузкой CPU">
+      <section aria-label={t("Процессы с наибольшей загрузкой CPU")}>
         <div class="mb-2 flex justify-between text-xs text-muted-foreground">
           <h2 class="font-medium text-foreground">
-            Процессы с наибольшей загрузкой CPU
+            {t("Процессы с наибольшей загрузкой CPU")}
           </h2>
-          <span>CPU · ОЗУ</span>
+          <span>{t("CPU · ОЗУ")}</span>
         </div>
         <div
           class="overflow-hidden rounded-lg border border-border divide-y divide-border"
@@ -306,7 +309,10 @@
                 onclick={() =>
                   open({ pid: process.pid, start_time: process.start_time })}
                 title={`${process.name} · PID ${process.pid}`}
-                aria-label={`Подробности: ${process.name}, PID ${process.pid}`}
+                aria-label={t("Подробности: {name}, PID {pid}", {
+                  name: process.name,
+                  pid: process.pid,
+                })}
                 ><ProcessIcon
                   pid={process.pid}
                   startTime={process.start_time}
@@ -322,24 +328,27 @@
                 ></Button
               >
             </div>{:else}<p class="p-4 text-xs text-muted-foreground">
-              {data ? "Процессы не получены" : "Сбор данных о процессах…"}
+              {data ? t("Процессы не получены") : t("Сбор данных о процессах…")}
             </p>{/each}
         </div>
         <p class="mt-2 text-[10px] leading-4 text-muted-foreground">
-          Нажмите, чтобы посмотреть подробности. Загрузка CPU процессом может
-          превышать 100%.
+          {t(
+            "Нажмите, чтобы посмотреть подробности. Загрузка CPU процессом может превышать 100%.",
+          )}
         </p>
       </section>
     </Card.Content>
     <Card.Footer class="justify-between border-t border-border pt-3 gap-2"
       ><Button variant="outline" size="sm" onclick={pause} disabled={!data}
-        >{#if data?.paused}<Play />Продолжить{:else}<Pause />Пауза{/if}</Button
+        >{#if data?.paused}<Play />{t("Продолжить")}{:else}<Pause />{t(
+            "Пауза",
+          )}{/if}</Button
       ><Button variant="ghost" size="sm" onclick={() => open()}
-        >Открыть Task Manager<ArrowUpRight /></Button
+        >{t("Открыть Task Manager")}<ArrowUpRight /></Button
       ><Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Выйти из Task Manager"
+        aria-label={t("Выйти из Task Manager")}
         onclick={() => invoke("quit_app")}><Power /></Button
       ></Card.Footer
     >

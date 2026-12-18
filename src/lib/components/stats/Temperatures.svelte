@@ -1,5 +1,6 @@
 <script lang="ts">
   import { invoke } from "@tauri-apps/api/core";
+  import { t, locale } from "$lib/i18n";
   import { onDestroy } from "svelte";
   import * as Card from "$lib/components/ui/card/index.js";
   import { ChevronDown, Thermometer } from "@lucide/svelte";
@@ -71,20 +72,21 @@
 <Card.Root size="sm">
   <Card.Header>
     <Card.Title class="flex items-center gap-2 text-sm"
-      ><Thermometer class="size-4" />Температура</Card.Title
+      ><Thermometer class="size-4" />{t("Температура")}</Card.Title
     >
     <Card.Description>
-      Датчики контроллера SMC. Показано самое горячее место и среднее по
-      датчикам узла.
+      {t(
+        "Датчики контроллера SMC. Показано самое горячее место и среднее по датчикам узла.",
+      )}
     </Card.Description>
   </Card.Header>
   <Card.Content class="space-y-1">
     {#if error}<p class="text-sm text-destructive">{error}</p>
     {:else if !reply}<p class="text-sm text-muted-foreground">
-        {isFrozen ? "Мониторинг на паузе." : "Читаю датчики…"}
+        {isFrozen ? t("Мониторинг на паузе.") : t("Читаю датчики…")}
       </p>
     {:else if !groups.length}<p class="text-sm text-muted-foreground">
-        {reply.note ?? "Этот Mac не отдаёт таких датчиков."}
+        {reply.note ?? t("Этот Mac не отдаёт таких датчиков.")}
       </p>
     {:else}
       {#each groups as group (group.kind)}<div>
@@ -96,7 +98,7 @@
           >
             <span class="min-w-0 flex-1 truncate text-sm">{group.label}</span>
             <span class="text-[11px] text-muted-foreground tabular-nums"
-              >среднее {deg(group.average)}</span
+              >{t("среднее {value}", { value: deg(group.average) })}</span
             >
             <span
               class={`w-14 text-right text-sm font-semibold tabular-nums ${tone(group.max)}`}
@@ -111,7 +113,7 @@
             >
               {#each group.sensors as sensor (sensor.key)}<span
                   class="flex justify-between gap-1 tabular-nums"
-                  title={`Ключ SMC ${sensor.key}`}
+                  title={t("Ключ SMC {key}", { key: sensor.key })}
                   ><span class="font-mono text-muted-foreground"
                     >{sensor.key}</span
                   ><span class={tone(sensor.celsius)}
@@ -121,9 +123,13 @@
             </div>{/if}
         </div>{/each}
       <p class="pt-1 text-[11px] text-muted-foreground">
-        Датчиков: {groups.reduce((n, g) => n + g.sensors.length, 0)}. Обновлено
-        в {new Date(readAt).toLocaleTimeString()}. Apple не документирует
-        датчики, поэтому узлы определены по названиям ключей.
+        {t(
+          "Датчиков: {count}. Обновлено в {time}. Apple не документирует датчики, поэтому узлы определены по названиям ключей.",
+          {
+            count: groups.reduce((n, g) => n + g.sensors.length, 0),
+            time: new Date(readAt).toLocaleTimeString(locale()),
+          },
+        )}
       </p>
     {/if}
   </Card.Content>

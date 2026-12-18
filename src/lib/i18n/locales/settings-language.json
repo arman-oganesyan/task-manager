@@ -1,0 +1,30 @@
+{
+  "Язык": {
+    "en": "Language",
+    "zh": "语言"
+  },
+  "Язык интерфейса": {
+    "en": "Interface language",
+    "zh": "界面语言"
+  },
+  "Окна перезагрузятся на выбранном языке.": {
+    "en": "Windows reload in the selected language.",
+    "zh": "所有窗口将以所选语言重新加载。"
+  },
+  "Как в системе": {
+    "en": "System default",
+    "zh": "跟随系统"
+  },
+  "Task Manager: обзор системы": {
+    "en": "Task Manager: system overview",
+    "zh": "Task Manager：系统概览"
+  },
+  "Task Manager: обзор": {
+    "en": "Task Manager: overview",
+    "zh": "Task Manager：概览"
+  },
+  "Настройки": {
+    "en": "Settings",
+    "zh": "设置"
+  }
+}

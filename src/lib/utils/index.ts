@@ -1,5 +1,6 @@
 import type { Process } from "$lib/types";
 import type { SortConfig } from "$lib/types";
+import { locale, t } from "$lib/i18n";
 
 export interface ProcessStatus {
   label: string;
@@ -9,16 +10,16 @@ export interface ProcessStatus {
 
 export function formatMemorySize(bytes: number): string {
   const gb = bytes / (1024 * 1024 * 1024);
-  return `${gb.toFixed(1)} ГБ`;
+  return `${gb.toFixed(1)} ${t("ГБ")}`;
 }
 
 const STATUS_LABELS: Record<string, string> = {
-  Running: "Выполняется",
-  Sleeping: "Спит",
-  Idle: "Простаивает",
-  Stopped: "Остановлен",
-  Zombie: "Зомби",
-  Unknown: "Неизвестно",
+  Running: t("Выполняется"),
+  Sleeping: t("Спит"),
+  Idle: t("Простаивает"),
+  Stopped: t("Остановлен"),
+  Zombie: t("Зомби"),
+  Unknown: t("Неизвестно"),
 };
 
 /** Display-only translation; the raw status string is still used for comparisons. */
@@ -34,7 +35,7 @@ export function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-  return `${days} д ${hours} ч ${minutes} мин`;
+  return t("{days} д {hours} ч {minutes} мин", { days, hours, minutes });
 }
 
 export function getUsageClass(percentage: number): string {
@@ -45,7 +46,7 @@ export function getUsageClass(percentage: number): string {
 }
 
 export function formatBytes(bytes: number): string {
-  const units = ["Б", "КБ", "МБ", "ГБ", "ТБ"];
+  const units = [t("Б"), t("КБ"), t("МБ"), t("ГБ"), t("ТБ")];
   let value = bytes;
   let unitIndex = 0;
 
@@ -58,7 +59,7 @@ export function formatBytes(bytes: number): string {
 }
 
 export function formatDate(timestamp: number) {
-  return new Date(timestamp * 1000).toLocaleString();
+  return new Date(timestamp * 1000).toLocaleString(locale());
 }
 
 // Debounce utility to reduce frequency of expensive operations

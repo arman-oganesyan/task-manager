@@ -19,6 +19,7 @@
     ChevronDown,
     ArrowUpRight,
   } from "@lucide/svelte";
+  import { t } from "$lib/i18n";
   export let show = false;
   export let process: Process | null = null;
   export let onClose: () => void;
@@ -64,11 +65,13 @@
         </div>
         <div class="min-w-0">
           <Sheet.Title tabindex={-1} class="break-all text-xl outline-none"
-            >{process?.name || "Процесс больше недоступен"}</Sheet.Title
+            >{process?.name || t("Процесс больше недоступен")}</Sheet.Title
           ><Sheet.Description
             >{process
               ? `PID ${process.pid} · ${statusLabel(process.status)}`
-              : "Этого процесса нет в последнем снимке. Закройте панель или выберите другой процесс."}</Sheet.Description
+              : t(
+                  "Этого процесса нет в последнем снимке. Закройте панель или выберите другой процесс.",
+                )}</Sheet.Description
           >
         </div>
       </div></Sheet.Header
@@ -76,7 +79,7 @@
         <Card.Root size="sm" class="gap-2"
           ><Card.Header
             ><Card.Description class="flex items-center gap-2"
-              ><Cpu class="size-4" />Загрузка CPU</Card.Description
+              ><Cpu class="size-4" />{t("Загрузка CPU")}</Card.Description
             ></Card.Header
           ><Card.Content class="flex-1 justify-between gap-3"
             ><p class="text-2xl font-semibold tabular-nums">
@@ -84,28 +87,32 @@
             </p>
             <Progress
               value={Math.min(100, Math.max(0, process.cpu_usage))}
-              aria-label="Загрузка CPU процессом"
+              aria-label={t("Загрузка CPU процессом")}
               style={`--primary:var(--${process.cpu_usage > 80 ? "red" : process.cpu_usage > 50 ? "yellow" : "blue"})`}
             /></Card.Content
           ></Card.Root
         ><Card.Root size="sm" class="gap-2"
           ><Card.Header
             ><Card.Description class="flex items-center gap-2"
-              ><MemoryStick class="size-4" />Физическая память</Card.Description
+              ><MemoryStick class="size-4" />{t(
+                "Физическая память",
+              )}</Card.Description
             ></Card.Header
           ><Card.Content class="flex-1 justify-between gap-3"
             ><p class="text-2xl font-semibold tabular-nums">
               {formatBytes(process.memory_usage)}
             </p>
             <p class="text-xs text-muted-foreground">
-              Виртуальная: {formatBytes(process.virtual_memory)}
+              {t("Виртуальная: {size}", {
+                size: formatBytes(process.virtual_memory),
+              })}
             </p></Card.Content
           ></Card.Root
         >
       </div>
       <Card.Root size="sm"
         ><Card.Header
-          ><Card.Title class="text-sm">Что делает процесс</Card.Title
+          ><Card.Title class="text-sm">{t("Что делает процесс")}</Card.Title
           ></Card.Header
         ><Card.Content
           ><ProcessActivity
@@ -118,17 +125,19 @@
       >
       <Card.Root size="sm"
         ><Card.Header
-          ><Card.Title class="text-sm">Информация о процессе</Card.Title
+          ><Card.Title class="text-sm">{t("Информация о процессе")}</Card.Title
           ></Card.Header
         ><Card.Content class="grid grid-cols-2 gap-x-6 gap-y-4 text-sm"
-          >{#each [["Имя", process.name], ["Пользователь", process.user], ["ID сессии", process.session_id ?? "Недоступно"], ["Потоки", process.threads ?? "Недоступно"], ["Запущен", formatDate(process.start_time)], ["Время работы", `${Math.floor(process.run_time / 3600)} ч ${Math.floor((process.run_time % 3600) / 60)} мин ${process.run_time % 60} с`]] as [label, value]}<div
+          >{#each [[t("Имя"), process.name], [t("Пользователь"), process.user], [t("ID сессии"), process.session_id ?? t("Недоступно")], [t("Потоки"), process.threads ?? t("Недоступно")], [t("Запущен"), formatDate(process.start_time)], [t("Время работы"), t( "{hours} ч {minutes} мин {seconds} с", { hours: Math.floor(process.run_time / 3600), minutes: Math.floor((process.run_time % 3600) / 60), seconds: process.run_time % 60 }, )]] as [label, value]}<div
               class="min-w-0"
             >
               <p class="text-xs text-muted-foreground">{label}</p>
               <p class="mt-1 break-all" data-selectable>{value}</p>
             </div>{/each}
           <div>
-            <p class="text-xs text-muted-foreground">Родительский процесс</p>
+            <p class="text-xs text-muted-foreground">
+              {t("Родительский процесс")}
+            </p>
             {#if parent}<Button
                 variant="link"
                 size="sm"
@@ -136,41 +145,44 @@
                 onclick={() => parent && onShowDetails(parent)}
                 >{parent.name} · {process.ppid}<ArrowUpRight /></Button
               >{:else}<p class="mt-1 text-xs" data-selectable>
-                {process.ppid} · нет в этом снимке
+                {t("{pid} · нет в этом снимке", { pid: process.ppid })}
               </p>{/if}
           </div>
           <div>
-            <p class="text-xs text-muted-foreground">Диск (чтение/запись)</p>
+            <p class="text-xs text-muted-foreground">
+              {t("Диск (чтение/запись)")}
+            </p>
             <p class="mt-1 text-xs" data-selectable>
-              Прочитано {formatBytes(process.disk_usage[0])} · Записано {formatBytes(
-                process.disk_usage[1],
-              )}
+              {t("Прочитано {read} · Записано {written}", {
+                read: formatBytes(process.disk_usage[0]),
+                written: formatBytes(process.disk_usage[1]),
+              })}
             </p>
           </div></Card.Content
         ></Card.Root
       ><Card.Root size="sm"
         ><Card.Header
           ><Card.Title class="flex items-center gap-2 text-sm"
-            ><Terminal class="size-4" />Команда и корень</Card.Title
+            ><Terminal class="size-4" />{t("Команда и корень")}</Card.Title
           ></Card.Header
         ><Card.Content class="gap-4"
           ><div>
-            <p class="mb-2 text-xs text-muted-foreground">Команда</p>
+            <p class="mb-2 text-xs text-muted-foreground">{t("Команда")}</p>
             <pre
               class="max-h-44 overflow-auto whitespace-pre-wrap break-all rounded-md border border-border bg-background p-3 font-mono text-xs"
-              data-selectable>{process.command || "Недоступно"}</pre>
+              data-selectable>{process.command || t("Недоступно")}</pre>
           </div>
           <div>
-            <p class="text-xs text-muted-foreground">Корень</p>
+            <p class="text-xs text-muted-foreground">{t("Корень")}</p>
             <p class="mt-1 break-all font-mono text-xs" data-selectable>
-              {process.root || "Недоступно"}
+              {process.root || t("Недоступно")}
             </p>
           </div></Card.Content
         ></Card.Root
       ><Card.Root size="sm"
         ><Card.Header
           ><Card.Title class="flex items-center gap-2 text-sm"
-            ><GitBranch class="size-4" />Дочерние процессы<Badge
+            ><GitBranch class="size-4" />{t("Дочерние процессы")}<Badge
               variant="secondary">{children.length}</Badge
             ></Card.Title
           ></Card.Header
@@ -178,9 +190,10 @@
           >{#if children.length}<Table.Root
               ><Table.Header
                 ><Table.Row
-                  ><Table.Head>Имя</Table.Head><Table.Head>PID</Table.Head
+                  ><Table.Head>{t("Имя")}</Table.Head><Table.Head
+                    >PID</Table.Head
                   ><Table.Head class="text-right">CPU</Table.Head><Table.Head
-                    class="text-right">Память</Table.Head
+                    class="text-right">{t("Память")}</Table.Head
                   ></Table.Row
                 ></Table.Header
               ><Table.Body
@@ -203,18 +216,20 @@
                   >{/each}</Table.Body
               ></Table.Root
             >{:else}<p class="text-sm text-muted-foreground">
-              В текущем снимке нет дочерних процессов.
+              {t("В текущем снимке нет дочерних процессов.")}
             </p>{/if}</Card.Content
         ></Card.Root
       ><Collapsible.Root
         ><Collapsible.Trigger
           class="flex w-full items-center justify-between gap-3 rounded-md border border-border bg-card p-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
-          >Переменные окружения ({process.environ.length})<ChevronDown
-            class="size-4"
-          /></Collapsible.Trigger
+          >{t("Переменные окружения ({count})", {
+            count: process.environ.length,
+          })}<ChevronDown class="size-4" /></Collapsible.Trigger
         ><Collapsible.Content class="pt-3"
           ><p class="mb-3 text-xs text-muted-foreground">
-            Значения, переданные операционной системой для этого процесса.
+            {t(
+              "Значения, переданные операционной системой для этого процесса.",
+            )}
           </p>
           <div
             class="max-h-72 overflow-auto rounded-md border border-border bg-card p-4"
@@ -225,15 +240,15 @@
               >
                 {env}
               </p>{:else}<p class="text-sm text-muted-foreground">
-                Доступных переменных окружения нет.
+                {t("Доступных переменных окружения нет.")}
               </p>{/each}
           </div></Collapsible.Content
         ></Collapsible.Root
       >
       <p class="text-xs text-muted-foreground">
-        Показания соответствуют снимку процессов. Виртуальное адресное
-        пространство не равно физической ОЗУ; загрузка CPU по ядрам может
-        превышать 100%.
+        {t(
+          "Показания соответствуют снимку процессов. Виртуальное адресное пространство не равно физической ОЗУ; загрузка CPU по ядрам может превышать 100%.",
+        )}
       </p>{/if}</Sheet.Content
   ></Sheet.Root
 >

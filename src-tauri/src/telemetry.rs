@@ -113,7 +113,7 @@ pub fn configure(app: &AppHandle, enabled: bool) -> Result<(), String> {
                 fs::create_dir_all(parent).map_err(|e| e.to_string())?;
             }
             fs::write(&path, &id)
-                .map_err(|e| format!("Не удалось сохранить настройку статистики: {e}"))?;
+                .map_err(|e| crate::tr!("Не удалось сохранить настройку статистики: {e}", e = e))?;
             state.identity = Some(id);
         }
     } else {
@@ -122,7 +122,12 @@ pub fn configure(app: &AppHandle, enabled: bool) -> Result<(), String> {
         match fs::remove_file(&path) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(format!("Не удалось сбросить идентификатор статистики: {e}")),
+            Err(e) => {
+                return Err(crate::tr!(
+                    "Не удалось сбросить идентификатор статистики: {e}",
+                    e = e
+                ))
+            }
         }
     }
     state.enabled = enabled && configured;
