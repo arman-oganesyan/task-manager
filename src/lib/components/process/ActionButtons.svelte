@@ -16,23 +16,23 @@
       variant="ghost"
       size="icon-xs"
       class={isPinned ? "text-primary" : "text-muted-foreground"}
-      aria-label={`${isPinned ? "Unpin" : "Pin"} ${process.name}`}
-      title={isPinned ? "Unpin" : "Pin"}
+      aria-label={`${isPinned ? "Открепить" : "Закрепить"} ${process.name}`}
+      title={isPinned ? "Открепить" : "Закрепить"}
       onclick={() => onTogglePin(process.command)}
       ><Pin class={isPinned ? "fill-primary/20" : ""} /></Button
     ><Button
       variant="ghost"
       size="icon-xs"
       class="text-muted-foreground"
-      aria-label={`Inspect ${process.name}`}
-      title="Show details"
+      aria-label={`Подробности: ${process.name}`}
+      title="Показать подробности"
       onclick={() => onShowDetails(process)}><Info /></Button
     ><Button
       variant="ghost"
       size="icon-xs"
       class="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
-      aria-label={`End ${process.name}`}
-      title="End process"
+      aria-label={`Завершить ${process.name}`}
+      title="Завершить процесс"
       onclick={() => onKillProcess(process)}><X /></Button
     >
   </div></Table.Cell

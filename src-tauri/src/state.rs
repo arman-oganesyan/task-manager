@@ -26,6 +26,10 @@ pub struct AppState {
     pub process_monitor: Mutex<ProcessMonitor>,
     /// System statistics monitoring component
     pub system_monitor: Mutex<SystemMonitor>,
+    pub limiter: Mutex<crate::limiter::Limiter>,
+    pub gpu_clients: Mutex<crate::monitoring::GpuClients>,
+    /// Separate from the limiter's sampler: each needs its own interval.
+    pub consumers: Mutex<crate::consumers::Consumers>,
 }
 
 impl AppState {
@@ -47,6 +51,9 @@ impl AppState {
             gpu: Mutex::new(crate::gpu::GpuMonitor::default()),
             process_monitor: Mutex::new(ProcessMonitor::new()),
             system_monitor: Mutex::new(SystemMonitor::new(&networks)),
+            limiter: Mutex::new(crate::limiter::Limiter::default()),
+            gpu_clients: Mutex::new(crate::monitoring::GpuClients::default()),
+            consumers: Mutex::new(crate::consumers::Consumers::default()),
             sys: Mutex::new(sys),
             disks: Mutex::new(disks),
             networks: Mutex::new(networks),

@@ -1,7 +1,7 @@
 //! Both windows read one interval-gated capture and one bounded in-memory history.
 use crate::{
     gpu::GpuDevice,
-    monitoring::{ProcessInfo, SystemStats},
+    monitoring::{CpuLimits, ProcessGroup, ProcessInfo, SystemStats},
     state::AppState,
 };
 use serde::Serialize;
@@ -32,6 +32,10 @@ pub struct Frame {
     pub processes: Vec<ProcessInfo>,
     pub stats: SystemStats,
     pub gpus: Vec<GpuDevice>,
+    pub groups: Vec<ProcessGroup>,
+    pub cpu_limits: CpuLimits,
+    /// Limiter state per group key.
+    pub limit_status: BTreeMap<String, crate::limiter::GroupLimitStatus>,
 }
 #[derive(Clone, Debug, Serialize)]
 pub struct Sample {
@@ -42,6 +46,8 @@ pub struct Sample {
     pub received: Option<u64>,
     pub sent: Option<u64>,
     pub gpus: BTreeMap<String, Option<f64>>,
+    /// CPU cores per process group, for the stacked "who is eating" chart.
+    pub groups: BTreeMap<String, f32>,
 }
 impl Sample {
     fn gap(timestamp: u64, interval: u64) -> Self {
@@ -53,6 +59,7 @@ impl Sample {
             received: None,
             sent: None,
             gpus: BTreeMap::new(),
+            groups: BTreeMap::new(),
         }
     }
     fn from_frame(frame: &Frame, interval: u64) -> Self {
@@ -78,10 +85,20 @@ impl Sample {
                 .iter()
                 .map(|g| (g.id.clone(), g.utilization))
                 .collect(),
+            // Bounded: idle groups add nothing to the chart but cost memory.
+            groups: frame
+                .groups
+                .iter()
+                .filter(|g| g.cpu_cores >= 0.05)
+                .take(GROUP_HISTORY_LIMIT)
+                .map(|g| (g.key.clone(), g.cpu_cores))
+                .collect(),
             ..Self::gap(frame.captured_at, interval)
         }
     }
 }
+const GROUP_HISTORY_LIMIT: usize = 24;
+
 fn append(history: &mut VecDeque<Sample>, sample: Sample) {
     let timestamp = sample.timestamp;
     if history.back().is_some_and(|s| s.timestamp > timestamp) {
@@ -187,7 +204,7 @@ impl Hub {
             frame: self.frame.clone().ok_or_else(|| {
                 self.error
                     .clone()
-                    .unwrap_or_else(|| "No system readings yet".into())
+                    .unwrap_or_else(|| "Пока нет замеров".into())
             })?,
             history: self.history.iter().cloned().collect(),
             paused: self.paused,
@@ -196,7 +213,7 @@ impl Hub {
         })
     }
     fn capture(&mut self, state: &AppState) -> Result<Frame, String> {
-        let (mut processes, stats) = {
+        let (mut processes, stats, groups, cpu_limits) = {
             let mut sys = state.sys.lock().map_err(|e| e.to_string())?;
             let mut disks = state.disks.lock().map_err(|e| e.to_string())?;
             let mut networks = state.networks.lock().map_err(|e| e.to_string())?;
@@ -213,7 +230,9 @@ impl Hub {
                 .lock()
                 .map_err(|e| e.to_string())?
                 .collect_stats(&sys, &networks, &disks);
-            (processes, stats)
+            let groups = crate::monitoring::group_processes(&sys, &processes);
+            let cpu_limits = crate::monitoring::cpu_limits(sys.cpus().len());
+            (processes, stats, groups, cpu_limits)
         };
         if self.process_gpu {
             let usage = self.gpu_process_monitor.collect(&processes);
@@ -224,6 +243,25 @@ impl Hub {
             self.gpu_process_monitor.reset();
         }
         let gpus = state.gpu.lock().map_err(|e| e.to_string())?.collect();
+        let limit_status = {
+            // ioreg runs outside the limiter lock so the settings window never
+            // waits on it.
+            let wants_gpu = state.limiter.lock().map_err(|e| e.to_string())?.wants_gpu();
+            let gpu_by_pid = if wants_gpu {
+                state.gpu_clients.lock().map_err(|e| e.to_string())?.sample()
+            } else {
+                Default::default()
+            };
+            let mut limiter = state.limiter.lock().map_err(|e| e.to_string())?;
+            limiter.update(
+                &groups,
+                cpu_limits.total_cores,
+                stats.memory_total,
+                &gpu_by_pid,
+                &crate::limiter::protected_pids(&processes),
+                Duration::from_millis(self.interval),
+            )
+        };
         self.sequence += 1;
         Ok(Frame {
             captured_at: now_ms(),
@@ -231,6 +269,9 @@ impl Hub {
             processes,
             stats,
             gpus,
+            groups,
+            cpu_limits,
+            limit_status,
         })
     }
 }
@@ -240,6 +281,9 @@ pub struct BusyProcess {
     pub pid: u32,
     pub start_time: u64,
     pub name: String,
+    // Only to pick a placeholder icon for processes without an app icon.
+    pub user: String,
+    pub command: String,
     pub cpu_usage: f32,
     pub memory_usage: u64,
 }
@@ -275,6 +319,8 @@ impl From<Snapshot> for Overview {
                     pid: p.pid,
                     start_time: p.start_time,
                     name: p.name.clone(),
+                    user: p.user.clone(),
+                    command: p.command.clone(),
                     cpu_usage: p.cpu_usage,
                     memory_usage: p.memory_usage,
                 })
@@ -415,6 +461,9 @@ mod tests {
                 device("adapter-b", Some(75.0)),
                 device("adapter-c", None),
             ],
+            groups: vec![],
+            cpu_limits: crate::monitoring::cpu_limits(18),
+            limit_status: Default::default(),
         };
         let sample = Sample::from_frame(&frame, 3000);
         let mut history = VecDeque::new();

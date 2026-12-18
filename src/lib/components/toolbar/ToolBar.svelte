@@ -1,4 +1,6 @@
 <script lang="ts">
+  import CollapseToggle from "$lib/components/CollapseToggle.svelte";
+  import { statusLabel } from "$lib/utils";
   import SearchBox from "./SearchBox.svelte";
   import FilterToggle from "./FilterToggle.svelte";
   import ColumnToggle from "./ColumnToggle.svelte";
@@ -20,6 +22,8 @@
   export let onViewChange: (view: "flat" | "tree") => void;
   export let onCollapseAll: () => void;
   export let onClearFilters: () => void;
+  export let open = true;
+  export let onToggle: () => void = () => {};
   export let filters: {
     cpu: { operator: string; value: number; enabled: boolean };
     gpu: { operator: string; value: number; enabled: boolean };
@@ -31,7 +35,7 @@
     !!searchTerm.trim() ||
     Object.values(filters).some((filter) => filter.enabled);
   $: activeFilters = [
-    ...(searchTerm.trim() ? [`Search: ${searchTerm.trim()}`] : []),
+    ...(searchTerm.trim() ? [`Поиск: ${searchTerm.trim()}`] : []),
     ...(filters.cpu.enabled
       ? [`CPU ${filters.cpu.operator} ${filters.cpu.value}%`]
       : []),
@@ -39,21 +43,23 @@
       ? [`GPU ${filters.gpu.operator} ${filters.gpu.value}%`]
       : []),
     ...(filters.ram.enabled
-      ? [`Memory ${filters.ram.operator} ${filters.ram.value} MB`]
+      ? [`Память ${filters.ram.operator} ${filters.ram.value} МБ`]
       : []),
     ...(filters.runtime.enabled
-      ? [`Run time ${filters.runtime.operator} ${filters.runtime.value} min`]
+      ? [`Время работы ${filters.runtime.operator} ${filters.runtime.value} мин`]
       : []),
     ...(filters.status.enabled
-      ? [`Status: ${filters.status.values.join(", ")}`]
+      ? [`Статус: ${filters.status.values.map(statusLabel).join(", ")}`]
       : []),
   ];
 </script>
 
 <div class="toolbar shrink-0 border-y border-border bg-card px-4 py-3">
   <div class="flex items-center gap-3">
-    <h2 class="mr-1 shrink-0 text-sm font-semibold">
-      Processes <span class="ml-1 font-normal text-muted-foreground"
+    <CollapseToggle {open} label="процессы" {onToggle} /><h2
+      class="mr-1 shrink-0 text-sm font-semibold"
+    >
+      Процессы <span class="ml-1 font-normal text-muted-foreground"
         >{totalProcesses.toLocaleString()}</span
       >
     </h2>
@@ -67,13 +73,13 @@
         }}
         variant="outline"
         size="sm"
-        aria-label="Process view"
+        aria-label="Вид процессов"
       >
-        <ToggleGroup.Item value="flat" aria-label="List view"
-          ><List class="size-3.5" />List</ToggleGroup.Item
+        <ToggleGroup.Item value="flat" aria-label="Список"
+          ><List class="size-3.5" />Список</ToggleGroup.Item
         >
-        <ToggleGroup.Item value="tree" aria-label="Tree view"
-          ><GitBranch class="size-3.5" />Tree</ToggleGroup.Item
+        <ToggleGroup.Item value="tree" aria-label="Дерево"
+          ><GitBranch class="size-3.5" />Дерево</ToggleGroup.Item
         >
       </ToggleGroup.Root><ColumnToggle {columns} />
     </div>
@@ -83,8 +89,8 @@
       class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
     >
       {#if searchActive}<span
-          >{matchingProcesses.toLocaleString()} of {totalProcesses.toLocaleString()}
-          processes match</span
+          >Совпадений: {matchingProcesses.toLocaleString()} из {totalProcesses.toLocaleString()}
+          процессов</span
         >{#each activeFilters as label}<Badge
             variant="secondary"
             class="max-w-64 font-normal"
@@ -93,19 +99,19 @@
           variant="ghost"
           size="sm"
           class="h-6 px-2 text-xs"
-          onclick={onClearFilters}><X class="size-3" />Clear all</Button
+          onclick={onClearFilters}><X class="size-3" />Сбросить всё</Button
         >{/if}
       {#if viewMode === "tree"}<span
-          title="Family CPU sums process CPU. Family RAM sums resident memory; shared pages may overlap."
+          title="CPU семейства суммирует загрузку процессов. ОЗУ семейства суммирует физическую память; общие страницы могут учитываться повторно."
           >{searchActive
-            ? "Matching branches expanded · totals include hidden children"
-            : "App families · combined CPU and memory"}</span
+            ? "Подходящие ветки развёрнуты · итоги включают скрытые дочерние процессы"
+            : "Семейства приложений · суммарные CPU и память"}</span
         ><Button
           variant="ghost"
           size="sm"
           class="ml-auto h-6 text-xs"
           disabled={searchActive || expandedCount === 0}
-          onclick={onCollapseAll}>Collapse all</Button
+          onclick={onCollapseAll}>Свернуть всё</Button
         >{/if}
     </div>
   {/if}

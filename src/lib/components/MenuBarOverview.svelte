@@ -108,6 +108,13 @@
       error = String(e);
     }
   }
+  async function details(kind: string) {
+    try {
+      await invoke("open_resource_details", { kind });
+    } catch (e) {
+      error = String(e);
+    }
+  }
   async function open(process?: { pid: number; start_time: number }) {
     try {
       await invoke("open_main_window", { process: process ?? null });
@@ -173,15 +180,15 @@
           class="size-7 shrink-0"
         />
         <div>
-          <Card.Title>NeoHtop</Card.Title>
+          <Card.Title>Task Manager</Card.Title>
           <p class="mt-0.5 text-xs text-muted-foreground">
             {data?.paused
-              ? "Updates paused"
+              ? "Обновление приостановлено"
               : stale
-                ? `Last reading ${age}s ago`
+                ? `Последнее чтение ${age} с назад`
                 : data
-                  ? "Live system overview"
-                  : "Reading this machine…"}
+                  ? "Обзор системы в реальном времени"
+                  : "Чтение данных компьютера…"}
           </p>
         </div>
       </div>
@@ -189,7 +196,7 @@
         variant="ghost"
         size="icon-sm"
         onclick={() => open()}
-        aria-label="Open NeoHtop"><ArrowUpRight /></Button
+        aria-label="Открыть Task Manager"><ArrowUpRight /></Button
       >
     </Card.Header>
     <Card.Content class="min-h-0 flex-1 overflow-y-auto pt-3 pb-3 gap-3">
@@ -197,11 +204,18 @@
           role="alert"
           class="rounded-lg border border-destructive/40 bg-destructive/5 p-2.5 text-xs text-destructive"
         >
-          {error}<Button variant="link" size="sm" onclick={read}>Retry</Button>
+          {error}<Button variant="link" size="sm" onclick={read}
+            >Повторить</Button
+          >
         </div>{/if}
       <div class="grid grid-cols-3 divide-x divide-border">
-        {#each [{ name: "CPU", value: cpu, icon: Cpu, color: "var(--chart-1)", detail: `${data?.stats.cpu_usage.length ?? 0} cores` }, { name: "Memory", value: memory, icon: MemoryStick, color: "var(--chart-3)", detail: data ? `${formatBytes(data.stats.memory_used)} used` : "Reading…" }, { name: "GPU", value: gpu?.utilization, icon: Gpu, color: "var(--chart-2)", detail: gpu?.name ?? "Unavailable" }] as metric}
-          <div class="min-w-0 px-3 first:pl-0 last:pr-0 space-y-2">
+        {#each [{ kind: "cpu", name: "CPU", value: cpu, icon: Cpu, color: "var(--chart-1)", detail: `ядер: ${data?.stats.cpu_usage.length ?? 0}` }, { kind: "memory", name: "Память", value: memory, icon: MemoryStick, color: "var(--chart-3)", detail: data ? `занято ${formatBytes(data.stats.memory_used)}` : "Чтение…" }, { kind: "gpu", name: "GPU", value: gpu?.utilization, icon: Gpu, color: "var(--chart-2)", detail: gpu?.name ?? "Недоступно" }] as metric}
+          <button
+            type="button"
+            class="min-w-0 space-y-2 rounded-md px-3 py-1.5 text-left hover:bg-muted/60 first:ml-[-0.375rem] first:pl-1.5"
+            title={`Подробности: ${metric.name}`}
+            onclick={() => details(metric.kind)}
+          >
             <div
               class="flex items-center gap-1.5 text-xs text-muted-foreground"
             >
@@ -219,9 +233,9 @@
               value={metric.value ?? 0}
               class="h-1.5"
               style={`--primary:${metric.color}`}
-              aria-label={`${metric.name} utilization`}
+              aria-label={`Загрузка: ${metric.name}`}
               aria-valuetext={metric.value == null
-                ? "Unavailable"
+                ? "Недоступно"
                 : pct(metric.value)}
             />
             <p
@@ -230,14 +244,19 @@
             >
               {metric.detail}
             </p>
-          </div>
+          </button>
         {/each}
       </div>
       <div
         class="grid grid-cols-2 gap-3 rounded-lg border border-border bg-muted/30 p-3 text-xs"
       >
-        <div class="space-y-1.5">
-          <p class="text-muted-foreground">Network</p>
+        <button
+          type="button"
+          class="-m-1.5 space-y-1.5 rounded-md p-1.5 text-left hover:bg-muted/60"
+          title="Подробности: сеть"
+          onclick={() => details("network")}
+        >
+          <p class="text-muted-foreground">Сеть</p>
           <p class="flex items-center gap-1.5 font-medium tabular-nums">
             <ArrowDown class="size-3 text-[var(--chart-1)]" />{rate(
               data?.stats.network_rx_bytes,
@@ -248,25 +267,32 @@
           >
             <ArrowUp class="size-3" />{rate(data?.stats.network_tx_bytes)}
           </p>
-        </div>
-        <div class="space-y-1.5">
+        </button>
+        <button
+          type="button"
+          class="-m-1.5 space-y-1.5 rounded-md p-1.5 text-left hover:bg-muted/60"
+          title="Что занимает место на диске"
+          onclick={() => invoke("open_disk_cleanup")}
+        >
           <p class="flex items-center gap-1.5 text-muted-foreground">
-            <HardDrive class="size-3" />Storage free
+            <HardDrive class="size-3" />Свободно на диске
           </p>
           <p class="font-medium tabular-nums">
             {data ? formatBytes(data.stats.disk_free_bytes) : "—"}
           </p>
           <p class="text-muted-foreground">
             {data
-              ? `of ${formatBytes(data.stats.disk_total_bytes)}`
-              : "Reading…"}
+              ? `из ${formatBytes(data.stats.disk_total_bytes)}`
+              : "Чтение…"}
           </p>
-        </div>
+        </button>
       </div>
-      <section aria-label="Top CPU processes">
+      <section aria-label="Процессы с наибольшей загрузкой CPU">
         <div class="mb-2 flex justify-between text-xs text-muted-foreground">
-          <h2 class="font-medium text-foreground">Top CPU processes</h2>
-          <span>CPU · RAM</span>
+          <h2 class="font-medium text-foreground">
+            Процессы с наибольшей загрузкой CPU
+          </h2>
+          <span>CPU · ОЗУ</span>
         </div>
         <div
           class="overflow-hidden rounded-lg border border-border divide-y divide-border"
@@ -280,10 +306,11 @@
                 onclick={() =>
                   open({ pid: process.pid, start_time: process.start_time })}
                 title={`${process.name} · PID ${process.pid}`}
-                aria-label={`Inspect ${process.name}, PID ${process.pid}`}
+                aria-label={`Подробности: ${process.name}, PID ${process.pid}`}
                 ><ProcessIcon
                   pid={process.pid}
                   startTime={process.start_time}
+                  {process}
                   size={20}
                 /><span class="min-w-0 flex-1 truncate text-xs font-medium"
                   >{process.name}</span
@@ -295,23 +322,24 @@
                 ></Button
               >
             </div>{:else}<p class="p-4 text-xs text-muted-foreground">
-              {data ? "No processes reported" : "Collecting processes…"}
+              {data ? "Процессы не получены" : "Сбор данных о процессах…"}
             </p>{/each}
         </div>
         <p class="mt-2 text-[10px] leading-4 text-muted-foreground">
-          Select to inspect. Process CPU can exceed 100%.
+          Нажмите, чтобы посмотреть подробности. Загрузка CPU процессом может
+          превышать 100%.
         </p>
       </section>
     </Card.Content>
     <Card.Footer class="justify-between border-t border-border pt-3 gap-2"
       ><Button variant="outline" size="sm" onclick={pause} disabled={!data}
-        >{#if data?.paused}<Play />Resume{:else}<Pause />Pause{/if}</Button
+        >{#if data?.paused}<Play />Продолжить{:else}<Pause />Пауза{/if}</Button
       ><Button variant="ghost" size="sm" onclick={() => open()}
-        >Open NeoHtop<ArrowUpRight /></Button
+        >Открыть Task Manager<ArrowUpRight /></Button
       ><Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Quit NeoHtop"
+        aria-label="Выйти из Task Manager"
         onclick={() => invoke("quit_app")}><Power /></Button
       ></Card.Footer
     >

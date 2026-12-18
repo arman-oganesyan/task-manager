@@ -23,9 +23,21 @@
   $: percentage = ready
     ? Math.max(0, Math.min(100, (memoryUsed / memoryTotal) * 100))
     : null;
+  // The whole card opens its details; its own controls keep their clicks.
+  let detailsOpen = false;
+  function openFromCard(event: MouseEvent) {
+    const target = event.target as Element | null;
+    if (target?.closest("button, a, input, select, label, [role=button]"))
+      return;
+    detailsOpen = true;
+  }
 </script>
 
-<Card.Root size="sm" class="h-60 gap-3">
+<Card.Root
+  size="sm"
+  class="h-60 cursor-pointer gap-3 transition-colors hover:ring-primary/40"
+  onclick={openFromCard}
+>
   <Card.Header class="grid-cols-[1fr_auto] items-center gap-2">
     <Card.Title
       class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
@@ -34,8 +46,9 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-3)"
         aria-hidden="true"><MemoryStick /></Badge
-      >Memory</Card.Title
+      >Память</Card.Title
     ><ResourceDetails
+      bind:open={detailsOpen}
       kind="memory"
       {stats}
       {capturedAt}
@@ -50,21 +63,21 @@
         {ready ? formatMemorySize(memoryUsed) : "—"}
       </div>
       <p class="text-xs leading-4 text-muted-foreground">
-        used of {ready ? formatMemorySize(memoryTotal) : "unknown total"}
+        занято из {ready ? formatMemorySize(memoryTotal) : "неизвестного объёма"}
       </p>
     </div>
     <StatItem
-      label="Not in use"
-      value={ready ? formatMemorySize(memoryFree) : "Unavailable"}
+      label="Свободно"
+      value={ready ? formatMemorySize(memoryFree) : "Недоступно"}
     />
     <StatItem
-      label="Utilization"
-      value={percentage === null ? "Unavailable" : `${percentage.toFixed(1)}%`}
+      label="Загрузка"
+      value={percentage === null ? "Недоступно" : `${percentage.toFixed(1)}%`}
     />
     <ResourceTrend
       {history}
       metric="memory"
-      label="Memory utilization"
+      label="Загрузка памяти"
       {isFrozen}
       {unavailable}
     />

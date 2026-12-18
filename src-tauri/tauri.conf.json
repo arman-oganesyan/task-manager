@@ -22,8 +22,8 @@
     },
     "targets": "all"
   },
-  "productName": "NeoHtop",
-  "mainBinaryName": "NeoHtop",
+  "productName": "Task Manager",
+  "mainBinaryName": "TaskManager",
   "version": "1.3.0",
   "identifier": "com.neohtop.dev",
   "plugins": {
@@ -39,7 +39,7 @@
         "theme": "Dark",
         "height": 900,
         "resizable": true,
-        "title": "NeoHtop",
+        "title": "Task Manager",
         "width": 1280,
         "minWidth": 1120,
         "minHeight": 700,
@@ -51,7 +51,7 @@
       {
         "label": "overview",
         "url": "/?view=companion",
-        "title": "NeoHtop Overview",
+        "title": "Task Manager: обзор",
         "width": 400,
         "height": 600,
         "visible": false,
@@ -65,7 +65,7 @@
       {
         "label": "settings",
         "url": "/?view=settings",
-        "title": "Settings",
+        "title": "Настройки",
         "width": 640,
         "height": 640,
         "minWidth": 580,
@@ -79,7 +79,7 @@
       {
         "label": "about",
         "url": "/?view=about",
-        "title": "About NeoHtop",
+        "title": "О Task Manager",
         "width": 520,
         "height": 400,
         "visible": false,

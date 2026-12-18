@@ -43,6 +43,7 @@ export interface ResourceDetailsData {
   }[];
   interfaces: {
     name: string;
+    counted: boolean;
     received: number | null;
     sent: number | null;
     received_total: number;
@@ -76,6 +77,60 @@ export interface ResourceSample {
   sent: number | null;
   gpus: Record<string, number | null>;
   gpu?: number | null;
+  /** CPU cores per process group key. */
+  groups?: Record<string, number>;
+}
+
+export type ProcessGroupKind = "agent" | "script" | "app" | "system";
+
+export interface ProcessGroup {
+  key: string;
+  label: string;
+  kind: ProcessGroupKind;
+  /** Heaviest member, "name (pid)". */
+  detail: string;
+  /** 1.0 = one fully busy core. */
+  cpu_cores: number;
+  memory: number;
+  processes: number;
+}
+
+export interface LimitRule {
+  /** Percent of the whole Mac; null = falls back / no limit. */
+  cpu_pct: number | null;
+  mem_pct: number | null;
+  gpu_pct: number | null;
+}
+
+export interface LimitsConfig {
+  enabled: boolean;
+  default: LimitRule;
+  groups: Record<string, LimitRule>;
+  exceptions: string[];
+}
+
+export interface GroupLimitStatus {
+  excepted: boolean;
+  protected: boolean;
+  cpu_limit_cores: number | null;
+  mem_limit_bytes: number | null;
+  gpu_limit_pct: number | null;
+  duty: number;
+  throttled: boolean;
+  /** Load the limiter may not hold back already exceeds the limit. */
+  unreachable: boolean;
+  /** The group pauses its own processes; left alone for 10 minutes. */
+  self_pausing: boolean;
+  mem_over: boolean;
+  gpu_over: boolean;
+  gpu_pct: number | null;
+}
+
+export interface CpuLimits {
+  max_cores: number;
+  shared_cores: number;
+  total_cores: number;
+  source: "owner-guard" | "default";
 }
 
 export interface ProcessTreeRow {
@@ -197,6 +252,9 @@ export interface MonitorSnapshot {
     processes: Process[];
     stats: SystemStats;
     gpus: GpuDevice[];
+    groups: ProcessGroup[];
+    cpu_limits: CpuLimits;
+    limit_status: Record<string, GroupLimitStatus>;
   };
   history: ResourceSample[];
   paused: boolean;
@@ -210,7 +268,13 @@ export interface OverviewSnapshot {
   history: ResourceSample[];
   processes: Pick<
     Process,
-    "pid" | "start_time" | "name" | "cpu_usage" | "memory_usage"
+    | "pid"
+    | "start_time"
+    | "name"
+    | "user"
+    | "command"
+    | "cpu_usage"
+    | "memory_usage"
   >[];
   paused: boolean;
   interval: number;

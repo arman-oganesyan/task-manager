@@ -136,6 +136,7 @@ impl SystemMonitor {
             let (received, sent) =
                 interface_rates(self.last_interfaces.get(name).copied(), totals, elapsed);
             interfaces.push(InterfaceDetails {
+                counted: counts_toward_total(name),
                 name: name.clone(),
                 received,
                 sent,
@@ -145,8 +146,9 @@ impl SystemMonitor {
             next.insert(name.clone(), totals);
         }
         interfaces.sort_by(|a, b| a.name.cmp(&b.name));
-        let rx_rate = rate_total(interfaces.iter().map(|i| i.received));
-        let tx_rate = rate_total(interfaces.iter().map(|i| i.sent));
+        let counted = || interfaces.iter().filter(|i| i.counted);
+        let rx_rate = rate_total(counted().map(|i| i.received));
+        let tx_rate = rate_total(counted().map(|i| i.sent));
 
         self.last_network_update = Instant::now();
         self.last_interfaces = next;
@@ -163,6 +165,18 @@ impl SystemMonitor {
             )
         })
     }
+}
+
+/// Loopback and virtual tunnels repeat traffic a physical interface already
+/// carried: a VPN app acting as a local proxy hands every downloaded byte to the
+/// client over lo0 (counted again as received *and* sent), and a tun-mode VPN
+/// shows the decrypted copy on utun. Summing them doubled the card's figure.
+fn counts_toward_total(name: &str) -> bool {
+    const VIRTUAL: [&str; 5] = ["lo", "utun", "ipsec", "gif", "stf"];
+    !VIRTUAL.iter().any(|prefix| {
+        name.strip_prefix(prefix)
+            .is_some_and(|rest| rest.chars().all(|c| c.is_ascii_digit()))
+    })
 }
 
 fn rate_total(mut rates: impl Iterator<Item = Option<u64>>) -> Option<u64> {
@@ -225,6 +239,16 @@ mod tests {
     }
 
     #[test]
+    fn loopback_and_tunnels_are_not_counted_twice() {
+        for name in ["lo0", "utun8", "ipsec0", "gif0", "stf0"] {
+            assert!(!counts_toward_total(name), "{name}");
+        }
+        for name in ["en0", "en5", "bridge100", "awdl0", "ppp0", "eth0", "wlan0", "local"] {
+            assert!(counts_toward_total(name), "{name}");
+        }
+    }
+
+    #[test]
     fn aggregate_rates_require_complete_current_interface_samples() {
         assert_eq!(
             rate_total([Some(20), Some(0), Some(10)].into_iter()),
@@ -259,3 +283,4 @@ mod tests {
         assert!(stats.memory_total > 0);
     }
 }
+

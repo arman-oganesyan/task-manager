@@ -112,7 +112,7 @@ pub fn configure(app: &AppHandle, enabled: bool) -> Result<(), String> {
             if let Some(parent) = path.parent() {
                 fs::create_dir_all(parent).map_err(|e| e.to_string())?;
             }
-            fs::write(&path, &id).map_err(|e| format!("Could not save usage preference: {e}"))?;
+            fs::write(&path, &id).map_err(|e| format!("Не удалось сохранить настройку статистики: {e}"))?;
             state.identity = Some(id);
         }
     } else {
@@ -121,7 +121,7 @@ pub fn configure(app: &AppHandle, enabled: bool) -> Result<(), String> {
         match fs::remove_file(&path) {
             Ok(()) => {}
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
-            Err(e) => return Err(format!("Could not reset usage identifier: {e}")),
+            Err(e) => return Err(format!("Не удалось сбросить идентификатор статистики: {e}")),
         }
     }
     state.enabled = enabled && configured;

@@ -5,7 +5,6 @@ use std::{
     time::{Duration, Instant},
 };
 use tauri::{
-    menu::{Menu, MenuItem},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
 };
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, Rect, WindowEvent};
@@ -17,17 +16,19 @@ pub struct CompanionState {
     pub hidden_at: Option<Instant>,
 }
 
-// A monochrome pixel ghost, matching the public app's silhouette. macOS treats
-// it as a template so the OS controls menu-bar contrast in either appearance.
-fn ghost() -> tauri::image::Image<'static> {
+// The app icon in monochrome pixels: four load bars under a dashed limit line.
+// macOS treats it as a template so the OS controls menu-bar contrast.
+fn tray_icon() -> tauri::image::Image<'static> {
     let mut rgba = vec![0; 32 * 32 * 4];
+    const BARS: [(i32, i32); 4] = [(4, 20), (11, 15), (18, 11), (25, 6)];
     for y in 0..32i32 {
         for x in 0..32i32 {
-            let head = (x - 16).pow(2) + (y - 13).pow(2) <= 100 && y <= 14;
-            let body = (6..26).contains(&x) && (13..26).contains(&y);
-            let hem = (6..26).contains(&x) && (26..29).contains(&y) && ((x - 6) / 4) % 2 == 0;
-            let eye = ((10..13).contains(&x) || (19..22).contains(&x)) && (12..17).contains(&y);
-            if (head || body || hem) && !eye {
+            let bar = BARS
+                .iter()
+                .any(|&(left, top)| (left..left + 4).contains(&x) && (top..28).contains(&y));
+            let limit = (2..30).contains(&x) && (8..10).contains(&y) && ((x - 2) / 3) % 2 == 0;
+            // The tallest bar pokes through the line: the group over its limit.
+            if limit || bar {
                 let i = ((y * 32 + x) * 4) as usize;
                 // White on Windows/Linux; macOS uses alpha as a black template.
                 #[cfg(not(target_os = "macos"))]
@@ -60,34 +61,18 @@ fn ghost() -> tauri::image::Image<'static> {
 fn configure(app: &AppHandle, enabled: bool, keep_running: bool) -> Result<(), String> {
     // Called only on the main thread: native menus and tray destruction require it.
     if enabled && app.tray_by_id(TRAY_ID).is_none() {
-        let overview = MenuItem::with_id(app, "overview", "Show overview", true, None::<&str>)
-            .map_err(|e| e.to_string())?;
-        let open = MenuItem::with_id(app, "open-main", "Open NeoHtop", true, None::<&str>)
-            .map_err(|e| e.to_string())?;
-        let quit = MenuItem::with_id(app, "quit", "Quit NeoHtop", true, None::<&str>)
-            .map_err(|e| e.to_string())?;
-        let menu = Menu::with_items(app, &[&overview, &open, &quit]).map_err(|e| e.to_string())?;
+        // No menu on the icon: tray-icon 0.19 keeps it attached to the status
+        // item, and newer macOS opens it on a left click before our handler
+        // runs, hiding the overview behind «Показать обзор». The overview has
+        // the same open and quit buttons, so any click shows it.
         TrayIconBuilder::with_id(TRAY_ID)
-            .icon(ghost())
+            .icon(tray_icon())
             .icon_as_template(true)
-            .tooltip("NeoHtop — system overview")
-            .menu(&menu)
-            .menu_on_left_click(false)
-            .on_menu_event(|app, event| {
-                let _ = match event.id.as_ref() {
-                    "overview" => show(app, None),
-                    "open-main" => open_main(app),
-                    "quit" => {
-                        app.exit(0);
-                        Ok(())
-                    }
-                    _ => Ok(()),
-                };
-            })
+            .tooltip("Task Manager: обзор системы")
             .on_tray_icon_event(|tray, event| {
                 if let TrayIconEvent::Click {
                     rect,
-                    button: MouseButton::Left,
+                    button: MouseButton::Left | MouseButton::Right,
                     button_state: MouseButtonState::Up,
                     ..
                 } = event
@@ -166,7 +151,7 @@ fn placement(
 fn show(app: &AppHandle, rect: Option<Rect>) -> Result<(), String> {
     let window = app
         .get_webview_window("overview")
-        .ok_or("Overview window unavailable")?;
+        .ok_or("Окно обзора недоступно")?;
     let rect = rect.or_else(|| {
         app.tray_by_id(TRAY_ID)
             .and_then(|tray| tray.rect().ok().flatten())
@@ -185,7 +170,7 @@ fn show(app: &AppHandle, rect: Option<Rect>) -> Result<(), String> {
                 .and_then(|w| w.current_monitor().ok().flatten())
         })
         .or_else(|| window.primary_monitor().ok().flatten())
-        .ok_or("No display available")?;
+        .ok_or("Нет доступного экрана")?;
     let scale = monitor.scale_factor();
     let size = tauri::LogicalSize::new(400.0, 600.0).to_physical::<u32>(scale);
     window
@@ -207,11 +192,24 @@ fn show(app: &AppHandle, rect: Option<Rect>) -> Result<(), String> {
     app.emit_to("overview", "companion-visibility", true)
         .map_err(|e| e.to_string())
 }
+/// A closed main window leaves only the menu-bar icon: no Dock tile or
+/// Cmd-Tab entry until the window is opened again.
+fn set_dock_visible(app: &AppHandle, visible: bool) {
+    #[cfg(target_os = "macos")]
+    let _ = app.set_activation_policy(if visible {
+        tauri::ActivationPolicy::Regular
+    } else {
+        tauri::ActivationPolicy::Accessory
+    });
+    #[cfg(not(target_os = "macos"))]
+    let _ = (app, visible);
+}
 pub fn open_main(app: &AppHandle) -> Result<(), String> {
     hide(app);
+    set_dock_visible(app, true);
     let window = app
         .get_webview_window("main")
-        .ok_or("Main window unavailable")?;
+        .ok_or("Главное окно недоступно")?;
     window.unminimize().map_err(|e| e.to_string())?;
     window.show().map_err(|e| e.to_string())?;
     window.set_focus().map_err(|e| e.to_string())
@@ -237,6 +235,7 @@ pub fn window_event(window: &tauri::Window, event: &WindowEvent) {
             api.prevent_close();
             if keep {
                 let _ = window.hide();
+                set_dock_visible(app, false);
             } else {
                 app.exit(0);
             }
@@ -261,7 +260,7 @@ pub async fn configure_companion(
     receiver
         .recv()
         .await
-        .ok_or("Companion configuration was interrupted")?
+        .ok_or("Настройка помощника была прервана")?
 }
 #[tauri::command]
 pub async fn show_companion(app: AppHandle) -> Result<(), String> {
@@ -289,13 +288,13 @@ pub async fn open_main_window(
             .map_err(|e| e.to_string())?
             .frame
             .clone()
-            .ok_or("No process readings yet")?;
+            .ok_or("Данных о процессах пока нет")?;
         if !frame
             .processes
             .iter()
             .any(|p| p.pid == target.pid && p.start_time == target.start_time)
         {
-            return Err("This process is no longer available".into());
+            return Err("Этот процесс больше недоступен".into());
         }
         open_main(&app)?;
         app.emit_to("main", "open-process", target)
@@ -303,6 +302,23 @@ pub async fn open_main_window(
     } else {
         open_main(&app)
     }
+}
+/// Opens a resource's details panel in the main window (overview tiles).
+#[tauri::command]
+pub async fn open_resource_details(app: AppHandle, kind: String) -> Result<(), String> {
+    if !["cpu", "memory", "gpu", "network", "storage", "system"].contains(&kind.as_str()) {
+        return Err(format!("Неизвестный раздел: {kind}"));
+    }
+    open_main(&app)?;
+    app.emit_to("main", "app-command", format!("open-details:{kind}"))
+        .map_err(|e| e.to_string())
+}
+/// Opens the disk cleanup dialog in the main window (from the overview's disk tile).
+#[tauri::command]
+pub async fn open_disk_cleanup(app: AppHandle) -> Result<(), String> {
+    open_main(&app)?;
+    app.emit_to("main", "app-command", "open-disk-cleanup")
+        .map_err(|e| e.to_string())
 }
 #[tauri::command]
 pub async fn quit_app(app: AppHandle) {

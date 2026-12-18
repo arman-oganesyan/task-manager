@@ -19,6 +19,7 @@
     label,
     isFrozen = false,
     unavailable = false,
+    marks = [],
   }: {
     history: ResourceSample[];
     gpuId?: string;
@@ -28,6 +29,8 @@
     label: string;
     isFrozen?: boolean;
     unavailable?: boolean;
+    /** Horizontal reference lines, in the chart's own units (percent for CPU). */
+    marks?: { value: number; label: string; cls: string }[];
   } = $props();
   const history = $derived(
     rawHistory.map((p) => ({ ...p, gpu: p.gpus?.[gpuId] ?? null })),
@@ -39,16 +42,20 @@
       ? [
           {
             key: "received" as Key,
-            label: "Received",
+            label: "Получено",
             color: "var(--chart-1)",
           },
-          { key: "sent" as Key, label: "Sent", color: "var(--chart-4)" },
+          { key: "sent" as Key, label: "Отправлено", color: "var(--chart-4)" },
         ]
       : [
           {
             key: metric as Key,
             label:
-              metric === "cpu" ? "CPU" : metric === "gpu" ? "GPU" : "RAM used",
+              metric === "cpu"
+                ? "Процессор"
+                : metric === "gpu"
+                  ? "Видеокарта"
+                  : "Память",
             color:
               metric === "cpu"
                 ? "var(--chart-1)"
@@ -79,37 +86,37 @@
     history.filter((p) => series.some((s) => p[s.key] != null)).length,
   );
   const time = (stamp: number) =>
-    new Date(stamp).toLocaleTimeString(undefined, {
+    new Date(stamp).toLocaleTimeString("ru-RU", {
       hour: "2-digit",
       minute: "2-digit",
       second: "2-digit",
     });
   const value = (n: number | null) =>
     n === null
-      ? "Unavailable"
+      ? "нет данных"
       : metric === "network"
         ? `${formatBytes(n)}/s`
         : `${n.toFixed(1)}%`;
   const describe = (p: ResourceSample | undefined) =>
     p
       ? `${time(p.timestamp)} · ${series.map((s) => `${s.label} ${value(p[s.key] ?? null)}`).join(" · ")}`
-      : "Collecting history";
+      : "Собираю историю";
   const caption = $derived(
     selectedStamp !== null
       ? metric === "network" && selected
         ? `↓ ${value(selected.received)} · ↑ ${value(selected.sent)}`
         : describe(selected)
       : isFrozen
-        ? "Paused"
+        ? "Пауза"
         : unavailable
-          ? "Updates unavailable"
+          ? "Нет новых данных"
           : unsupported
-            ? "Driver counter unavailable"
+            ? "Драйвер не отдаёт счётчик"
             : validCount < 2
-              ? "Collecting history…"
+              ? "Собираю историю…"
               : metric === "network"
-                ? `2m · 0–${formatBytes(ceiling)}/s`
-                : "2m · 0–100%",
+                ? `2 мин · 0-${formatBytes(ceiling)}/с`
+                : "2 мин · 0-100%",
   );
   function point(event: PointerEvent) {
     if (!history.length) return;
@@ -158,12 +165,13 @@
 </script>
 
 <div class="mt-auto min-w-0 space-y-1">
+  <div class="relative">
   <Chart.Container
     {config}
     class={`${expanded ? "h-28" : "h-12"} w-full rounded-sm aspect-auto focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring`}
     role="slider"
     tabindex={history.length ? 0 : -1}
-    aria-label={`${label} history, last two minutes. Use Left and Right arrows to inspect samples.`}
+    aria-label={`${label}: история за 2 минуты. Стрелки влево и вправо листают замеры.`}
     aria-valuemin={0}
     aria-valuemax={Math.max(0, history.length - 1)}
     aria-valuenow={selectedIndex}
@@ -246,9 +254,15 @@
         <div class="w-full border-b border-border/60"></div>
       </div>{/if}
   </Chart.Container>
+  {#each marks as m}<div
+      class={`pointer-events-none absolute inset-x-0 border-t border-dashed ${m.cls}`}
+      style={`top:${(1 - Math.min(m.value, ceiling) / (ceiling || 1)) * 100}%`}
+      title={m.label}
+    ></div>{/each}
+  </div>
   <div
     class="min-h-3 truncate text-[10px] leading-3 text-muted-foreground tabular-nums"
-    title={`${label}: ${caption}. History stays in memory. Pauses and missed reads stay disconnected.`}
+    title={`${label}: ${caption}. История хранится только в памяти; паузы и пропуски остаются разрывами.`}
   >
     {caption}
   </div>

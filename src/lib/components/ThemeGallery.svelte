@@ -22,7 +22,7 @@
   });
   $: groups = [
     ...THEME_GROUPS,
-    ...(glassySupported ? [{ label: "Glassy", themes: ["glassy"] }] : []),
+    ...(glassySupported ? [{ label: "Стеклянные", themes: ["glassy"] }] : []),
   ];
   $: filtered = groups
     .map((group) => ({
@@ -43,8 +43,8 @@
   <Search
     class="pointer-events-none absolute left-3 top-2.5 size-4 text-muted-foreground"
   /><Input
-    aria-label="Find a theme"
-    placeholder="Find a theme…"
+    aria-label="Найти тему"
+    placeholder="Найти тему…"
     bind:value={query}
     class="pl-9"
   />
@@ -74,6 +74,6 @@
           >{/each}
       </div>
     </div>{:else}<p class="p-3 text-center text-sm text-muted-foreground">
-      No matching themes.
+      Подходящих тем нет.
     </p>{/each}
 </div>

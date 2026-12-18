@@ -11,6 +11,7 @@
   import { formatBytes, formatUptime } from "$lib/utils";
   import type { SystemStats, ResourceSample } from "$lib/types";
   import ResourceTrend from "./ResourceTrend.svelte";
+  import Temperatures from "./Temperatures.svelte";
   let {
     kind,
     stats,
@@ -93,10 +94,10 @@
   );
   const percent = (value: number | null) =>
     value === null || !Number.isFinite(value)
-      ? "Unavailable"
+      ? "Недоступно"
       : `${value.toFixed(1)}%`;
   const rate = (value: number | null) =>
-    value === null ? "Unavailable" : `${formatBytes(value)}/s`;
+    value === null ? "Недоступно" : `${formatBytes(value)}/с`;
 </script>
 
 {#snippet facts(items: [string, string][])}
@@ -121,27 +122,27 @@
 
 {#if kind === "cpu"}
   <div>
-    <h3 class="text-lg font-semibold">{identity.cpu_model ?? "Processor"}</h3>
+    <h3 class="text-lg font-semibold">{identity.cpu_model ?? "Процессор"}</h3>
     <p class="mt-1 text-sm text-muted-foreground">
-      {stats.cpu_usage.length} logical processors · {identity.architecture}
+      Логических процессоров: {stats.cpu_usage.length} · {identity.architecture}
     </p>
   </div>
   {@render facts([
-    ["Average utilization", percent(cpu)],
+    ["Средняя загрузка", percent(cpu)],
     [
-      "Physical cores",
+      "Физические ядра",
       identity.physical_cores === null
-        ? "Unavailable"
+        ? "Недоступно"
         : String(identity.physical_cores),
     ],
-    ["Logical processors", String(stats.cpu_usage.length)],
+    ["Логические процессоры", String(stats.cpu_usage.length)],
   ])}
-  <section class="space-y-2" aria-label="CPU history">
-    <h3 class="text-sm font-medium">Utilization over time</h3>
+  <section class="space-y-2" aria-label="История загрузки CPU">
+    <h3 class="text-sm font-medium">Загрузка во времени</h3>
     <ResourceTrend
       {history}
       metric="cpu"
-      label="CPU utilization"
+      label="Загрузка CPU"
       expanded
       {isFrozen}
       {unavailable}
@@ -149,13 +150,14 @@
   </section>
   <Card.Root size="sm"
     ><Card.Header
-      ><Card.Title class="text-sm">Per-core activity</Card.Title
-      ><Card.Description>Each core is scaled from 0 to 100%.</Card.Description
+      ><Card.Title class="text-sm">Нагрузка по ядрам</Card.Title
+      ><Card.Description
+        >Нагрузка каждого ядра показана от 0 до 100%.</Card.Description
       ></Card.Header
     ><Card.Content class="grid grid-cols-2 gap-x-5 gap-y-4">
       {#each stats.cpu_usage as value, index}<div class="min-w-0 space-y-1.5">
           <div class="flex justify-between gap-2 text-xs">
-            <span class="text-muted-foreground">Core {index}</span><span
+            <span class="text-muted-foreground">Ядро {index}</span><span
               class="tabular-nums">{percent(value)}</span
             >
           </div>
@@ -163,17 +165,18 @@
             value={Number.isFinite(value)
               ? Math.max(0, Math.min(100, value))
               : null}
-            aria-label={`Core ${index} utilization`}
+            aria-label={`Загрузка ядра ${index}`}
             aria-valuetext={percent(value)}
             style="--primary:var(--chart-1)"
           />
         </div>{:else}<p class="col-span-2 text-sm text-muted-foreground">
-          Core readings are unavailable.
+          Показания ядер недоступны.
         </p>{/each}
     </Card.Content></Card.Root
   >
+  <Temperatures kinds={["cpu", "memory"]} {isFrozen} />
   {@render note(
-    "The overview averages utilization across logical processors. An individual process can exceed 100% CPU when it uses several cores.",
+    "В обзоре показана средняя загрузка по логическим процессорам. Отдельный процесс может превышать 100% CPU, если использует несколько ядер.",
   )}
 {:else if kind === "memory"}
   <div>
@@ -181,53 +184,54 @@
       {formatBytes(stats.memory_used)}
     </p>
     <p class="mt-1 text-sm text-muted-foreground">
-      RAM in use · {percent(memory)} of {formatBytes(stats.memory_total)}
+      ОЗУ занята · {percent(memory)} из {formatBytes(stats.memory_total)}
     </p>
   </div>
   <ResourceTrend
     {history}
     metric="memory"
-    label="Memory utilization"
+    label="Загрузка памяти"
     expanded
     {isFrozen}
     {unavailable}
   />
   {@render facts([
-    ["Physical memory", formatBytes(stats.memory_total)],
-    ["In use", formatBytes(stats.memory_used)],
-    ["Not in use", formatBytes(stats.memory_free)],
-    ["Unallocated", formatBytes(details.memory_unallocated)],
+    ["Физическая память", formatBytes(stats.memory_total)],
+    ["Занято", formatBytes(stats.memory_used)],
+    ["Свободно", formatBytes(stats.memory_free)],
+    ["Не выделено", formatBytes(details.memory_unallocated)],
   ])}
   <Card.Root size="sm"
     ><Card.Header
-      ><Card.Title class="text-sm">Swap</Card.Title><Card.Description
-        >Memory the operating system stores on disk.</Card.Description
+      ><Card.Title class="text-sm">Подкачка</Card.Title><Card.Description
+        >Память, которую операционная система хранит на диске.</Card.Description
       ></Card.Header
     ><Card.Content>
       {#if details.swap_total > 0}<div
           class="flex justify-between gap-3 text-sm"
         >
-          <span class="tabular-nums">{formatBytes(details.swap_used)} used</span
+          <span class="tabular-nums"
+            >занято {formatBytes(details.swap_used)}</span
           ><span class="text-muted-foreground"
-            >of {formatBytes(details.swap_total)}</span
+            >из {formatBytes(details.swap_total)}</span
           >
         </div>
         <Progress
           value={Math.min(100, (details.swap_used / details.swap_total) * 100)}
-          aria-label="Swap used"
+          aria-label="Использование подкачки"
           style="--primary:var(--chart-3)"
         />{:else}<p class="text-sm text-muted-foreground">
-          No swap space is currently allocated.
+          Файл подкачки сейчас не выделен.
         </p>{/if}
     </Card.Content></Card.Root
   >
   {@render note(
-    "Not in use is total RAM minus reported use, matching the overview. Unallocated is the operating system’s free-page count. These figures can overlap. Swap usage alone does not measure memory pressure.",
+    "Свободно: общий объём ОЗУ за вычетом занятой, как в обзоре. Не выделено: число свободных страниц по данным операционной системы. Эти значения могут пересекаться. Одно использование подкачки не показывает нехватку памяти.",
   )}
 {:else if kind === "storage"}
   {#if volume}
     <div class="space-y-2">
-      <label for="resource-volume" class="text-sm font-medium">Volume</label
+      <label for="resource-volume" class="text-sm font-medium">Том</label
       ><NativeSelect.Root
         id="resource-volume"
         value={volume.mount}
@@ -235,13 +239,13 @@
         class="w-full min-w-0"
         title={volume.mount}
         >{#each details.volumes as item}<option value={item.mount}
-            >{item.mount} · {item.name || "Volume"}</option
+            >{item.mount} · {item.name || "Том"}</option
           >{/each}</NativeSelect.Root
       >
     </div>
     <div>
       <h3 class="break-words text-lg font-semibold">
-        {volume.name || "Volume"}
+        {volume.name || "Том"}
       </h3>
       <p class="mt-1 break-all text-xs text-muted-foreground" data-selectable>
         {volume.mount}
@@ -251,92 +255,92 @@
       ><Card.Content
         ><div>
           <p class="text-3xl font-semibold tracking-tight tabular-nums">
-            {volume.total > 0 ? formatBytes(volume.available) : "Unavailable"}
+            {volume.total > 0 ? formatBytes(volume.available) : "Недоступно"}
           </p>
           <p class="mt-1 text-sm text-muted-foreground">
-            Available on this volume
+            Доступно на этом томе
           </p>
         </div>
         <Progress
           value={volumeUsage}
-          aria-label="Selected volume capacity used"
+          aria-label="Занятая ёмкость выбранного тома"
           aria-valuetext={percent(volumeUsage)}
           style="--primary:var(--chart-4)"
         />
         <div class="flex justify-between text-xs text-muted-foreground">
-          <span>{percent(volumeUsage)} used</span><span
+          <span>занято {percent(volumeUsage)}</span><span
             >{volumeUsage === null
               ? ""
-              : `${(100 - volumeUsage).toFixed(1)}% available`}</span
+              : `доступно ${(100 - volumeUsage).toFixed(1)}%`}</span
           >
         </div></Card.Content
       ></Card.Root
     >
     {@render facts([
+      ["Ёмкость", volume.total > 0 ? formatBytes(volume.total) : "Недоступно"],
       [
-        "Capacity",
-        volume.total > 0 ? formatBytes(volume.total) : "Unavailable",
-      ],
-      [
-        "Used",
+        "Занято",
         volume.total > 0
           ? formatBytes(Math.max(0, volume.total - volume.available))
-          : "Unavailable",
+          : "Недоступно",
       ],
-      ["File system", volume.file_system || "Unavailable"],
-      ["Access", volume.read_only ? "Read only" : "Read and write"],
+      ["Файловая система", volume.file_system || "Недоступно"],
+      ["Доступ", volume.read_only ? "Только чтение" : "Чтение и запись"],
     ])}
     {@render note(
-      "These are filesystem capacity readings, not a scan of files or folders. Volumes can share a physical storage pool, especially with APFS, so adding their capacities can count the same space more than once.",
+      "Это показания ёмкости файловой системы, а не сканирование файлов и папок. Тома могут делить общий физический пул хранения, особенно в APFS, поэтому сумма их ёмкостей может учитывать одно и то же место несколько раз.",
     )}
   {:else}<div class="space-y-3 py-6">
       <HardDrive class="size-8 text-muted-foreground" />
-      <h3 class="font-semibold">No volumes reported</h3>
+      <h3 class="font-semibold">Тома не найдены</h3>
       <p class="text-sm text-muted-foreground">
-        Mounted-volume information is unavailable in the current system reading.
+        Сведения о подключённых томах недоступны в текущих показаниях системы.
       </p>
     </div>{/if}
 {:else if kind === "system"}
   <div>
     <h3 class="break-words text-lg font-semibold">
-      {identity.os_version ?? "Operating system unavailable"}
+      {identity.os_version ?? "Операционная система недоступна"}
     </h3>
     <p class="mt-1 text-sm text-muted-foreground">{identity.architecture}</p>
   </div>
   {@render facts([
-    ["Uptime", formatUptime(stats.uptime)],
-    ["Kernel", identity.kernel_version ?? "Unavailable"],
-    ["Architecture", identity.architecture],
-    ["Processor", identity.cpu_model ?? "Unavailable"],
-    ["Logical processors", String(stats.cpu_usage.length)],
+    ["Время работы", formatUptime(stats.uptime)],
+    ["Ядро", identity.kernel_version ?? "Недоступно"],
+    ["Архитектура", identity.architecture],
+    ["Процессор", identity.cpu_model ?? "Недоступно"],
+    ["Логические процессоры", String(stats.cpu_usage.length)],
   ])}
   <Card.Root size="sm"
     ><Card.Header
-      ><Card.Title class="text-sm">Load average</Card.Title><Card.Description
-        >Queued and running work over time.</Card.Description
+      ><Card.Title class="text-sm">Средняя нагрузка</Card.Title
+      ><Card.Description
+        >Выполняемые и ожидающие задачи за период.</Card.Description
       ></Card.Header
     ><Card.Content>
       {#if identity.platform !== "windows"}<dl class="grid grid-cols-3 gap-3">
           {#each stats.load_avg as value, index}<div>
               <dt class="text-xs text-muted-foreground">
-                {[1, 5, 15][index]} minute{index ? "s" : ""}
+                {[1, 5, 15][index]}
+                {index ? "минут" : "минута"}
               </dt>
               <dd class="mt-1 text-xl font-semibold tabular-nums">
-                {Number.isFinite(value) ? value.toFixed(2) : "Unavailable"}
+                {Number.isFinite(value) ? value.toFixed(2) : "Недоступно"}
               </dd>
             </div>{/each}
         </dl>{:else}<p class="text-sm text-muted-foreground">
-          Load averages are not provided on Windows.
+          В Windows средняя нагрузка не предоставляется.
         </p>{/if}
     </Card.Content></Card.Root
   >
+  <Temperatures {isFrozen} />
   {@render note(
-    "Load is not a CPU percentage. Compare its trend on this machine alongside CPU utilization. Uptime is the time since the operating system started, not how long NeoHtop has been open.",
+    "Нагрузка не равна проценту CPU. Сравнивайте её динамику на этом компьютере вместе с загрузкой CPU. Время работы отсчитывается с запуска операционной системы, а не с открытия Task Manager.",
   )}
 {:else if kind === "network"}
   <Card.Root size="sm"
     ><Card.Content class="grid grid-cols-2 gap-4"
-      >{#each [{ label: "Received", value: stats.network_rx_bytes, icon: ArrowDown, color: "var(--chart-1)" }, { label: "Sent", value: stats.network_tx_bytes, icon: ArrowUp, color: "var(--chart-4)" }] as metric}<div
+      >{#each [{ label: "Получено", value: stats.network_rx_bytes, icon: ArrowDown, color: "var(--chart-1)" }, { label: "Отправлено", value: stats.network_tx_bytes, icon: ArrowUp, color: "var(--chart-4)" }] as metric}<div
           class="min-w-0"
         >
           <p class="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -354,22 +358,22 @@
   <ResourceTrend
     {history}
     metric="network"
-    label="Network receive and send"
+    label="Приём и отправка по сети"
     expanded
     {isFrozen}
     {unavailable}
   />
-  <section class="space-y-3" aria-label="Network interfaces">
+  <section class="space-y-3" aria-label="Сетевые интерфейсы">
     <div class="flex items-center justify-between gap-2">
-      <h3 class="text-sm font-medium">Interfaces</h3>
+      <h3 class="text-sm font-medium">Интерфейсы</h3>
       <span class="text-xs text-muted-foreground"
-        >{interfaces.length} of {details.interfaces.length}</span
+        >{interfaces.length} из {details.interfaces.length}</span
       >
     </div>
     <Input
       type="search"
-      placeholder="Search all interfaces…"
-      aria-label="Find a network interface"
+      placeholder="Поиск по всем интерфейсам…"
+      aria-label="Найти сетевой интерфейс"
       bind:value={interfaceSearch}
     />
     <div class="flex items-center gap-2">
@@ -380,24 +384,27 @@
       /><Label
         for="include-unused-interfaces"
         class="text-xs font-normal text-muted-foreground"
-        >Include unused interfaces</Label
+        >Показывать неиспользуемые интерфейсы</Label
       >
     </div>
     {#each interfaces as item (item.name)}<Card.Root size="sm" class="gap-3"
         ><Card.Header
           ><Card.Title class="break-all font-mono text-sm"
             >{item.name}</Card.Title
-          ></Card.Header
+          >{#if !item.counted}<Card.Description class="text-xs"
+              >Не входит в общий итог: петля или туннель VPN повторяют трафик
+              основного подключения</Card.Description
+            >{/if}</Card.Header
         ><Card.Content
           ><div class="grid grid-cols-2 gap-4">
             <div>
-              <p class="text-xs text-muted-foreground">↓ Received /s</p>
+              <p class="text-xs text-muted-foreground">↓ Получено /с</p>
               <p class="mt-1 text-sm font-medium tabular-nums">
                 {rate(item.received)}
               </p>
             </div>
             <div>
-              <p class="text-xs text-muted-foreground">↑ Sent /s</p>
+              <p class="text-xs text-muted-foreground">↑ Отправлено /с</p>
               <p class="mt-1 text-sm font-medium tabular-nums">
                 {rate(item.sent)}
               </p>
@@ -407,13 +414,13 @@
             class="grid grid-cols-2 gap-4 border-t border-border pt-2 text-xs"
           >
             <div>
-              <dt class="text-muted-foreground">Received total</dt>
+              <dt class="text-muted-foreground">Всего получено</dt>
               <dd class="mt-1 tabular-nums">
                 {formatBytes(item.received_total)}
               </dd>
             </div>
             <div>
-              <dt class="text-muted-foreground">Sent total</dt>
+              <dt class="text-muted-foreground">Всего отправлено</dt>
               <dd class="mt-1 tabular-nums">{formatBytes(item.sent_total)}</dd>
             </div>
           </dl></Card.Content
@@ -424,26 +431,27 @@
         <Network class="mb-2 size-5" />
         <p>
           {interfaceSearch.trim()
-            ? "No interfaces match this search."
+            ? "Нет интерфейсов, подходящих под поиск."
             : details.interfaces.length
-              ? "No interfaces with recorded traffic."
-              : "No network interfaces were reported."}
+              ? "Нет интерфейсов с зафиксированным трафиком."
+              : "Сетевые интерфейсы не обнаружены."}
         </p>
         {#if interfaceSearch}<Button
             variant="link"
             size="sm"
             class="mt-2 px-0"
-            onclick={() => (interfaceSearch = "")}>Clear search</Button
+            onclick={() => (interfaceSearch = "")}>Очистить поиск</Button
           >{/if}
         {#if !interfaceSearch.trim() && details.interfaces.length && !includeUnused}<Button
             variant="link"
             size="sm"
             class="mt-2 px-0"
-            onclick={() => (includeUnused = true)}>Show all interfaces</Button
+            onclick={() => (includeUnused = true)}
+            >Показать все интерфейсы</Button
           >{/if}
       </div>{/each}
   </section>
   {@render note(
-    "Rates use the shared sampling interval. Totals come from the operating system and can reset when an interface restarts. Virtual interfaces and loopback can count the same traffic more than once; this is not an internet speed test.",
+    "Скорость считается по общему интервалу опроса. Итоги берутся из операционной системы и могут сбрасываться при перезапуске интерфейса. В общий итог входят только реальные подключения: loopback (lo0) и туннели VPN (utun, ipsec) не считаются, потому что повторяют уже учтённый трафик. Это не тест скорости интернета.",
   )}
 {/if}

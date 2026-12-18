@@ -12,6 +12,7 @@
     retryMonitoringPreferences,
   } from "$lib/stores/monitoring-preferences";
   import MenuBarOverview from "$lib/components/MenuBarOverview.svelte";
+  import { diskCleanupOpen } from "$lib/stores/disk-cleanup";
   import { listen, type UnlistenFn } from "@tauri-apps/api/event";
   import { onMount, onDestroy } from "svelte";
   import {
@@ -29,7 +30,13 @@
     ProcessDetailsModal,
     KillProcessModal,
   } from "$lib/components/index";
-  import { themeStore, settingsStore, processStore } from "$lib/stores/index";
+  import {
+    themeStore,
+    settingsStore,
+    processStore,
+    layoutStore,
+  } from "$lib/stores/index";
+  import { resourceDetailsRequest } from "$lib/stores/layout";
   import { column_definitions } from "$lib/definitions/columns";
   import type { Process } from "$lib/types";
   import {
@@ -231,6 +238,12 @@
       const stopCommand = await listen<string>("app-command", ({ payload }) => {
         if (payload === "view-list" || payload === "view-tree")
           setProcessView(payload === "view-tree" ? "tree" : "flat");
+        if (payload === "open-disk-cleanup") diskCleanupOpen.set(true);
+        if (payload.startsWith("open-details:")) {
+          // Collapsed resources hold no panels to open.
+          layoutStore.show("resources");
+          resourceDetailsRequest.set(payload.slice("open-details:".length));
+        }
       });
       if (disposed) {
         [
@@ -295,7 +308,7 @@
 {:else if isLoading}
   <div class="loading-container">
     <div class="loading-content">
-      <img src="128x128.png" alt="NeoHtop Logo" class="logo" />
+      <img src="128x128.png" alt="Task Manager Logo" class="logo" />
     </div>
   </div>
 {:else}
@@ -309,6 +322,9 @@
           {gpus}
           capturedAt={$processStore.capturedAt}
           history={resourceHistory}
+          groups={$processStore.processGroups}
+          cpuLimits={$processStore.cpuLimits}
+          limitStatus={$processStore.limitStatus}
           {isFrozen}
           unavailable={!!error}
         />
@@ -325,6 +341,8 @@
         onClearFilters={clearSearchAndFilters}
         bind:filters
         {columns}
+        open={$layoutStore.processes}
+        onToggle={() => layoutStore.toggle("processes")}
       />
 
       {#if error || portError || $settingsStatus.error || $monitoringPreferencesError}
@@ -336,37 +354,31 @@
         </div>
       {/if}
 
-      <ProcessTable
-        onClearFilters={clearSearchAndFilters}
-        processes={paginatedProcesses}
-        {columns}
-        {systemStats}
-        {sortConfig}
-        {pinnedProcesses}
-        viewMode={processView}
-        treeRows={treePage.rows}
-        {searchActive}
-        onToggleExpand={toggleExpansion}
-        onToggleSort={processStore.toggleSort}
-        onTogglePin={processStore.togglePin}
-        onShowDetails={processStore.showProcessDetails}
-        onKillProcess={processStore.confirmKillProcess}
-      />
-      <PaginationControls
-        bind:itemsPerPage
-        bind:currentPage={$processStore.currentPage}
-        {totalPages}
-        totalResults={processView === "tree"
-          ? tree.rootCount
-          : cachedFilteredProcesses.length}
-        resultLabel={processView === "tree"
-          ? tree.rootCount === 1
-            ? "family"
-            : "families"
-          : cachedFilteredProcesses.length === 1
-            ? "process"
-            : "processes"}
-      />
+      {#if $layoutStore.processes}<ProcessTable
+          onClearFilters={clearSearchAndFilters}
+          processes={paginatedProcesses}
+          {columns}
+          {systemStats}
+          {sortConfig}
+          {pinnedProcesses}
+          viewMode={processView}
+          treeRows={treePage.rows}
+          {searchActive}
+          onToggleExpand={toggleExpansion}
+          onToggleSort={processStore.toggleSort}
+          onTogglePin={processStore.togglePin}
+          onShowDetails={processStore.showProcessDetails}
+          onKillProcess={processStore.confirmKillProcess}
+        />
+        <PaginationControls
+          bind:itemsPerPage
+          bind:currentPage={$processStore.currentPage}
+          {totalPages}
+          totalResults={processView === "tree"
+            ? tree.rootCount
+            : cachedFilteredProcesses.length}
+          resultLabel={processView === "tree" ? "семейств" : "процессов"}
+        />{/if}
     </main>
   </div>
 {/if}

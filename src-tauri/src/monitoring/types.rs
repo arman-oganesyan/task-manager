@@ -48,6 +48,8 @@ pub struct ProcessStaticInfo {
     pub command: String,
     /// Username of the process owner
     pub user: String,
+    /// Start time of the process the entry was built for; a pid can be reused.
+    pub start_time: u64,
 }
 
 /// Process information exposed to the frontend via Tauri
@@ -146,6 +148,8 @@ pub struct VolumeDetails {
 #[derive(Clone, Debug, Serialize)]
 pub struct InterfaceDetails {
     pub name: String,
+    /// False for loopback and VPN tunnels, which are left out of the totals.
+    pub counted: bool,
     pub received: Option<u64>,
     pub sent: Option<u64>,
     pub received_total: u64,

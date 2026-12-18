@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Process, Column, ProcessTreeRow } from "$lib/types";
+  import { statusLabel } from "$lib/utils";
   import { ProcessIcon, ActionButtons } from "$lib/components";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
@@ -31,9 +32,11 @@
         class={column.id === "name" ? "" : "max-w-72 truncate"}
         title={column.id === "name"
           ? undefined
-          : column.format
-            ? column.format(process[column.id])
-            : String(process[column.id] ?? "")}
+          : column.id === "status"
+            ? statusLabel(process.status)
+            : column.format
+              ? column.format(process[column.id])
+              : String(process[column.id] ?? "")}
       >
         {#if column.id === "name"}<div
             class="flex min-w-0 items-center gap-2"
@@ -46,9 +49,9 @@
                   size="icon-xs"
                   disabled={expansionLocked}
                   aria-expanded={tree.expanded}
-                  aria-label={`${tree.expanded ? "Collapse" : "Expand"} ${process.name} children`}
+                  aria-label={`${tree.expanded ? "Свернуть" : "Развернуть"} дочерние процессы: ${process.name}`}
                   title={expansionLocked
-                    ? "Clear search and filters to collapse this branch"
+                    ? "Сбросьте поиск и фильтры, чтобы свернуть эту ветку"
                     : undefined}
                   onclick={() => tree && onToggleExpand(tree.key)}
                   >{#if tree.expanded}<ChevronDown />{:else}<ChevronRight
@@ -57,6 +60,7 @@
                 ></span>{/if}{/if}<ProcessIcon
               pid={process.pid}
               startTime={process.start_time}
+              {process}
             /><Button
               variant="link"
               class="h-auto min-w-0 shrink justify-start truncate p-0 text-left text-[13px] font-normal text-foreground"
@@ -66,7 +70,7 @@
             >{#if tree && tree.familyProcessCount > 1}<Badge
                 variant="secondary"
                 class="px-1.5 text-[10px] font-normal"
-                title={`${tree.familyProcessCount} processes in this family`}
+                title={`Процессов в семействе: ${tree.familyProcessCount}`}
                 >{tree.familyProcessCount}</Badge
               >{/if}{#if isPinned}<Pin
                 class="size-3 shrink-0 fill-primary/20 text-primary"
@@ -78,12 +82,12 @@
               ? "rounded bg-destructive/10 px-1.5 py-1 text-destructive"
               : ""}
             title={tree
-              ? `Combined CPU for ${tree.familyProcessCount} processes`
+              ? `Суммарная загрузка CPU по процессам: ${tree.familyProcessCount}`
               : undefined}>{cpu.toFixed(1)}%</span
           >
         {:else if tree && column.id === "memory_usage"}<span
-            title="Sum of resident memory for this process and all descendants; shared pages may overlap."
-            >{(tree.familyMemoryUsage / (1024 * 1024)).toFixed(1)} MB</span
+            title="Сумма физической памяти этого процесса и всех потомков; общие страницы могут учитываться повторно."
+            >{(tree.familyMemoryUsage / (1024 * 1024)).toFixed(1)} МБ</span
           >
         {:else if column.id === "status"}<span
             class="flex items-center gap-1.5 text-xs text-muted-foreground"
@@ -94,7 +98,7 @@
                 : process.status === "Zombie" || process.status === "Stopped"
                   ? "var(--status-stopped)"
                   : "var(--status-idle)"}
-            ></span>{process.status}</span
+            ></span>{statusLabel(process.status)}</span
           >
         {:else if column.format}{column.format(process[column.id])}
         {:else}<span

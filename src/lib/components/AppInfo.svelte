@@ -71,18 +71,18 @@
   <div class="flex items-center gap-3">
     <img src="/32x32.png" alt="" class="size-10" />
     <div>
-      <h2 class="font-semibold">NeoHtop {version ? `v${version}` : ""}</h2>
+      <h2 class="font-semibold">Task Manager {version ? `v${version}` : ""}</h2>
       <p class="mt-1 text-xs text-muted-foreground">
-        {APP_INFO.name} · by {APP_INFO.developer}
+        {APP_INFO.name} · автор: {APP_INFO.developer}
       </p>
     </div>
-    <Badge variant="secondary" class="ml-auto font-normal">Open source</Badge>
+    <Badge variant="secondary" class="ml-auto font-normal">Открытый код</Badge>
   </div>
   <pre
     class="overflow-x-auto rounded-md border border-border bg-background p-3 font-mono text-[8px] leading-tight text-primary">{ASCII_ART}</pre>
   <div class="space-y-2 text-xs">
     <div class="flex justify-between">
-      <span class="text-muted-foreground">Stack</span><span
+      <span class="text-muted-foreground">Стек</span><span
         >{APP_INFO.stack.join(" · ")}</span
       >
     </div>
@@ -93,7 +93,7 @@
       href={APP_INFO.github}
       target="_blank"
       rel="noopener noreferrer"
-      >Source on GitHub<ExternalLink class="size-3" /></Button
+      >Исходный код на GitHub<ExternalLink class="size-3" /></Button
     >
   </div>
   <div
@@ -101,24 +101,24 @@
   >
     <span class="text-xs text-muted-foreground"
       >{checking
-        ? "Checking latest release…"
+        ? "Проверка последней версии…"
         : failed
-          ? "Release check unavailable"
+          ? "Не удалось проверить обновления"
           : hasUpdate
-            ? `Version ${latestVersion} available`
+            ? `Доступна версия ${latestVersion}`
             : latestVersion
-              ? "You have the latest stable release"
-              : "Desktop version information"}</span
+              ? "У вас последняя стабильная версия"
+              : "Сведения о версии приложения"}</span
     >{#if hasUpdate}<Button
         variant="outline"
         size="sm"
         href="https://github.com/abdenasser/neohtop/releases/latest"
         target="_blank"
-        rel="noopener noreferrer">View release<ExternalLink /></Button
+        rel="noopener noreferrer">Открыть релиз<ExternalLink /></Button
       >{:else if failed}<Button
         variant="ghost"
         size="icon-sm"
-        aria-label="Retry release check"
+        aria-label="Повторить проверку обновлений"
         onclick={checkLatestVersion}><RefreshCw /></Button
       >{/if}
   </div>

@@ -9,7 +9,21 @@ export interface ProcessStatus {
 
 export function formatMemorySize(bytes: number): string {
   const gb = bytes / (1024 * 1024 * 1024);
-  return `${gb.toFixed(1)} GB`;
+  return `${gb.toFixed(1)} ГБ`;
+}
+
+const STATUS_LABELS: Record<string, string> = {
+  Running: "Выполняется",
+  Sleeping: "Спит",
+  Idle: "Простаивает",
+  Stopped: "Остановлен",
+  Zombie: "Зомби",
+  Unknown: "Неизвестно",
+};
+
+/** Display-only translation; the raw status string is still used for comparisons. */
+export function statusLabel(status: string): string {
+  return STATUS_LABELS[status] ?? status;
 }
 
 export function formatPercentage(value: number): string {
@@ -20,7 +34,7 @@ export function formatUptime(seconds: number): string {
   const days = Math.floor(seconds / 86400);
   const hours = Math.floor((seconds % 86400) / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
-  return `${days}d ${hours}h ${minutes}m`;
+  return `${days} д ${hours} ч ${minutes} мин`;
 }
 
 export function getUsageClass(percentage: number): string {
@@ -31,7 +45,7 @@ export function getUsageClass(percentage: number): string {
 }
 
 export function formatBytes(bytes: number): string {
-  const units = ["B", "KB", "MB", "GB", "TB"];
+  const units = ["Б", "КБ", "МБ", "ГБ", "ТБ"];
   let value = bytes;
   let unitIndex = 0;
 

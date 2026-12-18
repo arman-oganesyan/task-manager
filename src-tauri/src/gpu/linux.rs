@@ -38,7 +38,7 @@ fn collect_from(root: &Path) -> Vec<GpuDevice> {
             "0x1002" => "AMD",
             "0x8086" => "Intel",
             "0x10de" => "NVIDIA",
-            _ => "Unknown",
+            _ => "Неизвестный",
         };
         let amd = fs::read_link(path.join("driver"))
             .ok()
@@ -99,9 +99,9 @@ fn collect_from(root: &Path) -> Vec<GpuDevice> {
             core_clock_mhz: hwmon_number(&path, "freq1_input").map(|v| v / 1_000_000),
             cores: None,
             source: if amd {
-                "Linux amdgpu sysfs"
+                "Linux amdgpu (sysfs)"
             } else {
-                "Linux DRM inventory; utilization not exposed"
+                "Список устройств Linux DRM; загрузка не предоставляется"
             }
             .into(),
         });

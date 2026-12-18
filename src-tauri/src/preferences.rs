@@ -65,27 +65,27 @@ fn merge(config: &mut Value, patch: &Value) {
     config["appearance"]["columnVisibility"]["name"] = Value::Bool(true);
 }
 fn persist(path: &Path, config: &Value) -> Result<(), String> {
-    let parent = path.parent().ok_or("Settings location unavailable")?;
-    fs::create_dir_all(parent).map_err(|e| format!("Could not create settings folder: {e}"))?;
+    let parent = path.parent().ok_or("Папка настроек недоступна")?;
+    fs::create_dir_all(parent).map_err(|e| format!("Не удалось создать папку настроек: {e}"))?;
     let temporary = path.with_extension("json.tmp");
     fs::write(
         &temporary,
         serde_json::to_vec_pretty(config).map_err(|e| e.to_string())?,
     )
-    .map_err(|e| format!("Could not save settings: {e}"))?;
+    .map_err(|e| format!("Не удалось сохранить настройки: {e}"))?;
     fs::rename(&temporary, path).map_err(|e| {
         let _ = fs::remove_file(&temporary);
-        format!("Could not replace settings: {e}")
+        format!("Не удалось заменить настройки: {e}")
     })
 }
 fn load(path: &Path, legacy: Option<&Value>) -> Result<Option<Value>, String> {
     let existing = match fs::read(path) {
         Ok(bytes) => Some(
             serde_json::from_slice::<Value>(&bytes)
-                .map_err(|e| format!("Could not read settings: {e}"))?,
+                .map_err(|e| format!("Не удалось прочитать настройки: {e}"))?,
         ),
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
-        Err(e) => return Err(format!("Could not read settings: {e}")),
+        Err(e) => return Err(format!("Не удалось прочитать настройки: {e}")),
     };
     let Some(source) = existing.as_ref().or(legacy) else {
         return Ok(None);
@@ -140,7 +140,7 @@ pub async fn update_preferences(app: AppHandle, patch: Value) -> Result<Snapshot
         let service = app.state::<Preferences>();
         let mut state = service.0.lock().map_err(|e| e.to_string())?;
         if !state.ready {
-            return Err("Settings are still starting. Try again shortly.".into());
+            return Err("Настройки ещё загружаются. Повторите чуть позже.".into());
         }
         let mut next = state.config.clone();
         merge(&mut next, &patch);

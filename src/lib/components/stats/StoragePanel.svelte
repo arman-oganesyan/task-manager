@@ -1,10 +1,8 @@
 <script lang="ts">
-  import ResourceDetails from "./ResourceDetails.svelte";
-  import type { SystemStats } from "$lib/types";
-  export let stats: SystemStats;
-  export let capturedAt = 0;
-  export let isFrozen = false;
-  export let unavailable = false;
+  import DiskCleanup from "$lib/components/disk/DiskCleanup.svelte";
+  import { diskCleanupOpen } from "$lib/stores/disk-cleanup";
+  import { Button } from "$lib/components/ui/button/index.js";
+  import { ArrowUpRight } from "@lucide/svelte";
   import * as Card from "$lib/components/ui/card/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { HardDrive } from "@lucide/svelte";
@@ -21,7 +19,12 @@
     : null;
 </script>
 
-<Card.Root size="sm" class="h-60 gap-3">
+<!-- The whole card opens the disk explorer; the arrow is its keyboard target. -->
+<Card.Root
+  size="sm"
+  class="h-60 cursor-pointer gap-3 transition-colors hover:ring-[var(--chart-4)]/50"
+  onclick={() => diskCleanupOpen.set(true)}
+>
   <Card.Header class="grid-cols-[1fr_auto] items-center gap-2">
     <Card.Title
       class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
@@ -30,14 +33,17 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-4)"
         aria-hidden="true"><HardDrive /></Badge
-      >Storage</Card.Title
-    ><ResourceDetails
-      kind="storage"
-      {stats}
-      {capturedAt}
-      {isFrozen}
-      {unavailable}
-    /></Card.Header
+      >Диск</Card.Title
+    ><Button
+      variant="ghost"
+      size="icon-xs"
+      aria-label="Что занимает место на диске"
+      title="Что занимает место на диске"
+      onclick={(event) => {
+        event.stopPropagation();
+        diskCleanupOpen.set(true);
+      }}><ArrowUpRight class="size-3.5" /></Button
+    ></Card.Header
   >
   <Card.Content class="min-h-0 flex-1 gap-2">
     <div>
@@ -45,22 +51,24 @@
         {ready ? formatBytes(diskFreeBytes) : "—"}
       </div>
       <p class="text-xs leading-4 text-muted-foreground">
-        free of {ready ? formatBytes(diskTotalBytes) : "unknown capacity"}
+        свободно из {ready
+          ? formatBytes(diskTotalBytes)
+          : "неизвестного объёма"}
       </p>
     </div>
     <StatItem
-      label="Used"
-      value={ready ? formatBytes(diskUsedBytes) : "Unavailable"}
+      label="Занято"
+      value={ready ? formatBytes(diskUsedBytes) : "Недоступно"}
     />
     <div class="mt-auto space-y-2 pb-0.5">
       <Progress
         value={percentage}
         class="h-2"
         style="--primary:var(--chart-4)"
-        aria-label="Storage capacity used"
+        aria-label="Занятая ёмкость диска"
         aria-valuetext={percentage === null
-          ? "Unavailable"
-          : `${percentage.toFixed(1)}% used; ${formatBytes(diskFreeBytes)} free`}
+          ? "Недоступно"
+          : `занято ${percentage.toFixed(1)}%; свободно ${formatBytes(diskFreeBytes)}`}
       />
       <div
         class="flex justify-between gap-2 text-[10px] text-muted-foreground tabular-nums"
@@ -70,14 +78,20 @@
             class="size-1.5 rounded-full bg-[var(--chart-4)]"
             aria-hidden="true"
           ></span>{percentage === null
-            ? "Unavailable"
-            : `${formatUsagePercentage(diskUsedBytes, diskTotalBytes)} used`}</span
+            ? "Недоступно"
+            : `занято ${formatUsagePercentage(diskUsedBytes, diskTotalBytes)}`}</span
         ><span
           >{percentage === null
             ? ""
-            : `${(100 - percentage).toFixed(1)}% free`}</span
+            : `свободно ${(100 - percentage).toFixed(1)}%`}</span
         >
       </div>
     </div></Card.Content
   ></Card.Root
 >
+<DiskCleanup
+  bind:open={$diskCleanupOpen}
+  diskTotal={diskTotalBytes}
+  diskUsed={diskUsedBytes}
+  diskFree={diskFreeBytes}
+/>

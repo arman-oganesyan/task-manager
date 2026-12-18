@@ -4,7 +4,11 @@
 //! and processes. It includes process monitoring, system statistics collection,
 //! and data structures for representing system state.
 
+mod gpu_clients;
+pub use gpu_clients::GpuClients;
 mod gpu_process_monitor;
+mod groups;
+pub use groups::{cpu_limits, group_processes, owners_of, CpuLimits, GroupMember, ProcessGroup};
 mod port_monitor;
 pub use port_monitor::collect_ports_by_pid;
 mod process_monitor;

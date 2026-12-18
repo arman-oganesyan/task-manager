@@ -28,10 +28,22 @@
   const percent = (v: number | null | undefined) =>
     v == null ? "—" : `${v.toFixed(1)}%`;
   const bytes = (v: number | null | undefined) =>
-    v == null ? "Unavailable" : formatBytes(v);
+    v == null ? "Недоступно" : formatBytes(v);
+  // The whole card opens its details; its own controls keep their clicks.
+  let detailsOpen = false;
+  function openFromCard(event: MouseEvent) {
+    const target = event.target as Element | null;
+    if (target?.closest("button, a, input, select, label, [role=button]"))
+      return;
+    detailsOpen = true;
+  }
 </script>
 
-<Card.Root size="sm" class="h-60 gap-3">
+<Card.Root
+  size="sm"
+  class="h-60 cursor-pointer gap-3 transition-colors hover:ring-primary/40"
+  onclick={openFromCard}
+>
   <Card.Header class="grid-cols-[1fr_auto] items-center gap-2">
     <Card.Title
       class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
@@ -40,13 +52,13 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-2)"
         aria-hidden="true"><Gpu /></Badge
-      >GPU</Card.Title
+      >Видеокарта</Card.Title
     >
-    <ResourceDetails kind="gpu" {stats} {capturedAt} {isFrozen} {unavailable}
+    <ResourceDetails bind:open={detailsOpen} kind="gpu" {stats} {capturedAt} {isFrozen} {unavailable}
       >{#snippet children()}
         {#if gpus.length > 1}<div class="space-y-2">
             <label for="gpu-device" class="text-sm font-medium"
-              >Graphics adapter</label
+              >Графический адаптер</label
             ><NativeSelect.Root
               id="gpu-device"
               value={device?.id ?? ""}
@@ -61,13 +73,13 @@
             <h3 class="text-lg font-semibold">{device.name}</h3>
             <p class="text-sm text-muted-foreground">
               {device.vendor}{device.cores
-                ? ` · ${device.cores} graphics cores`
+                ? ` · графических ядер: ${device.cores}`
                 : ""}
             </p>
           </div>
           <Card.Root size="sm"
             ><Card.Content class="divide-y divide-border">
-              {#each [["GPU utilization", device.utilization === null ? "Unavailable" : percent(device.utilization)], [device.memory_kind === "shared" ? "Shared memory in use" : "GPU memory in use", bytes(device.memory_used)], ["GPU memory capacity", device.memory_kind === "shared" ? "Uses system memory" : bytes(device.memory_total)], ["Temperature", device.temperature === null ? "Unavailable" : `${device.temperature.toFixed(0)} °C`], ["Power", device.power_watts == null ? "Unavailable" : `${device.power_watts.toFixed(1)} W`], ["Core clock", device.core_clock_mhz == null ? "Unavailable" : `${device.core_clock_mhz} MHz`]] as [label, value]}<div
+              {#each [["Загрузка GPU", device.utilization === null ? "Недоступно" : percent(device.utilization)], [device.memory_kind === "shared" ? "Общая память занята" : "Память GPU занята", bytes(device.memory_used)], ["Объём памяти GPU", device.memory_kind === "shared" ? "Использует системную память" : bytes(device.memory_total)], ["Температура", device.temperature === null ? "Недоступно" : `${device.temperature.toFixed(0)} °C`], ["Мощность", device.power_watts == null ? "Недоступно" : `${device.power_watts.toFixed(1)} Вт`], ["Частота ядра", device.core_clock_mhz == null ? "Недоступно" : `${device.core_clock_mhz} МГц`]] as [label, value]}<div
                   class="flex justify-between gap-4 py-3 first:pt-0 last:pb-0"
                 >
                   <span class="text-muted-foreground">{label}</span><span
@@ -80,7 +92,7 @@
             {history}
             metric="gpu"
             expanded
-            label={`${device.name} utilization`}
+            label={`${device.name}: загрузка`}
             gpuId={device.id}
             {isFrozen}
             {unavailable}
@@ -89,26 +101,27 @@
           <div
             class="rounded-lg border border-border bg-muted/40 p-4 text-sm leading-relaxed space-y-2"
           >
-            <p class="font-medium">About these readings</p>
+            <p class="font-medium">О показаниях</p>
             <p class="text-muted-foreground">
               {device.source}. {device.memory_kind === "shared"
-                ? "Shared GPU memory is part of your system memory, not additional VRAM. "
-                : ""}Unavailable counters are not reported as zero. Support
-              depends on the GPU and its driver.
+                ? "Общая память GPU является частью системной памяти, а не отдельной видеопамятью. "
+                : ""}Недоступные счётчики не показываются как ноль. Поддержка
+              зависит от GPU и его драйвера.
             </p>
             <p class="text-xs text-muted-foreground">
               {isFrozen
-                ? "Updates paused in both windows."
-                : "History covers the last two minutes and stays in memory."}
+                ? "Обновление приостановлено в обоих окнах."
+                : "История охватывает последние две минуты и хранится в памяти."}
             </p>
           </div>
         {:else}<div class="space-y-3 py-6">
             <Gpu class="size-8 text-muted-foreground" />
-            <h3 class="font-semibold">GPU readings unavailable</h3>
+            <h3 class="font-semibold">Показания GPU недоступны</h3>
             <p class="text-sm leading-relaxed text-muted-foreground">
-              NeoHtop reads macOS graphics drivers, NVIDIA NVML, and Linux AMD
-              driver counters. Other adapters may provide inventory only. No
-              elevated permissions or extra monitoring agent is required.
+              Task Manager читает данные графических драйверов macOS, NVIDIA NVML и
+              счётчики драйвера AMD в Linux. Для других адаптеров может быть
+              доступен только список устройств. Повышенные права и
+              дополнительный агент мониторинга не требуются.
             </p>
           </div>{/if}
       {/snippet}</ResourceDetails
@@ -123,24 +136,24 @@
         class="truncate text-xs leading-4 text-muted-foreground"
         title={device?.name}
       >
-        {device?.name ?? "No supported GPU detected"}
+        {device?.name ?? "Поддерживаемый GPU не найден"}
       </p>
     </div>
     <p
       class="text-xs leading-4 text-muted-foreground"
-      title="GPU memory in use. Shared memory is part of system memory."
+      title="Занятая память GPU. Общая память является частью системной памяти."
     >
       {#if device?.memory_used != null}{device.memory_kind === "shared"
-          ? "Shared"
-          : "Memory"} ·
+          ? "Общая"
+          : "Память"} ·
         <span class="font-medium text-foreground"
           >{formatBytes(device.memory_used)}</span
-        >{:else}Live counters vary by driver{/if}
+        >{:else}Набор счётчиков зависит от драйвера{/if}
     </p>
     <ResourceTrend
       {history}
       metric="gpu"
-      label={`${device?.name ?? "GPU"} utilization`}
+      label={`${device?.name ?? "GPU"}: загрузка`}
       gpuId={device?.id}
       {isFrozen}
       {unavailable}

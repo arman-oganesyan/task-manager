@@ -85,7 +85,7 @@ pub fn collect() -> Vec<GpuDevice> {
                 .to_string_lossy()
                 .into_owned()
         } else {
-            "Graphics adapter".into()
+            "Графический адаптер".into()
         };
         let name = property(entry.0, "model")
             .and_then(|v| v.downcast::<CFString>())
@@ -123,18 +123,19 @@ pub fn collect() -> Vec<GpuDevice> {
             {
                 "AMD"
             } else {
-                "Unknown"
+                "Неизвестный"
             }
             .into(),
             utilization,
             memory_used,
             memory_total: None,
             memory_kind: if apple { "shared" } else { "unknown" }.into(),
-            temperature: None,
+            // The SMC's GPU sensors; Apple Silicon only.
+            temperature: if apple { crate::sensors::hottest("gpu") } else { None },
             power_watts: None,
             core_clock_mhz: None,
             cores,
-            source: "macOS IORegistry driver statistics".into(),
+            source: "Статистика драйвера macOS IORegistry".into(),
         });
     }
     result

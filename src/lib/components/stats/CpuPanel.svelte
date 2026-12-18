@@ -1,6 +1,7 @@
 <script lang="ts">
   import ResourceDetails from "./ResourceDetails.svelte";
-  import type { SystemStats } from "$lib/types";
+  import type { SystemStats, CpuLimits } from "$lib/types";
+  import { cores, coreLoadTone, toneClass } from "$lib/utils/cores.js";
   export let stats: SystemStats;
   export let capturedAt = 0;
   import * as Card from "$lib/components/ui/card/index.js";
@@ -15,16 +16,35 @@
   import { Button } from "$lib/components/ui/button/index.js";
   import * as Tooltip from "$lib/components/ui/tooltip/index.js";
   export let cpuUsage: number[];
+  export let limits: CpuLimits | null = null;
   let activeCore = 0;
   $: average =
     cpuUsage.length && cpuUsage.every(Number.isFinite)
       ? cpuUsage.reduce((a, b) => a + b, 0) / cpuUsage.length
       : null;
+  $: busyCores =
+    average === null ? null : (average / 100) * (limits?.total_cores ?? cpuUsage.length);
+  $: tone = busyCores === null ? "ok" : coreLoadTone(busyCores, limits);
+  // Limits are in cores; the chart is in percent of the whole machine.
+  $: marks = limits
+    ? [
+        {
+          value: (limits.shared_cores / limits.total_cores) * 100,
+          label: cores(limits.shared_cores),
+          cls: "border-amber-400/70",
+        },
+        {
+          value: (limits.max_cores / limits.total_cores) * 100,
+          label: cores(limits.max_cores),
+          cls: "border-red-400/70",
+        },
+      ]
+    : [];
   $: activeCore = Math.max(0, Math.min(activeCore, cpuUsage.length - 1));
   const reading = (value: number) =>
     Number.isFinite(value)
       ? `${Math.max(0, Math.min(100, value)).toFixed(1)}%`
-      : "Unavailable";
+      : "нет данных";
   function moveCore(event: KeyboardEvent, index: number) {
     if (
       ![
@@ -61,9 +81,21 @@
     activeCore = next;
     meters[next]?.focus();
   }
+  // The whole card opens its details; its own controls keep their clicks.
+  let detailsOpen = false;
+  function openFromCard(event: MouseEvent) {
+    const target = event.target as Element | null;
+    if (target?.closest("button, a, input, select, label, [role=button]"))
+      return;
+    detailsOpen = true;
+  }
 </script>
 
-<Card.Root size="sm" class="h-60 gap-3">
+<Card.Root
+  size="sm"
+  class="h-60 cursor-pointer gap-3 transition-colors hover:ring-primary/40"
+  onclick={openFromCard}
+>
   <Card.Header class="grid-cols-[1fr_auto] items-center gap-2">
     <Card.Title
       class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
@@ -72,12 +104,13 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-1)"
         aria-hidden="true"><Cpu /></Badge
-      >CPU</Card.Title
+      >Процессор</Card.Title
     >
     <div class="flex items-center gap-1">
       <Badge variant="secondary" class="text-[10px] font-normal tabular-nums"
-        >{cpuUsage.length} cores</Badge
+        >{cores(cpuUsage.length)}</Badge
       ><ResourceDetails
+        bind:open={detailsOpen}
         kind="cpu"
         {stats}
         {capturedAt}
@@ -89,19 +122,25 @@
   >
   <Card.Content class="min-h-0 flex-1 gap-2">
     <div>
-      <div class="text-3xl leading-8 font-semibold tracking-tight tabular-nums">
+      <div
+        class={`text-3xl leading-8 font-semibold tracking-tight tabular-nums ${toneClass(tone)}`}
+      >
         {average === null ? "—" : average.toFixed(1)}<span
           class="ml-0.5 text-lg font-normal text-muted-foreground"
           >{average === null ? "" : "%"}</span
         >
       </div>
-      <p class="text-xs leading-4 text-muted-foreground">Average utilization</p>
+      <p class="text-xs leading-4 text-muted-foreground tabular-nums">
+        {busyCores === null
+          ? "Средняя загрузка"
+          : `занято ≈ ${cores(busyCores)} из ${cores(limits?.total_cores ?? cpuUsage.length)}`}
+      </p>
     </div>
     {#if cpuUsage.length}<div
         class="grid max-h-12 shrink-0 gap-x-0.5 overflow-y-auto"
         style={`grid-template-columns:repeat(${cpuUsage.length <= 6 ? cpuUsage.length : cpuUsage.length <= 12 ? Math.ceil(cpuUsage.length / 2) : 8},minmax(0,1fr))`}
         role="group"
-        aria-label="CPU cores. Use arrow keys to inspect each core."
+        aria-label="Ядра процессора. Стрелки переключают ядро."
         data-core-meters
       >
         {#each cpuUsage as value, index}<Tooltip.Root
@@ -112,7 +151,7 @@
                   class="h-6 min-w-0 flex-col gap-0.5 rounded-sm px-0.5 py-0.5"
                   tabindex={activeCore === index ? 0 : -1}
                   data-core-index={index}
-                  aria-label={`Core ${index}, ${reading(value)}`}
+                  aria-label={`Ядро ${index}, ${reading(value)}`}
                   onfocus={(event) => {
                     if (typeof props.onfocus === "function")
                       props.onfocus(event);
@@ -136,17 +175,18 @@
                   ></Button
                 >{/snippet}</Tooltip.Trigger
             ><Tooltip.Content side="bottom" sideOffset={5}
-              ><span class="tabular-nums">Core {index} · {reading(value)}</span
+              ><span class="tabular-nums">Ядро {index} · {reading(value)}</span
               ></Tooltip.Content
             ></Tooltip.Root
           >{/each}
       </div>{:else}<p class="text-xs text-muted-foreground">
-        Core readings unavailable.
+        Нет данных по ядрам.
       </p>{/if}
     <ResourceTrend
       {history}
       metric="cpu"
-      label="CPU utilization"
+      label="Загрузка процессора"
+      {marks}
       {isFrozen}
       {unavailable}
     />

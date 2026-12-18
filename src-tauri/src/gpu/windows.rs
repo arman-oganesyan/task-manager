@@ -35,7 +35,7 @@ pub fn collect() -> Vec<GpuDevice> {
                     0x1002 => "AMD",
                     0x8086 => "Intel",
                     0x10de => "NVIDIA",
-                    _ => "Unknown",
+                    _ => "Неизвестный",
                 }
                 .into(),
                 utilization: None,
@@ -52,7 +52,7 @@ pub fn collect() -> Vec<GpuDevice> {
                 power_watts: None,
                 core_clock_mhz: None,
                 cores: None,
-                source: "Windows DXGI inventory; live counters unavailable for this adapter".into(),
+                source: "Список адаптеров Windows DXGI; живые счётчики для этого адаптера недоступны".into(),
             });
             if result.len() == 8 {
                 break;

@@ -8,16 +8,16 @@
   let input: HTMLInputElement | null = null;
   let open = false;
   const examples = [
-    ["systemd, dbus", "Multiple names, separated by commas"],
-    ["d$", "Names ending in d"],
-    ["^kernel", "Names starting with kernel"],
-    ["ssh.*server", "Regular expressions"],
-    ["1234", "Find a process ID"],
-    [":3000", "Processes listening on a local port"],
-    ["port:443", "Explicit local TCP listener or UDP port"],
-    ["python, node, nginx", "Several runtimes"],
-    ["docker, containerd", "Container processes"],
-    ["gnome, plasma", "Desktop environments"],
+    ["systemd, dbus", "Несколько имён через запятую"],
+    ["d$", "Имена, оканчивающиеся на d"],
+    ["^kernel", "Имена, начинающиеся с kernel"],
+    ["ssh.*server", "Регулярные выражения"],
+    ["1234", "Найти процесс по ID"],
+    [":3000", "Процессы, слушающие локальный порт"],
+    ["port:443", "Локальный TCP-слушатель или UDP-порт"],
+    ["python, node, nginx", "Несколько сред выполнения"],
+    ["docker, containerd", "Процессы контейнеров"],
+    ["gnome, plasma", "Окружения рабочего стола"],
   ];
   function useExample(query: string) {
     searchTerm = query;
@@ -47,8 +47,8 @@
     /><Input
       bind:ref={input}
       bind:value={searchTerm}
-      aria-label="Search processes"
-      placeholder="Search processes…"
+      aria-label="Поиск процессов"
+      placeholder="Поиск процессов…"
       class="h-9 pl-9 pr-9"
       onkeydown={(event) => {
         if (event.key === "Escape") {
@@ -60,7 +60,7 @@
         variant="ghost"
         size="icon-xs"
         class="absolute right-1.5 top-1.5 text-muted-foreground"
-        aria-label="Clear search"
+        aria-label="Очистить поиск"
         onclick={() => {
           searchTerm = "";
           input?.focus();
@@ -73,17 +73,18 @@
           {...props}
           variant="ghost"
           size="icon-sm"
-          aria-label="Search syntax and examples"
+          aria-label="Синтаксис поиска и примеры"
           ><CircleHelp class="size-4 text-muted-foreground" /></Button
         >{/snippet}</Popover.Trigger
     ><Popover.Content
       align="start"
       class="max-h-[70vh] w-80 overflow-y-auto space-y-4"
       ><div>
-        <h2 class="text-sm font-medium">Find a process</h2>
+        <h2 class="text-sm font-medium">Поиск процесса</h2>
         <p class="mt-1 text-xs text-muted-foreground">
-          Search names, commands, PIDs or local ports (:3000). Comma-separated
-          terms match any term. Name searches also support regular expressions.
+          Ищите по именам, командам, PID или локальным портам (:3000). Термины
+          через запятую совпадают по любому из них. Поиск по имени также
+          поддерживает регулярные выражения.
         </p>
       </div>
       <div class="space-y-1">
@@ -97,8 +98,8 @@
           >{/each}
       </div>
       <p class="border-t border-border pt-3 text-xs text-muted-foreground">
-        ⌘ / Ctrl F focuses search. Escape clears it. Invalid expressions still
-        match literal text.
+        ⌘ / Ctrl F переводит фокус на поиск. Escape очищает его. Неверные
+        выражения ищутся как обычный текст.
       </p></Popover.Content
     ></Popover.Root
   >

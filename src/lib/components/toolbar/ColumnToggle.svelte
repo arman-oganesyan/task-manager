@@ -28,18 +28,18 @@
         {...props}
         variant="ghost"
         size="sm"
-        aria-label="View options"
-        ><Columns3 />View<ChevronDown class="size-3" /></Button
+        aria-label="Параметры вида"
+        ><Columns3 />Вид<ChevronDown class="size-3" /></Button
       >{/snippet}</DropdownMenu.Trigger
   ><DropdownMenu.Content align="end" class="max-h-[70vh] w-60 overflow-y-auto"
-    ><DropdownMenu.Label>Visible columns</DropdownMenu.Label
+    ><DropdownMenu.Label>Видимые столбцы</DropdownMenu.Label
     ><DropdownMenu.Separator
     />{#each columns as column}<DropdownMenu.CheckboxItem
         checked={column.visible}
         disabled={column.required}
         onCheckedChange={(value) => change(column.id, value)}
         >{column.label}{#if column.required}<span
-            class="ml-auto text-[10px] text-muted-foreground">Required</span
+            class="ml-auto text-[10px] text-muted-foreground">Обязательный</span
           >{/if}</DropdownMenu.CheckboxItem
       >{/each}</DropdownMenu.Content
   ></DropdownMenu.Root

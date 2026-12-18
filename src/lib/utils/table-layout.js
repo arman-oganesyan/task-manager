@@ -1,14 +1,15 @@
-/** Stable column widths let the standard desktop layout fit and keep
+/** Widths fit the Russian headers ("Пользователь", "CPU семейства").
+ * Stable column widths let the standard desktop layout fit and keep
  * long optional fields readable through deliberate horizontal scrolling. */
 const widths = {
   name: 250,
   pid: 75,
   ppid: 85,
   session_id: 85,
-  status: 100,
-  user: 65,
-  cpu_usage: 95,
-  memory_usage: 110,
+  status: 125,
+  user: 125,
+  cpu_usage: 135,
+  memory_usage: 135,
   virtual_memory: 105,
   disk_usage: 145,
   run_time: 130,

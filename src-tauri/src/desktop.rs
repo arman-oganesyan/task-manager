@@ -8,7 +8,7 @@ use tauri::{
 pub struct DesktopState(pub Mutex<String>);
 fn show(app: &AppHandle, label: &str) -> Result<(), String> {
     crate::companion::hide(app);
-    let window = app.get_webview_window(label).ok_or("Window unavailable")?;
+    let window = app.get_webview_window(label).ok_or("Окно недоступно")?;
     window.unminimize().map_err(|e| e.to_string())?;
     window.show().map_err(|e| e.to_string())?;
     window.set_focus().map_err(|e| e.to_string())
@@ -46,53 +46,53 @@ pub fn open_about(app: AppHandle, check: bool) -> Result<(), String> {
     Ok(())
 }
 pub fn setup(app: &AppHandle) -> tauri::Result<()> {
-    let about = MenuItem::with_id(app, "app-about", "About NeoHtop", true, None::<&str>)?;
-    let updates = MenuItem::with_id(app, "app-updates", "Check for Updates…", true, None::<&str>)?;
-    let settings = MenuItem::with_id(app, "app-settings", "Settings…", true, Some("CmdOrCtrl+,"))?;
-    let quit = Stock::quit(app, Some("Quit NeoHtop"))?;
+    let about = MenuItem::with_id(app, "app-about", "О Task Manager", true, None::<&str>)?;
+    let updates = MenuItem::with_id(app, "app-updates", "Проверить обновления…", true, None::<&str>)?;
+    let settings = MenuItem::with_id(app, "app-settings", "Настройки…", true, Some("CmdOrCtrl+,"))?;
+    let quit = Stock::quit(app, Some("Выйти из Task Manager"))?;
     let application = Submenu::with_items(
         app,
-        "NeoHtop",
+        "Task Manager",
         true,
         &[&about, &updates, &Stock::separator(app)?, &settings],
     )?;
     #[cfg(target_os = "macos")]
     application.append_items(&[
         &Stock::separator(app)?,
-        &Stock::services(app, None)?,
+        &Stock::services(app, Some("Службы"))?,
         &Stock::separator(app)?,
-        &Stock::hide(app, None)?,
-        &Stock::hide_others(app, None)?,
-        &Stock::show_all(app, None)?,
+        &Stock::hide(app, Some("Скрыть Task Manager"))?,
+        &Stock::hide_others(app, Some("Скрыть остальные"))?,
+        &Stock::show_all(app, Some("Показать все"))?,
     ])?;
     application.append_items(&[&Stock::separator(app)?, &quit])?;
     let edit = Submenu::with_items(
         app,
-        "Edit",
+        "Правка",
         true,
         &[
-            &Stock::undo(app, None)?,
-            &Stock::redo(app, None)?,
+            &Stock::undo(app, Some("Отменить"))?,
+            &Stock::redo(app, Some("Повторить"))?,
             &Stock::separator(app)?,
-            &Stock::cut(app, None)?,
-            &Stock::copy(app, None)?,
-            &Stock::paste(app, None)?,
-            &Stock::select_all(app, None)?,
+            &Stock::cut(app, Some("Вырезать"))?,
+            &Stock::copy(app, Some("Копировать"))?,
+            &Stock::paste(app, Some("Вставить"))?,
+            &Stock::select_all(app, Some("Выбрать всё"))?,
         ],
     )?;
-    let list = MenuItem::with_id(app, "view-list", "Process List", true, None::<&str>)?;
-    let tree = MenuItem::with_id(app, "view-tree", "Process Tree", true, None::<&str>)?;
-    let appearance = MenuItem::with_id(app, "view-appearance", "Appearance…", true, None::<&str>)?;
+    let list = MenuItem::with_id(app, "view-list", "Список процессов", true, None::<&str>)?;
+    let tree = MenuItem::with_id(app, "view-tree", "Дерево процессов", true, None::<&str>)?;
+    let appearance = MenuItem::with_id(app, "view-appearance", "Оформление…", true, None::<&str>)?;
     let overview = MenuItem::with_id(
         app,
         "view-overview",
-        "Menu-bar Overview",
+        "Обзор в строке меню",
         true,
         None::<&str>,
     )?;
     let view = Submenu::with_items(
         app,
-        "View",
+        "Вид",
         true,
         &[
             &list,
@@ -104,11 +104,11 @@ pub fn setup(app: &AppHandle) -> tauri::Result<()> {
     )?;
     let window = Submenu::with_items(
         app,
-        "Window",
+        "Окно",
         true,
         &[
-            &Stock::minimize(app, None)?,
-            &Stock::close_window(app, None)?,
+            &Stock::minimize(app, Some("Свернуть"))?,
+            &Stock::close_window(app, Some("Закрыть окно"))?,
         ],
     )?;
     app.set_menu(Menu::with_items(

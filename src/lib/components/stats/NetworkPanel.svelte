@@ -15,9 +15,21 @@
   import { formatBytes } from "$lib/utils";
   export let networkRxBytes: number | null;
   export let networkTxBytes: number | null;
+  // The whole card opens its details; its own controls keep their clicks.
+  let detailsOpen = false;
+  function openFromCard(event: MouseEvent) {
+    const target = event.target as Element | null;
+    if (target?.closest("button, a, input, select, label, [role=button]"))
+      return;
+    detailsOpen = true;
+  }
 </script>
 
-<Card.Root size="sm" class="h-60 gap-3">
+<Card.Root
+  size="sm"
+  class="h-60 cursor-pointer gap-3 transition-colors hover:ring-primary/40"
+  onclick={openFromCard}
+>
   <Card.Header class="grid-cols-[1fr_auto] items-center gap-2">
     <Card.Title
       class="flex items-center gap-2 text-sm font-medium text-muted-foreground"
@@ -26,8 +38,9 @@
         class="size-5 rounded-md border-0 p-0 bg-primary/10 text-primary [&>svg]:size-3!"
         style="--primary:var(--chart-1)"
         aria-hidden="true"><Network /></Badge
-      >Network</Card.Title
+      >Сеть</Card.Title
     ><ResourceDetails
+      bind:open={detailsOpen}
       kind="network"
       {stats}
       {capturedAt}
@@ -44,7 +57,7 @@
         {networkRxBytes !== null && Number.isFinite(networkRxBytes)
           ? formatBytes(networkRxBytes)
           : "—"}<span class="ml-0.5 text-base font-normal text-muted-foreground"
-          >/s</span
+          >/с</span
         >
       </div>
       <p
@@ -53,7 +66,7 @@
         <span
           class="w-2.5 border-t-2 border-[var(--chart-1)]"
           aria-hidden="true"
-        ></span>↓ Received
+        ></span>↓ Получено
       </p>
     </div>
     <div class="flex items-center gap-1.5">
@@ -63,17 +76,17 @@
       ></span>
       <div class="min-w-0 flex-1">
         <StatItem
-          label="↑ Sent"
+          label="↑ Отправлено"
           value={networkTxBytes !== null && Number.isFinite(networkTxBytes)
             ? `${formatBytes(networkTxBytes)}/s`
-            : "Unavailable"}
+            : "Недоступно"}
         />
       </div>
     </div>
     <ResourceTrend
       {history}
       metric="network"
-      label="Network receive and send"
+      label="Приём и отправка по сети"
       {isFrozen}
       {unavailable}
     />

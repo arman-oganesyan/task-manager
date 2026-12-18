@@ -144,6 +144,20 @@
   gap: 12px;
   padding: 16px;
 }
+.block-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 16px 0;
+}
+.groups-row {
+  padding: 0 16px 16px;
+}
+.groups-row [data-slot="card-header"],
+.groups-row [data-slot="card-content"] {
+  padding-inline: 16px;
+}
 .resource-grid > [data-slot="card"] {
   min-width: 0;
 }
@@ -224,6 +238,7 @@
   background: color-mix(in srgb, var(--background) 85%, transparent);
 }
 [data-theme="glassy"] .resource-grid > [data-slot="card"],
+[data-theme="glassy"] .groups-row > [data-slot="card"],
 [data-theme="glassy"] .toolbar,
 [data-theme="glassy"] .view-controls,
 [data-theme="glassy"] [data-slot="table-cell"],

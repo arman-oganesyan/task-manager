@@ -13,12 +13,12 @@
         {...props}
         variant="ghost"
         size="icon-sm"
-        aria-label={`Theme: ${$themeStore.label}`}
-        title={`Theme: ${$themeStore.label}`}><Palette /></Button
+        aria-label={`Тема: ${$themeStore.label}`}
+        title={`Тема: ${$themeStore.label}`}><Palette /></Button
       >{/snippet}</Popover.Trigger
   >
   <Popover.Content align="end" class="w-96 max-w-[calc(100vw-2rem)] p-4">
-    <h2 class="mb-3 text-sm font-medium">Choose a theme</h2>
+    <h2 class="mb-3 text-sm font-medium">Выбор темы</h2>
     <ThemeGallery onselect={() => (open = false)} />
   </Popover.Content>
 </Popover.Root>

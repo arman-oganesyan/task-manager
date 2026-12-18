@@ -6,38 +6,40 @@
   import { Badge } from "$lib/components/ui/badge/index.js";
   import { ArrowUpRight, Pause, Play } from "@lucide/svelte";
   import { processStore } from "$lib/stores/processes";
+  import { resourceDetailsRequest } from "$lib/stores/layout";
   import type { SystemStats, ResourceSample } from "$lib/types";
   import ResourceDetailsContent from "./ResourceDetailsContent.svelte";
+  import ResourceConsumers from "./ResourceConsumers.svelte";
   const panels = {
     cpu: {
       title: "CPU",
-      label: "CPU details",
-      description: "Overall utilization and activity on each core.",
+      label: "Подробности о CPU",
+      description: "Общая загрузка и активность каждого ядра.",
     },
     memory: {
-      title: "Memory",
-      label: "Memory details",
-      description: "Physical RAM, allocation, and swap.",
+      title: "Память",
+      label: "Подробности о памяти",
+      description: "Физическая ОЗУ, выделение и подкачка.",
     },
     storage: {
-      title: "Storage",
-      label: "Storage details",
-      description: "Mounted volumes and their available capacity.",
+      title: "Диск",
+      label: "Подробности о диске",
+      description: "Подключённые тома и их свободная ёмкость.",
     },
     system: {
-      title: "System",
-      label: "System details",
-      description: "Operating system, uptime, and system load.",
+      title: "Система",
+      label: "Подробности о системе",
+      description: "Операционная система, время работы и нагрузка.",
     },
     network: {
-      title: "Network",
-      label: "Network details",
-      description: "Traffic across this machine’s network interfaces.",
+      title: "Сеть",
+      label: "Подробности о сети",
+      description: "Трафик по сетевым интерфейсам этого компьютера.",
     },
     gpu: {
-      title: "Graphics",
-      label: "GPU details",
-      description: "Driver-reported readings from this machine.",
+      title: "Графика",
+      label: "Подробности о GPU",
+      description: "Показания драйвера этого компьютера.",
     },
   };
   let {
@@ -47,6 +49,7 @@
     isFrozen = false,
     unavailable = false,
     capturedAt = 0,
+    open = $bindable(false),
     children,
   }: {
     kind: keyof typeof panels;
@@ -55,14 +58,23 @@
     isFrozen?: boolean;
     unavailable?: boolean;
     capturedAt?: number;
+    open?: boolean;
     children?: Snippet;
   } = $props();
   const panel = $derived(panels[kind]);
+  $effect(() => {
+    if ($resourceDetailsRequest === kind) {
+      open = true;
+      trackUsage("resource_view", kind);
+      resourceDetailsRequest.set(null);
+    }
+  });
   const headingId = $derived(`resource-details-${kind}`);
   const triggerId = $derived(`resource-trigger-${kind}`);
 </script>
 
 <Sheet.Root
+  bind:open
   onOpenChange={(open) => {
     if (open) trackUsage("resource_view", kind);
   }}
@@ -77,7 +89,7 @@
       >{/snippet}</Sheet.Trigger
   >
   <Sheet.Content
-    class="data-[side=right]:sm:max-w-md"
+    class="data-[side=right]:sm:max-w-lg"
     onCloseAutoFocus={(event) => {
       event.preventDefault();
       document.getElementById(triggerId)?.focus();
@@ -93,20 +105,27 @@
       >
       <Sheet.Description>{panel.description}</Sheet.Description>
       <div class="mt-1 flex items-center gap-2 text-xs text-muted-foreground">
-        {#if unavailable}<Badge variant="destructive">Updates unavailable</Badge
-          >{:else if isFrozen}<Badge variant="secondary">Paused</Badge
+        {#if unavailable}<Badge variant="destructive"
+            >Обновление недоступно</Badge
+          >{:else if isFrozen}<Badge variant="secondary">Пауза</Badge
           >{:else}<span
             class="size-1.5 rounded-full bg-[var(--status-running)]"
             aria-hidden="true"
           ></span>{/if}
         <span
           >{capturedAt
-            ? `Reading from ${new Date(capturedAt).toLocaleTimeString()}`
-            : "Waiting for a reading"}</span
+            ? `Показания на ${new Date(capturedAt).toLocaleTimeString()}`
+            : "Ожидание показаний"}</span
         >
       </div>
     </Sheet.Header>
     <div class="min-h-0 flex-1 overflow-y-auto px-4 pb-5 space-y-5">
+      {#if kind === "cpu" || kind === "memory" || kind === "gpu" || kind === "network"}<ResourceConsumers
+          {kind}
+          {open}
+          {isFrozen}
+          memoryTotal={stats?.memory_total ?? 0}
+        />{/if}
       {#if children}{@render children()}{:else if stats && kind !== "gpu"}<ResourceDetailsContent
           {kind}
           {stats}
@@ -121,15 +140,17 @@
       <Button
         variant="outline"
         size="sm"
-        aria-label={isFrozen ? "Resume monitoring" : "Pause monitoring"}
+        aria-label={isFrozen
+          ? "Возобновить мониторинг"
+          : "Приостановить мониторинг"}
         onclick={() => processStore.setIsFrozen(!isFrozen)}
-        >{#if isFrozen}<Play />Resume{:else}<Pause />Pause{/if}</Button
+        >{#if isFrozen}<Play />Продолжить{:else}<Pause />Пауза{/if}</Button
       >
       <Sheet.Close
         >{#snippet child({ props })}<Button
             {...props}
             variant="secondary"
-            size="sm">Done</Button
+            size="sm">Готово</Button
           >{/snippet}</Sheet.Close
       >
     </Sheet.Footer>

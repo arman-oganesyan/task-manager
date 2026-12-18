@@ -42,7 +42,7 @@
     data-tauri-drag-region
   >
     <img src="/32x32.png" alt="" class="size-5" />
-    <h1 class="text-sm font-semibold tracking-tight">NeoHtop</h1>
+    <h1 class="text-sm font-semibold tracking-tight">Task Manager</h1>
   </div>
   <div class="h-full min-w-4 flex-1" data-tauri-drag-region></div>
   <div class="flex items-center gap-1">
@@ -52,14 +52,14 @@
       ><span
         class={`size-1.5 rounded-full ${isFrozen ? "bg-muted-foreground" : "bg-[var(--status-running)]"}`}
       ></span>{isFrozen
-        ? "Paused"
-        : `Live · ${$settingsStore.behavior.refreshRate === 1000 ? 1.5 : $settingsStore.behavior.refreshRate / 1000}s`}</span
+        ? "Пауза"
+        : `Онлайн · ${$settingsStore.behavior.refreshRate === 1000 ? 1.5 : $settingsStore.behavior.refreshRate / 1000} с`}</span
     >
     <Button
       variant={isFrozen ? "secondary" : "ghost"}
       size="icon-sm"
-      aria-label={isFrozen ? "Resume updates" : "Pause updates"}
-      title={isFrozen ? "Resume updates" : "Pause updates"}
+      aria-label={isFrozen ? "Возобновить обновление" : "Приостановить обновление"}
+      title={isFrozen ? "Возобновить обновление" : "Приостановить обновление"}
       aria-pressed={isFrozen}
       onclick={() => onPause(!isFrozen)}
       >{#if isFrozen}<Play />{:else}<Pause />{/if}</Button
@@ -67,8 +67,8 @@
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Open menu-bar overview"
-      title="Menu-bar overview"
+      aria-label="Открыть обзор в строке меню"
+      title="Обзор в строке меню"
       onclick={() => command("show_companion")}><PanelsTopLeft /></Button
     >
     <div class="mx-1 h-4 w-px bg-border"></div>
@@ -79,26 +79,26 @@
             {...props}
             variant="ghost"
             size="icon-sm"
-            aria-label="NeoHtop menu"><Ellipsis /></Button
+            aria-label="Меню Task Manager"><Ellipsis /></Button
           >{/snippet}</DropdownMenu.Trigger
       >
       <DropdownMenu.Content align="end" class="w-60">
         <DropdownMenu.Item onclick={() => command("open_settings")}
-          ><Settings2 />Settings…<DropdownMenu.Shortcut
+          ><Settings2 />Настройки…<DropdownMenu.Shortcut
             >{settingsShortcut}</DropdownMenu.Shortcut
           ></DropdownMenu.Item
         >
         <DropdownMenu.Separator />
         <DropdownMenu.Item
           onclick={() => command("open_about", { check: false })}
-          ><Info />About NeoHtop</DropdownMenu.Item
+          ><Info />О Task Manager</DropdownMenu.Item
         >
         <DropdownMenu.Item
           onclick={() => command("open_about", { check: true })}
-          ><RefreshCw />Check for updates…</DropdownMenu.Item
+          ><RefreshCw />Проверить обновления…</DropdownMenu.Item
         >
         <DropdownMenu.Separator /><DropdownMenu.Item
-          onclick={() => command("quit_app")}>Quit NeoHtop</DropdownMenu.Item
+          onclick={() => command("quit_app")}>Выйти из Task Manager</DropdownMenu.Item
         >
       </DropdownMenu.Content>
     </DropdownMenu.Root>
@@ -111,6 +111,6 @@
     <span>{actionError}</span><Button
       variant="ghost"
       size="sm"
-      onclick={() => (actionError = "")}>Dismiss</Button
+      onclick={() => (actionError = "")}>Закрыть</Button
     >
   </div>{/if}

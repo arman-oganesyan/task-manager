@@ -15,10 +15,37 @@
   let pane = "general";
   let runtimeError = "";
   let analyticsConfigured = false;
+  type HelperStatus = {
+    installed: boolean;
+    running: boolean;
+    outdated: boolean;
+  };
+  let helper: HelperStatus | null = null;
+  let helperBusy = false;
+  let helperError = "";
+  async function refreshHelper() {
+    try {
+      helper = await invoke<HelperStatus>("helper_status");
+    } catch {
+      helper = null;
+    }
+  }
+  async function changeHelper(command: "install_helper" | "uninstall_helper") {
+    helperBusy = true;
+    helperError = "";
+    try {
+      await invoke(command);
+    } catch (e) {
+      helperError = String(e);
+    } finally {
+      helperBusy = false;
+      await refreshHelper();
+    }
+  }
   $: rate = $settingsStore.behavior.refreshRate;
   $: options = REFRESH_RATE_OPTIONS.some((o) => o.value === rate)
     ? REFRESH_RATE_OPTIONS
-    : [{ value: rate, label: `${rate / 1000}s` }, ...REFRESH_RATE_OPTIONS];
+    : [{ value: rate, label: `${rate / 1000} с` }, ...REFRESH_RATE_OPTIONS];
   function select(value: string) {
     if (!["general", "appearance", "privacy"].includes(value)) return;
     pane = value;
@@ -62,6 +89,7 @@
       );
       await settingsStore.init();
       analyticsConfigured = await invoke<boolean>("analytics_configured");
+      await refreshHelper();
       await emit("preferences-runtime-status-request");
     })();
     return () => {
@@ -80,34 +108,34 @@
       value={pane}
       onValueChange={select}
       variant="outline"
-      aria-label="Settings section"
+      aria-label="Раздел настроек"
     >
       <ToggleGroup.Item value="general" class="px-5"
-        ><Settings2 />General</ToggleGroup.Item
+        ><Settings2 />Общие</ToggleGroup.Item
       >
       <ToggleGroup.Item value="appearance" class="px-5"
-        ><Palette />Appearance</ToggleGroup.Item
+        ><Palette />Оформление</ToggleGroup.Item
       >
       <ToggleGroup.Item value="privacy" class="px-5"
-        ><ShieldCheck />Privacy</ToggleGroup.Item
+        ><ShieldCheck />Приватность</ToggleGroup.Item
       >
     </ToggleGroup.Root>
   </header>
   <div class="min-h-0 flex-1 overflow-y-auto p-6">
     {#if pane === "general"}
-      <h1 class="text-lg font-semibold tracking-tight">General</h1>
+      <h1 class="text-lg font-semibold tracking-tight">Общие</h1>
       <p class="mt-1 mb-5 text-sm text-muted-foreground">
-        Choose how NeoHtop monitors your system.
+        Настройте, как Task Manager следит за системой.
       </p>
       <fieldset disabled={!$settingsStatus.ready} class="space-y-5">
         <Card.Root size="sm"
-          ><Card.Header><Card.Title>Monitoring</Card.Title></Card.Header
+          ><Card.Header><Card.Title>Мониторинг</Card.Title></Card.Header
           ><Card.Content>
             <div class="flex items-center justify-between gap-6">
               <div>
-                <Label for="refresh-interval">Refresh interval</Label>
+                <Label for="refresh-interval">Интервал обновления</Label>
                 <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Applies to the app and menu-bar overview.
+                  Действует для приложения и обзора в строке меню.
                 </p>
               </div>
               <NativeSelect.Root
@@ -123,13 +151,14 @@
               </NativeSelect.Root>
             </div>
             <p class="mt-1 text-xs text-muted-foreground">
-              Longer intervals reduce background activity. Pause and resume from
-              the app bar.
+              Длинный интервал снижает фоновую нагрузку. Паузу и возобновление
+              можно включить на панели приложения.
             </p>
           </Card.Content></Card.Root
         >
         <Card.Root size="sm"
-          ><Card.Header><Card.Title>Menu-bar companion</Card.Title></Card.Header
+          ><Card.Header
+            ><Card.Title>Помощник в строке меню</Card.Title></Card.Header
           ><Card.Content class="gap-5">
             <div class="flex items-start gap-3">
               <Checkbox
@@ -139,9 +168,11 @@
                 onCheckedChange={(value) => save("menuBarEnabled", value)}
               />
               <div>
-                <Label for="show-menu-icon">Show menu-bar icon</Label>
+                <Label for="show-menu-icon"
+                  >Показывать значок в строке меню</Label
+                >
                 <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Keep CPU, memory, graphics and network readings close at hand.
+                  Показания процессора, памяти, графики и сети всегда под рукой.
                 </p>
               </div>
             </div>
@@ -159,47 +190,87 @@
                   : ""}
               >
                 <Label for="keep-running"
-                  >Keep running when the window closes</Label
+                  >Продолжать работу после закрытия окна</Label
                 >
                 <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Continue from the menu bar. Choose Quit NeoHtop to exit
-                  completely.
+                  Работа продолжится в строке меню. Чтобы выйти полностью,
+                  выберите «Выйти из Task Manager».
                 </p>
               </div>
             </div>
           </Card.Content></Card.Root
         >
+        <Card.Root size="sm"
+          ><Card.Header
+            ><Card.Title>Доступ к системным процессам</Card.Title></Card.Header
+          ><Card.Content class="gap-3">
+            <p class="text-xs leading-relaxed text-muted-foreground">
+              Помощник с правами администратора показывает в карточках процессов
+              открытые файлы и сетевые соединения служб других пользователей,
+              например WindowServer. Он только читает: ничего не завершает, не
+              приостанавливает и не меняет, и отвечает только вашей учётной
+              записи. При установке и удалении macOS спросит пароль
+              администратора.
+            </p>
+            <p class="text-sm">
+              {#if !helper}Состояние неизвестно.
+              {:else if helper.running}Установлен и работает.
+              {:else if helper.outdated}Установлен от старой версии Task
+                Manager: переустановите.
+              {:else if helper.installed}Установлен, но не отвечает.
+              {:else}Не установлен.{/if}
+            </p>
+            <div class="flex gap-2">
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={helperBusy}
+                onclick={() => changeHelper("install_helper")}
+                >{helper?.installed ? "Переустановить" : "Установить"}</Button
+              >
+              {#if helper?.installed}<Button
+                  size="sm"
+                  variant="outline"
+                  disabled={helperBusy}
+                  onclick={() => changeHelper("uninstall_helper")}
+                  >Удалить</Button
+                >{/if}
+            </div>
+            {#if helperError}<p class="text-xs text-destructive">
+                {helperError}
+              </p>{/if}
+          </Card.Content></Card.Root
+        >
       </fieldset>
     {:else if pane === "privacy"}
-      <h1 class="text-lg font-semibold tracking-tight">Privacy</h1>
+      <h1 class="text-lg font-semibold tracking-tight">Приватность</h1>
       <p class="mt-1 mb-5 text-sm text-muted-foreground">
-        Your system readings stay on your machine.
+        Данные о вашей системе остаются на вашем компьютере.
       </p>
       <div class="space-y-5">
         <Card.Root size="sm"
           ><Card.Header
-            ><Card.Title>Basic launch counter</Card.Title></Card.Header
+            ><Card.Title>Простой счётчик запусков</Card.Title></Card.Header
           ><Card.Content class="gap-3">
             <p class="text-sm leading-relaxed">
-              Official builds send one app-open event per launch, including the
-              app version. This runs independently of the optional setting
-              below.
+              Официальные сборки отправляют одно событие открытия при каждом
+              запуске вместе с версией приложения. Это работает независимо от
+              необязательной настройки ниже.
             </p>
             <p class="text-xs leading-relaxed text-muted-foreground">
-              No persistent identifier or system readings are included. This
-              counts launches, not unique people. The relay receives your IP
-              address to handle the request, but does not forward it to Google
-              Analytics or store request logs.
+              Постоянный идентификатор и показания системы не передаются. Это
+              считает запуски, а не уникальных людей. Ретранслятор получает ваш
+              IP-адрес для обработки запроса, но не пересылает его в Google
+              Analytics и не хранит журналы запросов.
             </p>
             {#if !analyticsConfigured}<p class="text-xs text-muted-foreground">
-                Analytics is not connected in this build. No desktop events are
-                sent.
+                В этой сборке аналитика не подключена. События не отправляются.
               </p>{/if}
           </Card.Content></Card.Root
         >
         <Card.Root size="sm"
           ><Card.Header
-            ><Card.Title>Help improve NeoHtop</Card.Title></Card.Header
+            ><Card.Title>Помочь улучшить Task Manager</Card.Title></Card.Header
           ><Card.Content class="gap-4">
             <div class="flex items-start gap-3">
               <Checkbox
@@ -210,19 +281,23 @@
                 onCheckedChange={(value) => save("usageAnalytics", value)}
               />
               <div>
-                <Label for="usage-analytics">Share feature usage</Label>
+                <Label for="usage-analytics"
+                  >Делиться статистикой использования</Label
+                >
                 <p class="mt-1 text-xs leading-relaxed text-muted-foreground">
-                  Off by default. Share which resource views, themes and a few
-                  controls you use, with your app version and operating-system
-                  family. Uses a random installation identifier that is deleted
-                  when you turn this off.
+                  По умолчанию выключено. Передаётся, какие разделы ресурсов,
+                  темы и несколько элементов управления вы используете, а также
+                  версия приложения и семейство операционной системы.
+                  Используется случайный идентификатор установки, который
+                  удаляется при выключении.
                 </p>
               </div>
             </div>
             <p class="text-xs leading-relaxed text-muted-foreground">
-              Never sends process names, commands, search text, port numbers,
-              file paths, or CPU, memory and GPU readings. No advertising
-              identifiers. Monitoring works without an internet connection.
+              Никогда не передаются имена процессов, команды, текст поиска,
+              номера портов, пути к файлам, а также показания процессора, памяти
+              и GPU. Рекламные идентификаторы не используются. Мониторинг
+              работает без подключения к интернету.
             </p>
             <Button
               href="https://abdenasser.github.io/neohtop/privacy.html"
@@ -230,15 +305,15 @@
               rel="noreferrer"
               variant="outline"
               size="sm"
-              class="self-start">Read the privacy notice</Button
+              class="self-start">Прочитать уведомление о приватности</Button
             >
           </Card.Content></Card.Root
         >
       </div>
     {:else}
-      <h1 class="text-lg font-semibold tracking-tight">Appearance</h1>
+      <h1 class="text-lg font-semibold tracking-tight">Оформление</h1>
       <p class="mt-1 mb-5 text-sm text-muted-foreground">
-        All your NeoHtop themes, across every window.
+        Все темы Task Manager, во всех окнах.
       </p>
       <ThemeGallery embedded />
     {/if}
@@ -255,15 +330,15 @@
           onclick={() => {
             void settingsStore.retry();
             void emit("preferences-runtime-retry");
-          }}>Retry</Button
+          }}>Повторить</Button
         >
       </div>
     {:else}<p role="status" class="text-xs text-muted-foreground">
         {!$settingsStatus.ready
-          ? "Loading settings…"
+          ? "Загрузка настроек…"
           : $settingsStatus.saving
-            ? "Saving changes…"
-            : "Changes are saved automatically."}
+            ? "Сохранение изменений…"
+            : "Изменения сохраняются автоматически."}
       </p>{/if}
   </footer>
 </div>

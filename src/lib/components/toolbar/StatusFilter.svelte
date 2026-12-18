@@ -15,10 +15,10 @@
 </script>
 
 <Label class="gap-2 text-xs"
-  >Status<NativeSelect.Root
+  >Статус<NativeSelect.Root
     bind:value={statusFilter}
     onchange={save}
-    aria-label="Process status"
+    aria-label="Статус процесса"
     >{#each STATUS_OPTIONS as option}<option value={option.value}
         >{option.label}</option
       >{/each}</NativeSelect.Root

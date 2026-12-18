@@ -20,9 +20,9 @@
     }}
     ><AlertDialog.Header
       ><AlertDialog.Title
-        >End {process?.name || "this process"}?</AlertDialog.Title
+        >Завершить {process?.name || "этот процесс"}?</AlertDialog.Title
       ><AlertDialog.Description
-        >This stops the selected process. Unsaved work may be lost.</AlertDialog.Description
+        >Выбранный процесс будет остановлен. Несохранённые данные могут быть потеряны.</AlertDialog.Description
       ></AlertDialog.Header
     >{#if process}<div
         class="rounded-md border border-border bg-muted/50 px-4 py-3"
@@ -32,13 +32,13 @@
           PID {process.pid}
         </p>
       </div>{/if}<AlertDialog.Footer
-      ><AlertDialog.Cancel disabled={isKilling}>Cancel</AlertDialog.Cancel
+      ><AlertDialog.Cancel disabled={isKilling}>Отмена</AlertDialog.Cancel
       ><Button
         variant="destructive"
         disabled={isKilling || !process}
         onclick={onConfirm}
-        >{#if isKilling}<LoaderCircle class="animate-spin" />Ending…{:else}End
-          process{/if}</Button
+        >{#if isKilling}<LoaderCircle class="animate-spin" />Завершение…{:else}Завершить
+          процесс{/if}</Button
       ></AlertDialog.Footer
     ></AlertDialog.Content
   ></AlertDialog.Root

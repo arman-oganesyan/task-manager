@@ -44,7 +44,7 @@
             {...props}
           >
             <XIcon />
-            <span class="sr-only">Close</span>
+            <span class="sr-only">Закрыть</span>
           </Button>
         {/snippet}
       </DialogPrimitive.Close>

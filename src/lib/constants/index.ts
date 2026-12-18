@@ -1,14 +1,20 @@
 export const ASCII_ART = `
-███╗   ██╗███████╗ ██████╗ ██╗  ██╗████████╗ ██████╗ ██████╗ 
-████╗  ██║██╔════╝██╔═══██╗██║  ██║╚══██╔══╝██╔═══██╗██╔══██╗
-██╔██╗ ██║█████╗  ██║   ██║███████║   ██║   ██║   ██║██████╔╝
-██║╚██╗██║██╔══╝  ██║   ██║██╔══██║   ██║   ██║   ██║██╔═══╝ 
-██║ ╚████║███████╗╚██████╔╝██║  ██║   ██║   ╚██████╔╝██║     
-╚═╝  ╚═══╝╚══════╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝    ╚═════╝ ╚═╝     
+████████╗ █████╗ ███████╗██╗  ██╗
+╚══██╔══╝██╔══██╗██╔════╝██║ ██╔╝
+   ██║   ███████║███████╗█████╔╝
+   ██║   ██╔══██║╚════██║██╔═██╗
+   ██║   ██║  ██║███████║██║  ██╗
+   ╚═╝   ╚═╝  ╚═╝╚══════╝╚═╝  ╚═╝
+███╗   ███╗ █████╗ ███╗   ██╗ █████╗  ██████╗ ███████╗██████╗
+████╗ ████║██╔══██╗████╗  ██║██╔══██╗██╔════╝ ██╔════╝██╔══██╗
+██╔████╔██║███████║██╔██╗ ██║███████║██║  ███╗█████╗  ██████╔╝
+██║╚██╔╝██║██╔══██║██║╚██╗██║██╔══██║██║   ██║██╔══╝  ██╔══██╗
+██║ ╚═╝ ██║██║  ██║██║ ╚████║██║  ██║╚██████╔╝███████╗██║  ██║
+╚═╝     ╚═╝╚═╝  ╚═╝╚═╝  ╚═══╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝
 `;
 
 export const APP_INFO = {
-  name: "NeoHtop",
+  name: "Task Manager",
   developer: "Abdenasser",
   github: "https://github.com/Abdenasser/neohtop",
   stack: ["Tauri", "Rust", "Svelte", "TypeScript"],
@@ -17,24 +23,24 @@ export const APP_INFO = {
 export const ITEMS_PER_PAGE_OPTIONS = [15, 25, 50, 100, 250, 500];
 
 export const REFRESH_RATE_OPTIONS = [
-  { value: 2000, label: "2s" },
-  { value: 3000, label: "3s" },
-  { value: 5000, label: "5s" },
-  { value: 10000, label: "10s" },
-  { value: 30000, label: "30s" },
+  { value: 2000, label: "2 с" },
+  { value: 3000, label: "3 с" },
+  { value: 5000, label: "5 с" },
+  { value: 10000, label: "10 с" },
+  { value: 30000, label: "30 с" },
 ];
 
 export const STATUS_OPTIONS = [
-  { value: "all", label: "All Statuses" },
-  { value: "running", label: "Running" },
-  { value: "sleeping", label: "Sleeping" },
-  { value: "idle", label: "Idle" },
-  { value: "unknown", label: "Unknown" },
+  { value: "all", label: "Все статусы" },
+  { value: "running", label: "Выполняется" },
+  { value: "sleeping", label: "Спит" },
+  { value: "idle", label: "Простаивает" },
+  { value: "unknown", label: "Неизвестно" },
 ];
 
 export const THEME_GROUPS = [
   {
-    label: "Dark",
+    label: "Тёмные",
     themes: [
       "catppuccin",
       "dracula",
@@ -46,27 +52,27 @@ export const THEME_GROUPS = [
     ],
   },
   {
-    label: "Light",
+    label: "Светлые",
     themes: ["githubLight", "solarizedLight", "oneLight", "ayuLight"],
   },
   {
-    label: "Warm",
+    label: "Тёплые",
     themes: ["gruvbox"],
   },
   {
-    label: "Cool",
+    label: "Холодные",
     themes: ["nord", "oneDark"],
   },
   {
-    label: "Fun",
+    label: "Весёлые",
     themes: ["bubblegum", "rosePine", "cottonCandy", "synthwave", "candyfloss"],
   },
   {
-    label: "Retro",
+    label: "Ретро",
     themes: ["terminal", "amber", "ibmPC"],
   },
   {
-    label: "Accessibility",
+    label: "Доступность",
     themes: ["highContrast"],
   },
 ];

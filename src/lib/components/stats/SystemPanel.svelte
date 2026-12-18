@@ -31,7 +31,7 @@
         variant="secondary"
         class="size-5 rounded-md border-0 p-0 bg-muted text-muted-foreground [&>svg]:size-3!"
         aria-hidden="true"><Server /></Badge
-      >System</Card.Title
+      >Система</Card.Title
     ><ResourceDetails
       kind="system"
       {stats}
@@ -48,17 +48,17 @@
       >
         {Number.isFinite(uptime) ? formatUptime(uptime) : "—"}
       </div>
-      <p class="text-xs leading-4 text-muted-foreground">Uptime</p>
+      <p class="text-xs leading-4 text-muted-foreground">Время работы</p>
     </div>
     <div
       class="mt-auto border-t border-border/60 pt-3"
-      title="System load averaged over 1, 5, and 15 minutes. These values are not CPU utilization percentages."
+      title="Средняя нагрузка системы за 1, 5 и 15 минут. Это не проценты загрузки CPU."
     >
-      <p class="mb-2 text-[11px] text-muted-foreground">Load average</p>
+      <p class="mb-2 text-[11px] text-muted-foreground">Средняя нагрузка</p>
       {#if loadSupported}<dl class="grid grid-cols-3 gap-2">
           {#each loadAvg as value, index}<div>
               <dt class="text-[10px] text-muted-foreground">
-                {[1, 5, 15][index]} min
+                {[1, 5, 15][index]} мин
               </dt>
               <dd class="mt-0.5 text-sm font-medium tabular-nums">
                 {Number.isFinite(value) ? value.toFixed(2) : "—"}
@@ -66,8 +66,8 @@
             </div>{/each}
         </dl>{:else}<p class="text-xs text-muted-foreground">
           {loadSupported === false
-            ? "Not provided on Windows."
-            : "Unavailable on this system."}
+            ? "В Windows не предоставляется."
+            : "Недоступно в этой системе."}
         </p>{/if}
     </div></Card.Content
   ></Card.Root
