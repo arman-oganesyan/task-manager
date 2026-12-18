@@ -407,7 +407,8 @@
     flex-direction: column;
     min-height: 0;
     min-width: 0;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
   .app-container {
     height: 100vh;

@@ -41,7 +41,7 @@
 </script>
 
 <section
-  class="flex min-h-0 min-w-0 flex-1 flex-col"
+  class="flex min-h-60 min-w-0 flex-1 flex-col"
   aria-label={t("Процессы")}
 >
   <!-- svelte-ignore a11y_no_noninteractive_tabindex a11y_no_noninteractive_element_interactions (The labeled scroll region supports WebKit keyboard scrolling.) -->
